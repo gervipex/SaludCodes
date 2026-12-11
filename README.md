@@ -57,3 +57,6 @@ La página nació como un artefacto de Claude. Funciona por sí sola, con estas 
 ## Privacidad
 
 Los archivos se leen en el navegador. Nada se sube a servidores. No guardes en el repositorio archivos con datos reales de pacientes o contratos.
+
+## Usuarios en cualquier equipo
+La lista de usuarios (con contraseñas cifradas) vive en `usuarios.json` en la raíz del repositorio. La app lo lee al abrir el login, así que cualquier equipo puede iniciar sesión. Para agregar usuarios nuevos: en la app, **Usuario → Exportar usuarios**, y sube el archivo `usuarios.json` descargado al repositorio (Add file → Upload files), reemplazando el anterior.

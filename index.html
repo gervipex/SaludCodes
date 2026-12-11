@@ -1871,7 +1871,11 @@ async function checkPw(u,pw){return(await hashPw(pw,unb64(u.salt)))===u.hash}
 const sesGet=()=>{try{return sessionStorage.getItem("sigcsSes")}catch(e){return null}};
 const sesSet=v=>{try{v?sessionStorage.setItem("sigcsSes",v):sessionStorage.removeItem("sigcsSes")}catch(e){}};
 async function usersLoad(){const r=await dbGet("users");USERS=r&&Array.isArray(r.list)?{list:r.list,at:r.at||0}:{list:[],at:0}}
-async function usersPull(){const D=await cap("db");if(!D)return;
+async function usersFile(){try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch("usuarios.json?"+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  if(!j||j.sigcs!=="usuarios"||!Array.isArray(j.list))return;const ok=j.list.filter(u=>u&&u.user&&u.hash&&u.salt&&u.id);if(!ok.length)return;
+  const L=USERS.list.slice();let ch=false;ok.forEach(u=>{const i=L.findIndex(x=>x.user===u.user);if(i<0){L.push(u);ch=true}else if((j.at||0)>USERS.at&&JSON.stringify(L[i])!==JSON.stringify(u)){L[i]=u;ch=true}});
+  if(ch){USERS={list:L,at:Math.max(USERS.at,j.at||0)};await dbPutRec({id:"users",list:USERS.list,at:USERS.at})}}catch(e){}}
+async function usersPull(){await usersFile();const D=await cap("db");if(!D)return;
   try{const sn=await Promise.race([D.doc("matriz/users").get(),new Promise((_,j)=>setTimeout(j,5000))]);if(!sn||!sn.exists)return;const m=sn.data()||{};
     if((m.at||0)>USERS.at){const l=JSON.parse(m.list||"[]");if(Array.isArray(l)){USERS={list:l,at:m.at};await dbPutRec({id:"users",list:USERS.list,at:USERS.at})}}
     else if(USERS.at>(m.at||0)&&USERS.list.length)usersPush()}catch(e){}}
@@ -1944,7 +1948,7 @@ async function uSubmit(ev){ev.preventDefault();const e=uEd,isNew=!e.id,rs=$("ufr
 document.addEventListener("click",async e=>{const t=e.target;
   if(t.closest("#unew")){uEd={role:"viewer"};renderUsers();$("ufn").focus()}
   else if(t.closest("[data-ue]")){const u=USERS.list.find(x=>x.id===t.closest("[data-ue]").dataset.ue);if(u){uEd={...u};renderUsers()}}
-  else if(t.closest("#uexp")){const txt=JSON.stringify({sigcs:"usuarios",at:Date.now(),list:USERS.list});const d=await cap("downloads");if(d)await d.save({filename:"usuarios-sigcs.json",data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="usuarios-sigcs.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast("Archivo de usuarios descargado. Guárdalo en un lugar privado.")}
+  else if(t.closest("#uexp")){const txt=JSON.stringify({sigcs:"usuarios",at:Date.now(),list:USERS.list});const d=await cap("downloads");if(d)await d.save({filename:"usuarios.json",data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="usuarios.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast("Descargado usuarios.json. Súbelo a tu repositorio de GitHub para usarlo en cualquier equipo.")}
   else if(t.closest("#ufr")){}
   else if(t.closest("[data-ur]")){const u=USERS.list.find(x=>x.id===t.closest("[data-ur]").dataset.ur);if(u&&u.id!==SES.id){u.role=u.role==="admin"?"viewer":"admin";if(u.role==="admin")delete u.perms;else u.perms={sections:["buscar","tablero","prestadores"],types:[...TYPES]};await usersSave();renderUsers();toast(u.role==="admin"?"Ahora es administrador":"Ahora es de solo vista")}}
   else if(t.closest("#ucancel")){uEd=null;renderUsers()}
