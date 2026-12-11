@@ -1239,14 +1239,14 @@ function ghAuto(){if(RO)return;const g=GH.get();if(!ghMode||!g||!g.tok)return;$(
 async function ghSync(auto){const g=GH.get(),M=$("cloud");
   if(!dirty&&!auto){M.textContent="Leyendo desde GitHub…";const r=await filePull();await usersFile();render();
     M.textContent=r==="ok"?"Actualizado desde GitHub: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con GitHub ("+repo.length.toLocaleString("es")+" registros).":"No se pudo leer GitHub. Inténtalo de nuevo.";
-    if(!(localStorage.getItem("sigcsUd")==="1"&&g&&g.tok))return}
+    await prefsPull();if(!(g&&g.tok))return}
   if(!g||!g.tok){M.textContent="Tus cambios están solo en este equipo. Conecta GitHub (abajo) para subirlos.";$("ghd").open=true;return}
   if(!repo.length&&dirty){M.textContent="No hay datos para subir.";return}
   M.textContent="Subiendo a GitHub…";
   try{const at=Date.now();
     if(dirty)await ghPut(g,"datos.json",JSON.stringify({sigcs:"datos",at,rows:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),provs}),"Actualizar datos desde la app");
     if(USERS.list.some(u=>u.role==="admin")&&(localStorage.getItem("sigcsUd")==="1"||!auto&&dirty&&false))await ghPut(g,"usuarios.json",JSON.stringify({sigcs:"usuarios",at:USERS.at||at,list:USERS.list}),"Actualizar usuarios desde la app");
-    if(localStorage.getItem("sigcsPd")==="1"){const pf=getPrefs(),o={};Object.keys(pf).forEach(k=>{if(!LOCALK.includes(k))o[k]=pf[k]});await ghPut(g,"prefs.json",JSON.stringify({sigcs:"prefs",at:pf._at||at,p:JSON.stringify(o)}),"Actualizar apariencia desde la app");try{localStorage.removeItem("sigcsPd");psynSet("✓ Apariencia subida a GitHub · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}))}catch(e){}}
+    if(localStorage.getItem("sigcsPd")==="1"||!auto){const pf=getPrefs(),o={};Object.keys(pf).forEach(k=>{if(!LOCALK.includes(k))o[k]=pf[k]});if(Object.keys(o).length)await ghPut(g,"prefs.json",JSON.stringify({sigcs:"prefs",at:pf._at||at,p:JSON.stringify(o)}),"Actualizar apariencia desde la app");try{localStorage.removeItem("sigcsPd");psynSet("✓ Apariencia subida a GitHub · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}))}catch(e){}}
     if(dirty)cloudAt=String(at);dirty=false;await saveMeta();try{localStorage.removeItem("sigcsUd")}catch(e){}
     M.textContent="Subido a GitHub: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es")+". Los demás equipos lo verán en 1 o 2 minutos.";toast("Subido a GitHub automáticamente")}
   catch(e){const c=String(e&&e.message);M.textContent=c==="401"?"GitHub rechazó el token (venció o es incorrecto). Genera uno nuevo y guárdalo abajo.":c==="403"||c==="404"?"El token no tiene permiso de escritura sobre ese repositorio, o el repositorio está mal escrito.":"No se pudo subir a GitHub. Revisa tu conexión e inténtalo de nuevo."}}
