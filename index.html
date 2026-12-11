@@ -738,6 +738,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
     <label>Repite la contraseña<input class="in" id="aup2" type="password" autocomplete="new-password" placeholder="••••••••"></label>
     <div id="aue" role="alert"></div>
     <button class="au-btn" id="aub" type="submit"><span>Ingresar</span></button>
+    <button class="au-link" id="aufirst" type="button" hidden>Primer uso en este dispositivo: crear el administrador inicial</button>
     <button class="au-link" id="auc" type="button" hidden>Cancelar y seguir en vista de consulta</button>
     <div class="au-note">Las contraseñas se guardan cifradas; nunca en texto visible.</div></form></div>
 <div class="app" id="app">
@@ -1882,7 +1883,7 @@ function showAuth(mode,done){authMode=mode;authDone=done||authDone;const A=$("au
   $("aut").textContent=setup?"Crea el administrador":el?"Acceso de administrador":"Iniciar sesión";
   $("aus").textContent=setup?"Es la primera vez que se abre la plataforma. Define el usuario y la contraseña del administrador: desde ahí crearás los usuarios de solo vista.":el?"Escribe el usuario y la contraseña de un administrador para salir de la vista de solo consulta.":"Ingresa con tu usuario y contraseña para ver la información.";
   $("aun").parentElement.hidden=!setup;$("aup2").parentElement.hidden=!setup;$("auc").hidden=!el;$("aub").firstElementChild.textContent=setup?"Crear administrador y entrar":el?"Entrar como administrador":"Ingresar";
-  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun"].forEach(i=>$(i).value="");$("aue").textContent="";
+  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun"].forEach(i=>$(i).value="");$("aue").textContent="";const nou=mode==="login"&&!USERS.list.length;$("aufirst").hidden=!nou;if(nou)$("aus").textContent="Ingresa con tu usuario y contraseña. Si aún no aparece tu usuario en este dispositivo, espera unos segundos a que se sincronice o pide acceso al administrador.";
   setTimeout(()=>$(setup?"aun":"auu").focus(),60)}
 function authErr(m){const e=$("aue");e.textContent=m;e.classList.remove("sh");void e.offsetWidth;e.classList.add("sh")}
 async function authSubmit(ev){ev.preventDefault();if(!window.crypto||!crypto.subtle){authErr("Este navegador no permite cifrar contraseñas. Abre la página desde claude.ai con HTTPS.");return}
@@ -1902,7 +1903,7 @@ async function authSubmit(ev){ev.preventDefault();if(!window.crypto||!crypto.sub
 function finishLogin(u){sesSet(u.id);if(authMode==="elevate"){location.reload();return}SES=u;$("auth").hidden=true;const f=authDone;authDone=null;f&&f()}
 async function authGate(){await usersLoad();await usersPull();
   const id=sesGet(),u=id&&USERS.list.find(x=>x.id===id);if(u){SES=u;return}
-  return new Promise(res=>showAuth(USERS.list.length?"login":"setup",res))}
+  return new Promise(res=>showAuth("login",res))}
 function viewAllowed(v){if(!isViewer())return true;if(CFG.includes(v))return false;return((SES.perms||{}).sections||[]).includes(v)}
 const firstAllowed=()=>VIEWS.find(viewAllowed)||"buscar";
 async function applySession(){const u=SES,vw=isViewer(),D=document.documentElement.dataset;
@@ -1919,35 +1920,39 @@ async function applySession(){const u=SES,vw=isViewer(),D=document.documentEleme
 let uEd=null,uDel="";
 const permTxt=u=>{if(u.role==="admin")return"Acceso total";const p=u.perms||{},s=(p.sections||[]).map(k=>(SECS.find(x=>x[0]===k)||[0,k])[1]),t=p.types&&p.types.length&&p.types.length<TYPES.length?p.types.join(", "):"Todos los tipos";return(s.join(", ")||"Sin secciones")+" · "+t};
 function renderUsers(){const el=$("uacc");if(!el)return;if(!SES||isViewer()){el.innerHTML="";return}
-  const rows=USERS.list.map(u=>`<div class="urow"><span class="uav${u.role==="admin"?" ad":""}">${esc((u.name||u.user).slice(0,2).toUpperCase())}</span><div class="ui"><b>${esc(u.name)} <small>@${esc(u.user)}</small></b><span>${esc(permTxt(u))}</span></div><span class="ubad ${u.role}">${u.role==="admin"?"Administrador":"Solo vista"}</span><div class="ua"><button class="btn alt sm" data-ue="${u.id}">${u.role==="admin"?"Mi cuenta":"Editar"}</button>${u.role==="viewer"?(uDel===u.id?`<button class="btn sm dng" data-ud2="${u.id}">Confirmar</button>`:`<button class="btn alt sm" data-ud="${u.id}">Eliminar</button>`):""}</div></div>`).join("");
-  el.innerHTML=`<div class="uh"><div><h2 style="margin:0">Usuarios y accesos</h2><p class="meta" style="margin:4px 0 0">Tú decides qué ve cada persona: secciones y tipos de código. Los usuarios de solo vista no pueden cargar, editar ni borrar.</p></div>${uEd?"":`<button class="btn" id="unew">＋ Crear usuario de solo vista</button>`}</div>`+(uEd?uForm():"")+`<div class="ulist">${rows}</div>`}
-function uForm(){const e=uEd,adm=e.role==="admin",P=e.perms||{sections:["buscar","tablero","prestadores"],types:[...TYPES]},isNew=!e.id;
-  return `<form class="uform" id="uform" autocomplete="off"><h3>${isNew?"Nuevo usuario de solo vista":adm?"Mi cuenta de administrador":"Editar "+esc(e.name)}</h3>
+  const rows=USERS.list.map(u=>`<div class="urow"><span class="uav${u.role==="admin"?" ad":""}">${esc((u.name||u.user).slice(0,2).toUpperCase())}</span><div class="ui"><b>${esc(u.name)} <small>@${esc(u.user)}</small></b><span>${esc(permTxt(u))}</span></div><span class="ubad ${u.role}">${u.role==="admin"?"Administrador":"Solo vista"}</span><div class="ua"><button class="btn alt sm" data-ue="${u.id}">${u.id===SES.id?"Mi cuenta":"Editar"}</button>${u.id!==SES.id?(uDel===u.id?`<button class="btn sm dng" data-ud2="${u.id}">Confirmar</button>`:`<button class="btn alt sm" data-ud="${u.id}">Eliminar</button>`):""}</div></div>`).join("");
+  el.innerHTML=`<div class="uh"><div><h2 style="margin:0">Usuarios y accesos</h2><p class="meta" style="margin:4px 0 0">Tú decides qué ve cada persona: secciones y tipos de código. Puedes crear administradores o usuarios de solo vista, y cambiar el tipo de un usuario cuando quieras. Los de solo vista no pueden cargar, editar ni borrar.</p></div>${uEd?"":`<button class="btn" id="unew">＋ Crear usuario</button>`}</div>`+(uEd?uForm():"")+`<div class="ulist">${rows}</div>`}
+function uForm(){const e=uEd,self=!!SES&&e.id===SES.id,adm=e.role==="admin",P=e.perms||{sections:["buscar","tablero","prestadores"],types:[...TYPES]},isNew=!e.id;
+  return `<form class="uform" id="uform" autocomplete="off"><h3>${isNew?"Nuevo usuario":self?"Mi cuenta":"Editar "+esc(e.name)}</h3>
   <div class="ug"><label>Nombre<input class="in" id="ufn" maxlength="40" value="${esc(e.name||"")}" required></label>
   <label>Usuario<input class="in" id="ufu" maxlength="30" value="${esc(e.user||"")}" ${isNew?"":"readonly"} placeholder="ej. maria.lopez" required></label>
   <label>${isNew?"Contraseña":"Nueva contraseña"}<span class="pw"><input class="in" id="ufp" type="text" autocomplete="new-password" placeholder="${isNew?"mínimo 6 caracteres":"vacío = no cambiar"}"><button type="button" class="btn alt sm" id="ugen">Generar</button></span></label></div>
-  ${adm?"":`<fieldset><legend>Secciones que puede ver</legend><div class="ck">${SECS.map(([k,l])=>`<label class="ckb"><input type="checkbox" name="us" value="${k}" ${(P.sections||[]).includes(k)?"checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>
-  <fieldset><legend>Tipos de código que puede ver</legend><div class="ck">${TYPES.map(t=>`<label class="ckb"><input type="checkbox" name="ut" value="${esc(t)}" ${(P.types||[]).includes(t)?"checked":""}><span><i style="background:${tcol(t)}"></i>${esc(t)}</span></label>`).join("")}</div></fieldset>`}
+  <label class="urole">Tipo de usuario<select class="in" id="ufr" ${self?"disabled":""}><option value="viewer"${adm?"":" selected"}>Solo vista (ve lo que tú elijas)</option><option value="admin"${adm?" selected":""}>Administrador (acceso total)</option></select></label>
+  <div id="uperm"${adm?" hidden":""}><fieldset><legend>Secciones que puede ver</legend><div class="ck">${SECS.map(([k,l])=>`<label class="ckb"><input type="checkbox" name="us" value="${k}" ${(P.sections||[]).includes(k)?"checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>
+  <fieldset><legend>Tipos de código que puede ver</legend><div class="ck">${TYPES.map(t=>`<label class="ckb"><input type="checkbox" name="ut" value="${esc(t)}" ${(P.types||[]).includes(t)?"checked":""}><span><i style="background:${tcol(t)}"></i>${esc(t)}</span></label>`).join("")}</div></fieldset></div>
   <div class="uerr" id="uerr" role="alert"></div><div class="uact"><button class="btn" type="submit">${isNew?"Crear usuario":"Guardar cambios"}</button><button class="btn alt" type="button" id="ucancel">Cancelar</button></div></form>`}
-async function uSubmit(ev){ev.preventDefault();const e=uEd,isNew=!e.id,adm=e.role==="admin",er=m=>{$("uerr").textContent=m},nm=$("ufn").value.trim(),us=$("ufu").value.trim().toLowerCase(),pw=$("ufp").value;
+async function uSubmit(ev){ev.preventDefault();const e=uEd,isNew=!e.id,rs=$("ufr"),adm=(rs?rs.value:e.role)==="admin",er=m=>{$("uerr").textContent=m},nm=$("ufn").value.trim(),us=$("ufu").value.trim().toLowerCase(),pw=$("ufp").value;
   if(!nm)return er("Escribe el nombre.");if(isNew){if(!/^[a-z0-9._-]{3,30}$/.test(us))return er("Usuario en minúsculas, sin espacios (3 a 30 caracteres).");if(USERS.list.some(x=>x.user===us))return er("Ese usuario ya existe.");if(pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.")}
   else if(pw&&pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.");
   let perms=null;if(!adm){const s=[...document.querySelectorAll('input[name=us]:checked')].map(x=>x.value),t=[...document.querySelectorAll('input[name=ut]:checked')].map(x=>x.value);
     if(!s.length)return er("Marca al menos una sección.");if(!t.length)return er("Marca al menos un tipo de código.");perms={sections:s,types:t}}
-  let u;if(isNew)u=await mkUser({user:us,name:nm,pw,role:"viewer",perms});
-  else{u=USERS.list.find(x=>x.id===e.id);u.name=nm;if(perms)u.perms=perms;if(pw){const salt=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(salt);u.hash=await hashPw(pw,salt)}}
+  let u;if(isNew)u=await mkUser({user:us,name:nm,pw,role:adm?"admin":"viewer",perms});
+  else{u=USERS.list.find(x=>x.id===e.id);u.name=nm;if(!SES||u.id!==SES.id){u.role=adm?"admin":"viewer";if(adm)delete u.perms}if(perms)u.perms=perms;if(pw){const salt=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(salt);u.hash=await hashPw(pw,salt)}}
   if(isNew)USERS.list.push(u);await usersSave();
   const shown=isNew||pw?`<div class="ucred">Entrega estos datos a la persona:<br><b>Usuario:</b> ${esc(u.user)} &nbsp; <b>Contraseña:</b> ${esc(pw)}</div>`:"";
   uEd=null;renderUsers();if(shown)$("uacc").insertAdjacentHTML("afterbegin",shown);toast("Usuario guardado")}
 document.addEventListener("click",async e=>{const t=e.target;
   if(t.closest("#unew")){uEd={role:"viewer"};renderUsers();$("ufn").focus()}
   else if(t.closest("[data-ue]")){const u=USERS.list.find(x=>x.id===t.closest("[data-ue]").dataset.ue);if(u){uEd={...u};renderUsers()}}
+  else if(t.closest("#ufr")){}
   else if(t.closest("#ucancel")){uEd=null;renderUsers()}
   else if(t.closest("#ugen")){const c="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint8Array(10));$("ufp").value=[...a].map(x=>c[x%c.length]).join("")}
   else if(t.closest("[data-ud]")){uDel=t.closest("[data-ud]").dataset.ud;renderUsers()}
-  else if(t.closest("[data-ud2]")){const id=t.closest("[data-ud2]").dataset.ud2;USERS.list=USERS.list.filter(x=>x.id!==id||x.role==="admin");uDel="";await usersSave();renderUsers();toast("Usuario eliminado")}
+  else if(t.closest("[data-ud2]")){const id=t.closest("[data-ud2]").dataset.ud2;USERS.list=USERS.list.filter(x=>x.id!==id||x.id===SES.id);uDel="";await usersSave();renderUsers();toast("Usuario eliminado")}
   else if(t.closest("#aueye")){const i=$("aup"),h=i.type==="password";i.type=h?"text":"password";$("aup2").type=i.type}});
+document.addEventListener("change",e=>{if(e.target.id==="ufr"){const m=$("uperm");if(m)m.hidden=e.target.value==="admin"}});
 document.addEventListener("submit",e=>{if(e.target.id==="uform")uSubmit(e);else if(e.target.id==="auf")authSubmit(e)});
+$("aufirst").onclick=()=>showAuth("setup");
 $("auc").onclick=()=>{$("auth").hidden=true;document.documentElement.dataset.auth="ok"};
 $("sbrole").onclick=()=>{closeSb();showAuth("elevate")};
 $("sblogout").onclick=()=>{sesSet(null);location.reload()};
