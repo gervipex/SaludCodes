@@ -1192,7 +1192,7 @@ async function cap(n){try{return window.claude?await claude.use(n):null}catch(e)
 async function cloudPush(){
   if(RO)return false;
   const A=await cap("assets"),D=await cap("db");
-  if(!A||!D){if(ghMode)$("cloud").textContent="Cambios guardados en este equipo. Pulsa «Sincronizar con GitHub» para que los vean todos.";else $("cloud").textContent="La nube no está disponible en esta vista. Abre la página desde claude.ai con tu cuenta.";return false}
+  if(!A||!D){if(ghMode){const g=GH.get();if(g&&g.tok)ghAuto();else $("cloud").textContent="Cambios guardados en este equipo. Conecta GitHub en «Datos y respaldo» para que los vean todos."}else $("cloud").textContent="La nube no está disponible en esta vista. Abre la página desde claude.ai con tu cuenta.";return false}
   try{
     $("cloud").textContent="Guardando en la nube…";
     const up=await A.upload(new Blob([JSON.stringify({v:1,rows:repo.map(r=>[r.t,r.c,r.n,r.d,r.s]),provs})],{type:"application/json"}));
@@ -1234,8 +1234,10 @@ const b64t=str=>{const b=new TextEncoder().encode(str);let o="";for(let i=0;i<b.
 async function ghPut(g,path,text,msg){const u="https://api.github.com/repos/"+g.repo+"/contents/"+path,h={Authorization:"Bearer "+g.tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
   const r0=await fetch(u,{headers:h});let sha;if(r0.ok)sha=(await r0.json()).sha;else if(r0.status!==404)throw new Error(r0.status);
   const r=await fetch(u,{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({message:msg,content:b64t(text),...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status)}
-async function ghSync(){const g=GH.get(),M=$("cloud");
-  if(!dirty){M.textContent="Leyendo desde GitHub…";const r=await filePull();await usersFile();render();
+let ghT=0,ghBusy=false;
+function ghAuto(){if(RO)return;const g=GH.get();if(!ghMode||!g||!g.tok)return;$("cloud").textContent="Cambios pendientes: se subirán solos a GitHub en unos segundos…";clearTimeout(ghT);ghT=setTimeout(async function f(){if(ghBusy){ghT=setTimeout(f,4000);return}ghBusy=true;try{await ghSync(true)}finally{ghBusy=false}},8000)}
+async function ghSync(auto){const g=GH.get(),M=$("cloud");
+  if(!dirty&&!auto){M.textContent="Leyendo desde GitHub…";const r=await filePull();await usersFile();render();
     M.textContent=r==="ok"?"Actualizado desde GitHub: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con GitHub ("+repo.length.toLocaleString("es")+" registros).":"No se pudo leer GitHub. Inténtalo de nuevo.";
     if(!(localStorage.getItem("sigcsUd")==="1"&&g&&g.tok))return}
   if(!g||!g.tok){M.textContent="Tus cambios están solo en este equipo. Conecta GitHub (abajo) para subirlos.";$("ghd").open=true;return}
@@ -1243,17 +1245,17 @@ async function ghSync(){const g=GH.get(),M=$("cloud");
   M.textContent="Subiendo a GitHub…";
   try{const at=Date.now();
     if(dirty)await ghPut(g,"datos.json",JSON.stringify({sigcs:"datos",at,rows:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),provs}),"Actualizar datos desde la app");
-    if(USERS.list.some(u=>u.role==="admin")&&(dirty||localStorage.getItem("sigcsUd")==="1"))await ghPut(g,"usuarios.json",JSON.stringify({sigcs:"usuarios",at:USERS.at||at,list:USERS.list}),"Actualizar usuarios desde la app");
+    if(USERS.list.some(u=>u.role==="admin")&&(localStorage.getItem("sigcsUd")==="1"||!auto&&dirty&&false))await ghPut(g,"usuarios.json",JSON.stringify({sigcs:"usuarios",at:USERS.at||at,list:USERS.list}),"Actualizar usuarios desde la app");
     cloudAt=String(at);dirty=false;await saveMeta();try{localStorage.removeItem("sigcsUd")}catch(e){}
-    M.textContent="Subido a GitHub: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es")+". Los demás equipos lo verán en 1 o 2 minutos.";toast("Subido a GitHub")}
+    M.textContent="Subido a GitHub: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es")+". Los demás equipos lo verán en 1 o 2 minutos.";toast("Subido a GitHub automáticamente")}
   catch(e){const c=String(e&&e.message);M.textContent=c==="401"?"GitHub rechazó el token (venció o es incorrecto). Genera uno nuevo y guárdalo abajo.":c==="403"||c==="404"?"El token no tiene permiso de escritura sobre ese repositorio, o el repositorio está mal escrito.":"No se pudo subir a GitHub. Revisa tu conexión e inténtalo de nuevo."}}
 async function ghUI(){ghMode=!(await cap("db"))&&/^https?:$/.test(location.protocol);const d=$("ghd");if(!d)return;
   d.hidden=!(ghMode&&SES&&!isViewer());if(!ghMode)return;const g=GH.get();$("ghr").value=(g&&g.repo)||ghGuess();$("ght").value="";$("ght").placeholder=g&&g.tok?"•••••• guardado en este equipo":"github_pat_…";
   $("csync").textContent="Sincronizar con GitHub";$("cloudt").textContent="Sincronización con GitHub";
-  $("cloud").textContent=g&&g.tok?"Conectado a "+g.repo+". Pulsa para subir tus cambios o traer los más recientes.":"Los datos se leen del repositorio de GitHub. Para subir cambios desde aquí, conecta tu repositorio abajo."}
+  $("cloud").textContent=g&&g.tok?"Conectado a "+g.repo+". Tus cambios se suben solos unos segundos después de hacerlos. También puedes pulsar el botón para traer lo más reciente.":"Los datos se leen del repositorio de GitHub. Para subir cambios desde aquí, conecta tu repositorio abajo."}
 $("ghs").onclick=()=>{const r=$("ghr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,""),t=$("ght").value.trim(),old=GH.get();
   if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("ghm").textContent="Escribe el repositorio como usuario/nombre.";return}const tok=t||(old&&old.tok);if(!tok){$("ghm").textContent="Pega el token.";return}
-  GH.set({repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo.";ghUI()};
+  GH.set({repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo. De ahora en adelante los cambios se suben solos.";ghUI();if(dirty||localStorage.getItem("sigcsUd")==="1")ghAuto()};
 $("ghx").onclick=()=>{GH.set(null);$("ghm").textContent="Conexión quitada de este equipo.";ghUI()};
 $("csync").onclick=async()=>{const b=$("csync");b.disabled=true;
   try{if(ghMode){await ghSync();return}await prefsPull();const r=await cloudPull();
@@ -1923,7 +1925,7 @@ async function usersPull(){await usersFile();const D=await cap("db");if(!D)retur
     if((m.at||0)>USERS.at){const l=JSON.parse(m.list||"[]");if(Array.isArray(l)){USERS={list:l,at:m.at};await dbPutRec({id:"users",list:USERS.list,at:USERS.at})}}
     else if(USERS.at>(m.at||0)&&USERS.list.length)usersPush()}catch(e){}}
 async function usersPush(){const D=await cap("db");if(!D||RO)return;try{await D.doc("matriz/users").set({list:JSON.stringify(USERS.list),at:USERS.at})}catch(e){}}
-async function usersSave(){try{localStorage.setItem("sigcsUd","1")}catch(e){}USERS.at=Date.now();await dbPutRec({id:"users",list:USERS.list,at:USERS.at});usersPush()}
+async function usersSave(){try{localStorage.setItem("sigcsUd","1")}catch(e){}USERS.at=Date.now();await dbPutRec({id:"users",list:USERS.list,at:USERS.at});usersPush();if(typeof ghAuto==="function")ghAuto()}
 /* pantalla de acceso */
 function showAuth(mode,done){authMode=mode;authDone=done||authDone;const A=$("auth");A.hidden=false;document.documentElement.dataset.auth="pending";
   const setup=mode==="setup",el=mode==="elevate";
