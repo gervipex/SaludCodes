@@ -1241,12 +1241,13 @@ async function ghSync(auto){const g=GH.get(),M=$("cloud");
     M.textContent=r==="ok"?"Actualizado desde GitHub: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con GitHub ("+repo.length.toLocaleString("es")+" registros).":"No se pudo leer GitHub. Inténtalo de nuevo.";
     if(!(localStorage.getItem("sigcsUd")==="1"&&g&&g.tok))return}
   if(!g||!g.tok){M.textContent="Tus cambios están solo en este equipo. Conecta GitHub (abajo) para subirlos.";$("ghd").open=true;return}
-  if(!repo.length){M.textContent="No hay datos para subir.";return}
+  if(!repo.length&&dirty){M.textContent="No hay datos para subir.";return}
   M.textContent="Subiendo a GitHub…";
   try{const at=Date.now();
     if(dirty)await ghPut(g,"datos.json",JSON.stringify({sigcs:"datos",at,rows:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),provs}),"Actualizar datos desde la app");
     if(USERS.list.some(u=>u.role==="admin")&&(localStorage.getItem("sigcsUd")==="1"||!auto&&dirty&&false))await ghPut(g,"usuarios.json",JSON.stringify({sigcs:"usuarios",at:USERS.at||at,list:USERS.list}),"Actualizar usuarios desde la app");
-    cloudAt=String(at);dirty=false;await saveMeta();try{localStorage.removeItem("sigcsUd")}catch(e){}
+    if(localStorage.getItem("sigcsPd")==="1"){const pf=getPrefs(),o={};Object.keys(pf).forEach(k=>{if(!LOCALK.includes(k))o[k]=pf[k]});await ghPut(g,"prefs.json",JSON.stringify({sigcs:"prefs",at:pf._at||at,p:JSON.stringify(o)}),"Actualizar apariencia desde la app");try{localStorage.removeItem("sigcsPd");psynSet("✓ Apariencia subida a GitHub · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}))}catch(e){}}
+    if(dirty)cloudAt=String(at);dirty=false;await saveMeta();try{localStorage.removeItem("sigcsUd")}catch(e){}
     M.textContent="Subido a GitHub: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es")+". Los demás equipos lo verán en 1 o 2 minutos.";toast("Subido a GitHub automáticamente")}
   catch(e){const c=String(e&&e.message);M.textContent=c==="401"?"GitHub rechazó el token (venció o es incorrecto). Genera uno nuevo y guárdalo abajo.":c==="403"||c==="404"?"El token no tiene permiso de escritura sobre ese repositorio, o el repositorio está mal escrito.":"No se pudo subir a GitHub. Revisa tu conexión e inténtalo de nuevo."}}
 async function ghUI(){ghMode=!(await cap("db"))&&/^https?:$/.test(location.protocol);const d=$("ghd");if(!d)return;
@@ -1255,7 +1256,7 @@ async function ghUI(){ghMode=!(await cap("db"))&&/^https?:$/.test(location.proto
   $("cloud").textContent=g&&g.tok?"Conectado a "+g.repo+". Tus cambios se suben solos unos segundos después de hacerlos. También puedes pulsar el botón para traer lo más reciente.":"Los datos se leen del repositorio de GitHub. Para subir cambios desde aquí, conecta tu repositorio abajo."}
 $("ghs").onclick=()=>{const r=$("ghr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,""),t=$("ght").value.trim(),old=GH.get();
   if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("ghm").textContent="Escribe el repositorio como usuario/nombre.";return}const tok=t||(old&&old.tok);if(!tok){$("ghm").textContent="Pega el token.";return}
-  GH.set({repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo. De ahora en adelante los cambios se suben solos.";ghUI();if(dirty||localStorage.getItem("sigcsUd")==="1")ghAuto()};
+  GH.set({repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo. De ahora en adelante los cambios se suben solos.";try{localStorage.setItem("sigcsPd","1")}catch(e){}ghUI();ghAuto()};
 $("ghx").onclick=()=>{GH.set(null);$("ghm").textContent="Conexión quitada de este equipo.";ghUI()};
 $("csync").onclick=async()=>{const b=$("csync");b.disabled=true;
   try{if(ghMode){await ghSync();return}await prefsPull();const r=await cloudPull();
@@ -1718,7 +1719,7 @@ const syncPart=pf=>{const o={};Object.keys(pf).sort().forEach(k=>{if(!LOCALK.inc
 const savePrefs=pf=>{const ch=syncPart(pf)!==syncPart(getPrefs());if(ch)pf._at=Date.now();try{localStorage.setItem("hamPrefs",JSON.stringify(pf))}catch(e){}if(ch){clearTimeout(ptm);ptm=setTimeout(prefsPush,1200)}};
 let PSYN="",pWatch=false;
 const psynSet=m=>{PSYN=m;const e=$("psyn");if(e)e.textContent=m};
-async function prefsPush(){const D=await cap("db");if(!D){psynSet("Se guarda solo en este dispositivo. Para sincronizar, abre la página desde claude.ai.");return}if(RO)return;
+async function prefsPush(){const D=await cap("db");if(!D){if(RO)return;const g=GH.get();if(typeof ghMode!=="undefined"&&ghMode&&g&&g.tok){try{localStorage.setItem("sigcsPd","1")}catch(e){}psynSet("Se subirá a GitHub en unos segundos…");ghAuto();return}psynSet(ghMode?"Se guarda solo en este equipo. Conecta GitHub en «Datos y respaldo» para sincronizarla con todos los equipos.":"Se guarda solo en este dispositivo. Para sincronizar, abre la página desde claude.ai.");return}if(RO)return;
   const pf=getPrefs(),o={};Object.keys(pf).forEach(k=>{if(!LOCALK.includes(k))o[k]=pf[k]});
   if(JSON.stringify(o).length>600000)delete o.lg;
   try{await D.doc("matriz/prefs").set({p:JSON.stringify(o),at:pf._at||Date.now()});psynSet("✓ Sincronizado con tu cuenta · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}))}catch(e){psynSet("No se pudo sincronizar. Se reintentará al próximo cambio.")}}
@@ -1727,7 +1728,11 @@ function prefsApply(sn){const pf=getPrefs();if(!sn||!sn.exists){if(Object.keys(p
   let o;try{o=JSON.parse(m.p||"{}")}catch(e){return false}if(!o||typeof o!=="object")return false;
   const n={...o};LOCALK.forEach(k=>{if(pf[k]!==undefined)n[k]=pf[k]});n._at=m.at;
   try{localStorage.setItem("hamPrefs",JSON.stringify(n))}catch(e){}applyPrefs(n);palR();psynSet("✓ Apariencia actualizada desde otro dispositivo · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}));return true}
-async function prefsPull(){const D=await cap("db");if(!D)return false;
+let pfPoll=0;
+async function prefsPull(){const D=await cap("db");if(!D){try{if(!/^https?:$/.test(location.protocol))return false;
+    if(!pfPoll){pfPoll=1;setInterval(()=>{if(!document.hidden)prefsPull()},45000)}
+    const r=await fetch("prefs.json?"+Date.now(),{cache:"no-store"});if(!r.ok)return false;const j=await r.json();if(!j||j.sigcs!=="prefs"||!j.at)return false;
+    return prefsApply({exists:true,data:()=>({p:j.p,at:j.at})})}catch(e){return false}}
   try{const r=prefsApply(await D.doc("matriz/prefs").get());prefsWatch(D);return r}catch(e){return false}}
 function prefsWatch(D){if(pWatch)return;pWatch=true;
   try{if(typeof D.doc("matriz/prefs").onSnapshot==="function"){D.doc("matriz/prefs").onSnapshot(sn=>{try{prefsApply(sn)}catch(e){}},()=>{});return}}catch(e){}
