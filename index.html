@@ -1485,7 +1485,7 @@ function labelCells(){const ths=[...document.querySelectorAll("#cres thead tr:la
 new MutationObserver(()=>{labelCells();applyCol()}).observe($("cres"),{childList:true});
 $("reset").onclick=async()=>{sigs={};await dbPutRec({id:"sigs",map:{}});$("bst").textContent="Estado de carga reiniciado. La próxima carga leerá todos los anexos de nuevo."};
 const VIEWS=["buscar","comparar","tablero","prestadores","cargar","matriz","usuario","params"],PRODUCT="SIGCS — Sistema Integral de Gestión de Códigos en Salud",CFG=["cargar","matriz","usuario","params"],NAVMAP={buscar:["Consulta y análisis","Consulta"],comparar:["Consulta y análisis","Homologación"],tablero:["Consulta y análisis","Tablero"],prestadores:["Consulta y análisis","Prestadores"],cargar:["Configuración","Cargar archivos"],matriz:["Configuración","Datos y respaldo"],usuario:["Configuración","Usuario"],params:["Configuración","Parámetros"]};
-function go(v){if(typeof viewAllowed==="function"&&!viewAllowed(v))v=firstAllowed();
+function go(v){if(typeof viewAllowed==="function"&&!viewAllowed(v))v=firstAllowed();document.querySelectorAll(".ucred").forEach(e=>e.remove());
   document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#sbnav .sbi").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
   const c=NAVMAP[v]||["",""];$("crumbG").textContent=c[0];$("crumbT").textContent=c[1];
