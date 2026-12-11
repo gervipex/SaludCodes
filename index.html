@@ -738,7 +738,6 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
     <label>Repite la contraseña<input class="in" id="aup2" type="password" autocomplete="new-password" placeholder="••••••••"></label>
     <div id="aue" role="alert"></div>
     <button class="au-btn" id="aub" type="submit"><span>Ingresar</span></button>
-    <button class="au-link" id="aufirst" type="button" hidden>Primer uso en este dispositivo: crear el administrador inicial</button>
     <button class="au-link" id="auc" type="button" hidden>Cancelar y seguir en vista de consulta</button>
     <div class="au-note">Las contraseñas se guardan cifradas; nunca en texto visible.</div></form></div>
 <div class="app" id="app">
@@ -1883,7 +1882,7 @@ function showAuth(mode,done){authMode=mode;authDone=done||authDone;const A=$("au
   $("aut").textContent=setup?"Crea el administrador":el?"Acceso de administrador":"Iniciar sesión";
   $("aus").textContent=setup?"Es la primera vez que se abre la plataforma. Define el usuario y la contraseña del administrador: desde ahí crearás los usuarios de solo vista.":el?"Escribe el usuario y la contraseña de un administrador para salir de la vista de solo consulta.":"Ingresa con tu usuario y contraseña para ver la información.";
   $("aun").parentElement.hidden=!setup;$("aup2").parentElement.hidden=!setup;$("auc").hidden=!el;$("aub").firstElementChild.textContent=setup?"Crear administrador y entrar":el?"Entrar como administrador":"Ingresar";
-  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun"].forEach(i=>$(i).value="");$("aue").textContent="";const nou=mode==="login"&&!USERS.list.length;$("aufirst").hidden=!nou;if(nou)$("aus").textContent="Ingresa con tu usuario y contraseña. Si aún no aparece tu usuario en este dispositivo, espera unos segundos a que se sincronice o pide acceso al administrador.";
+  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun"].forEach(i=>$(i).value="");$("aue").textContent="";if(mode==="login"&&!USERS.list.length)$("aus").textContent="Ingresa con tu usuario y contraseña. Si tu usuario aún no aparece en este dispositivo, espera unos segundos a que se sincronice y vuelve a intentar.";
   setTimeout(()=>$(setup?"aun":"auu").focus(),60)}
 function authErr(m){const e=$("aue");e.textContent=m;e.classList.remove("sh");void e.offsetWidth;e.classList.add("sh")}
 async function authSubmit(ev){ev.preventDefault();if(!window.crypto||!crypto.subtle){authErr("Este navegador no permite cifrar contraseñas. Abre la página desde claude.ai con HTTPS.");return}
@@ -1952,7 +1951,6 @@ document.addEventListener("click",async e=>{const t=e.target;
   else if(t.closest("#aueye")){const i=$("aup"),h=i.type==="password";i.type=h?"text":"password";$("aup2").type=i.type}});
 document.addEventListener("change",e=>{if(e.target.id==="ufr"){const m=$("uperm");if(m)m.hidden=e.target.value==="admin"}});
 document.addEventListener("submit",e=>{if(e.target.id==="uform")uSubmit(e);else if(e.target.id==="auf")authSubmit(e)});
-$("aufirst").onclick=()=>showAuth("setup");
 $("auc").onclick=()=>{$("auth").hidden=true;document.documentElement.dataset.auth="ok"};
 $("sbrole").onclick=()=>{closeSb();showAuth("elevate")};
 $("sblogout").onclick=()=>{sesSet(null);location.reload()};
