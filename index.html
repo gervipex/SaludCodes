@@ -1883,7 +1883,7 @@ function showAuth(mode,done){authMode=mode;authDone=done||authDone;const A=$("au
   $("aut").textContent=setup?"Crea el administrador":el?"Acceso de administrador":"Iniciar sesión";
   $("aus").textContent=setup?"Es la primera vez que se abre la plataforma. Define el usuario y la contraseña del administrador: desde ahí crearás los usuarios de solo vista.":el?"Escribe el usuario y la contraseña de un administrador para salir de la vista de solo consulta.":"Ingresa con tu usuario y contraseña para ver la información.";
   $("aun").parentElement.hidden=!setup;$("aup2").parentElement.hidden=!setup;$("auc").hidden=!el;$("aub").firstElementChild.textContent=setup?"Crear administrador y entrar":el?"Entrar como administrador":"Ingresar";
-  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun"].forEach(i=>$(i).value="");$("aue").textContent="";$("auimp").hidden=!(mode==="login"&&!USERS.list.length);if(mode==="login"&&!USERS.list.length)$("aus").textContent="Este dispositivo todavía no tiene usuarios. Si ya usas la plataforma en Claude, exporta tus usuarios desde Usuario y cárgalos aquí con «Importar usuarios».";
+  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun"].forEach(i=>$(i).value="");$("aue").textContent="";$("auimp").hidden=!(mode==="login"&&!USERS.list.length);if(mode==="login"&&!USERS.list.length){let n=0;const iv=setInterval(async()=>{if(++n>8||USERS.list.length||$("auth").hidden){clearInterval(iv);return}await usersPull();if(USERS.list.length){clearInterval(iv);$("auimp").hidden=true;$("aus").textContent="Usuarios sincronizados. Ya puedes iniciar sesión."}},3500)}if(mode==="login"&&!USERS.list.length)$("aus").textContent="Este dispositivo todavía no tiene usuarios. Si ya usas la plataforma en Claude, exporta tus usuarios desde Usuario y cárgalos aquí con «Importar usuarios».";
   setTimeout(()=>$(setup?"aun":"auu").focus(),60)}
 function authErr(m){const e=$("aue");e.textContent=m;e.classList.remove("sh");void e.offsetWidth;e.classList.add("sh")}
 async function authSubmit(ev){ev.preventDefault();if(!window.crypto||!crypto.subtle){authErr("Este navegador no permite cifrar contraseñas. Abre la página desde claude.ai con HTTPS.");return}
@@ -1896,7 +1896,7 @@ async function authSubmit(ev){ev.preventDefault();if(!window.crypto||!crypto.sub
       if(pw.length<6){authErr("La contraseña debe tener al menos 6 caracteres.");return}if(pw!==p2){authErr("Las contraseñas no coinciden.");return}
       await usersPull();if(USERS.list.length){authErr("Ya existe un administrador. Recarga la página para iniciar sesión.");return}
       const u=await mkUser({user:us,name:nm,pw,role:"admin"});USERS.list=[u];await usersSave();finishLogin(u)}
-    else{const u=USERS.list.find(x=>x.user===us);const ok=u&&await checkPw(u,pw);
+    else{let u=USERS.list.find(x=>x.user===us),ok=u&&await checkPw(u,pw);if(!ok){await usersPull();u=USERS.list.find(x=>x.user===us);ok=u&&await checkPw(u,pw);$("auimp").hidden=!!USERS.list.length}
       if(!ok||(authMode==="elevate"&&u.role!=="admin")){fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0;authErr("Demasiados intentos. Espera 30 s.")}else authErr(u&&ok?"Ese usuario no es administrador.":"Usuario o contraseña incorrectos.");return}
       fails=0;finishLogin(u)}
   }catch(e){authErr("No se pudo validar. Inténtalo de nuevo.")}finally{btn.disabled=false;btn.classList.remove("ld")}}
