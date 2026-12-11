@@ -60,3 +60,6 @@ Los archivos se leen en el navegador. Nada se sube a servidores. No guardes en e
 
 ## Usuarios en cualquier equipo
 La lista de usuarios (con contraseñas cifradas) vive en `usuarios.json` en la raíz del repositorio. La app lo lee al abrir el login, así que cualquier equipo puede iniciar sesión. Para agregar usuarios nuevos: en la app, **Usuario → Exportar usuarios**, y sube el archivo `usuarios.json` descargado al repositorio (Add file → Upload files), reemplazando el anterior.
+
+## Datos visibles en cualquier equipo
+La matriz cargada se publica en `datos.json`. La app lo lee al abrir (después del inicio de sesión), así los usuarios de solo vista ven la información sin cargar nada. Para actualizarlo: en la app, **Datos y respaldo → Exportar para GitHub**, y sube el `datos.json` descargado al repositorio reemplazando el anterior.

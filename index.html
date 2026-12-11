@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-auth="pending">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B7F57'/%3E%3Cpath d='M26 14h8v12h12v8H34v12h-8V34H14v-8h12z' fill='white'/%3E%3C/svg%3E"><title>SIGCS — Sistema Integral de Gestión de Códigos en Salud</title>
@@ -501,7 +501,7 @@ html[data-round="soft"] :is(.kc,.trow){border-radius:20px}
 @media (max-width:700px){.cc.kc{padding:12px;gap:10px}.cc.kc>svg{width:38px;height:38px;padding:9px}.cc.kc b{font-size:1.15rem;white-space:normal}.chips>span{width:100%}}
 @media (max-width:700px){.hh{font-size:.54rem;letter-spacing:0}.hh i{display:none}.hm{gap:3px}.hn{font-size:.7rem}}
 /* ===== Acceso ===== */
-html[data-auth="pending"] #app{visibility:hidden}
+html[data-auth="pending"] #app,html[data-auth="pending"] #toast{display:none!important}
 .auth{position:fixed;inset:0;z-index:200;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg);overflow:auto}
 .auth[hidden]{display:none}
 .au-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:clamp(28px,6vw,80px);color:#E8F5EC;background:radial-gradient(90% 60% at 0% 0%,rgba(140,240,188,.28),transparent 60%),linear-gradient(160deg,#0E5A3C,#04170E)}
@@ -853,7 +853,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
       <div class="dma"><button class="btn" id="csync" type="button">Sincronizar ahora</button></div></div></div>
     <div class="cc s4 m6 eq"><div class="tch"><h3>Copia de seguridad</h3><small>Excel</small></div>
       <div class="tcb"><div class="dmi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><div class="note" style="margin:0">Guarda toda tu matriz en un Excel o restaura una copia anterior.</div></div>
-      <div class="dma"><button class="btn alt" id="bk" type="button">Descargar copia</button><label class="btn alt dmf">Restaurar copia<input id="rs" type="file" accept=".xlsx" hidden></label></div></div></div>
+      <div class="dma"><button class="btn alt" id="bk" type="button">Descargar copia</button><button class="btn alt" id="bkj" type="button" title="Genera datos.json para subir a GitHub">Exportar para GitHub</button><label class="btn alt dmf">Restaurar copia<input id="rs" type="file" accept=".xlsx" hidden></label></div></div></div>
     <div class="cc s4 m12 eq"><div class="tch"><h3>Mantenimiento</h3><small>Duplicados</small></div>
       <div class="tcb"><div class="dmi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><div class="note" style="margin:0">Quita los registros con el mismo código o la misma descripción. Se conserva el primero.<span class="meta" id="dmsg" style="display:block;margin-top:6px"></span></div></div>
       <div class="dma"><button class="btn alt" id="dedup" type="button">Limpiar duplicados</button></div></div></div>
@@ -966,7 +966,7 @@ const tcol=t=>TCOL[t]||(()=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCo
 const CPI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 const rowBase=(r,terms,extra,act)=>{const c=tcol(r.t);return `<div class="row rc" tabindex="0" style="border-left:5px solid ${c}"><div class="code"><span>${hl(r.c||"—",terms)}</span>${r.c?`<button class="cp" type="button" data-cp="${esc(r.c)}" title="Copiar código" aria-label="Copiar el código ${esc(r.c)}">${CPI}</button>`:""}</div><div class="name">${hl(r.n||"",terms)}</div>${r.d?`<div class="desc">${hl(r.d,terms)}</div>`:""}<div class="meta"><span class="tag" style="background:color-mix(in srgb,${c} 22%,var(--surface))">${esc(r.t)}</span>${esc(r.s)}<span class="mi">${r.c?String(r.c).replace(/\D/g,"").length+" dígitos":"sin código"}</span>${extra||""}</div>${act||""}</div>`};
 
-function render(){
+function render(){if(!SES)return;
   const present=["Todos",...TYPES.filter(t=>repo.some(r=>r.t===t)),...(repo.some(r=>!TYPES.includes(r.t))?["Sin tipo válido"]:[]),...(dupCodeSet().size?["Código repetido"]:[])];
   if(!present.includes(type))type="Todos";
   const t0=performance.now();let cnt={},tot=0,active=false;{const sv=type;type="Todos";const bs=search();type=sv;active=bs.terms.length>0;
@@ -1169,6 +1169,9 @@ const doSync=full=>async()=>{const b=$("sync");b.disabled=$("full").disabled=tru
   finally{b.disabled=$("full").disabled=false;hdr()}};
 $("sync").onclick=doSync(false);$("full").onclick=doSync(true);
 async function autoInit(){try{const d=await DB();d.transaction("r","readwrite").objectStore("r").delete("dir")}catch(e){}}
+$("bkj").onclick=async()=>{try{const txt=JSON.stringify({sigcs:"datos",at:Date.now(),rows:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),provs:provs});
+    const d=await cap("downloads");if(d)await d.save({filename:"datos.json",data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="datos.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    toast("Descargado datos.json. Súbelo a tu repositorio de GitHub para que todos los equipos vean estos datos.")}catch(e){if(!e||e.code!=="declined")$("bst").textContent="No se pudo exportar."}};
 $("bk").onclick=async()=>{
   try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["TIPO","CODIGO_HAM","DESCRIPCION_HAM"],...repo.map(r=>[r.t,r.c,r.n+(r.d?" "+r.d:"")])]),"Tecnologías_");
     await saveBlob("Matriz_HAM_copia_"+new Date().toISOString().slice(0,10)+".xlsx",XLSX.write(wb,{type:"array",bookType:"xlsx"}))}
@@ -1197,9 +1200,15 @@ async function cloudPush(){
     $("cloud").textContent="Guardado en la nube: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es");toast("☁️ Guardado en la nube");return true
   }catch(e){$("cloud").textContent=e&&e.code==="too_large"?"La matriz es demasiado grande para la nube (límite 20 MB).":e&&e.code==="not_granted"?"Tu cuenta no tiene permiso para guardar en la nube en esta página.":"No se pudo guardar en la nube. Pulsa “Sincronizar ahora” para reintentar.";return false}
 }
+async function filePull(){try{if(!/^https?:$/.test(location.protocol))return"err";const r=await fetch("datos.json?"+Date.now(),{cache:"no-store"});if(!r.ok)return"none";const j=await r.json();
+    if(!j||j.sigcs!=="datos"||!Array.isArray(j.rows))return"err";const at=String(j.at||"");if(!dirty&&at&&at===cloudAt&&repo.length)return"igual";
+    if(Array.isArray(j.provs)){const pm=new Map(j.provs.map(p=>[p.k,p]));provs.forEach(p=>{if(!pm.has(p.k))pm.set(p.k,p)});provs=[...pm.values()];await dbPutRec({id:"provs",rows:provs})}
+    const cl=j.rows.map(a=>idx({t:String(a[0]||""),c:String(a[1]||""),n:String(a[2]||""),d:String(a[3]||""),s:String(a[4]||"")}));fixTypes(cl);
+    if(dirty){const sn=mkSeen(cl);repo.forEach(x=>{if(!sn.has(x)){sn.add(x);cl.push(x)}})}
+    repo=cl;cloudAt=at;await dbSave();await saveMeta();render();return"ok"}catch(e){return"err"}}
 async function cloudPull(){
   if(RO)return"igual";
-  const D=await cap("db");if(!D)return"err";
+  const D=await cap("db");if(!D)return await filePull();
   try{
     const sn=await D.doc("matriz/meta").get();if(!sn.exists)return"none";
     const m=sn.data()||{};if(!/^[0-9a-f]{32}$/.test(m.asset||""))return"none";
