@@ -504,9 +504,9 @@ html[data-round="soft"] :is(.kc,.trow){border-radius:20px}
 html[data-auth="pending"] #app,html[data-auth="pending"] #toast{display:none!important}
 .auth{position:fixed;inset:0;z-index:200;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg);overflow:auto}
 .auth[hidden]{display:none}
-.au-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:clamp(28px,6vw,80px);color:#E8F5EC;background:radial-gradient(90% 60% at 0% 0%,rgba(140,240,188,.28),transparent 60%),linear-gradient(160deg,#0E5A3C,#04170E)}
+.au-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:clamp(28px,6vw,80px);color:#fff;--am:color-mix(in srgb,var(--green) 38%,#fff);background:radial-gradient(90% 60% at 0% 0%,color-mix(in srgb,var(--am) 30%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--green) 78%,#000),color-mix(in srgb,var(--green) 16%,#000))}
 .au-brand::before,.au-brand::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);animation:auFloat 12s ease-in-out infinite alternate}
-.au-brand::before{width:380px;height:380px;right:-120px;bottom:-110px;background:radial-gradient(circle,rgba(140,240,188,.22),transparent 68%)}
+.au-brand::before{width:380px;height:380px;right:-120px;bottom:-110px;background:radial-gradient(circle,color-mix(in srgb,var(--am) 24%,transparent),transparent 68%)}
 .au-brand::after{width:240px;height:240px;left:8%;bottom:6%;background:radial-gradient(circle,rgba(255,255,255,.1),transparent 70%);animation-duration:16s}
 @keyframes auFloat{to{transform:translate(-26px,-34px) scale(1.12)}}
 .au-brand>*{position:relative;z-index:1}
@@ -515,7 +515,7 @@ html[data-auth="pending"] #app,html[data-auth="pending"] #toast{display:none!imp
 .au-brand p{margin:6px 0 0;font-size:clamp(1rem,1.7vw,1.25rem);opacity:.85;max-width:30ch;line-height:1.35}
 .au-ft{display:grid;gap:14px;margin:0;padding:0;list-style:none;max-width:42ch}
 .au-ft li{display:flex;gap:13px;align-items:flex-start;font-size:.95rem;line-height:1.4;opacity:.92;animation:sbIn .6s both;animation-delay:calc(var(--i)*120ms + 200ms)}
-.au-ft svg{flex:none;width:34px;height:34px;padding:8px;border-radius:11px;background:rgba(255,255,255,.12);fill:none;stroke:#8CF0BC;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.au-ft svg{flex:none;width:34px;height:34px;padding:8px;border-radius:11px;background:rgba(255,255,255,.12);fill:none;stroke:var(--am);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .au-ft b{display:block}
 .au-card{align-self:center;justify-self:center;width:min(440px,100% - 40px);margin:32px 0;display:grid;gap:14px;padding:clamp(22px,4vw,36px);background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(8,30,20,.18);animation:auIn .55s cubic-bezier(.2,.7,.2,1) both}
 @keyframes auIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
@@ -727,7 +727,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 </head>
 <body>
 <div class="auth" id="auth" hidden>
-  <div class="au-brand"><div class="au-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="rgba(255,255,255,.16)"/><path d="M19 8h10v11h11v10H29v11H19V29H8V19h11z" fill="#fff"/><circle cx="33.5" cy="33.5" r="7.5" fill="#0E5A3C" stroke="#8CF0BC" stroke-width="3.2"/><path d="m39 39 5 5" stroke="#8CF0BC" stroke-width="3.4" stroke-linecap="round"/></svg></div><div><h1>SIGCS</h1><p>Sistema Integral de Gestión de Códigos en Salud</p></div>
+  <div class="au-brand"><div class="au-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="rgba(255,255,255,.16)"/><path d="M19 8h10v11h11v10H29v11H19V29H8V19h11z" fill="#fff"/><circle cx="33.5" cy="33.5" r="7.5" style="fill:color-mix(in srgb,var(--green) 70%,#000);stroke:var(--am)" stroke-width="3.2"/><path d="m39 39 5 5" style="stroke:var(--am)" stroke-width="3.4" stroke-linecap="round"/></svg></div><div><h1>SIGCS</h1><p>Sistema Integral de Gestión de Códigos en Salud</p></div>
     <ul class="au-ft"><li style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span><b>Consulta exacta</b>CUPS, CUMS, insumos, paquetes y más, en un solo lugar.</span></li>
     <li style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Acceso por usuario</b>Cada persona ve solo lo que el administrador define.</span></li>
     <li style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span><b>Tablero de prestadores</b>Cobertura, calidad y aportes de cada anexo.</span></li></ul></div>
