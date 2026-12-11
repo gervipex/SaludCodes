@@ -545,7 +545,7 @@ html[data-auth="pending"] #app,html[data-auth="pending"] #toast{display:none!imp
 .ubad{font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--head);white-space:nowrap}.ubad.admin{background:color-mix(in srgb,var(--green) 18%,var(--surface));color:var(--green)}
 .ua{display:flex;gap:6px}.dng{background:#C0392B;border-color:#C0392B;color:#fff}
 .uform{display:grid;gap:14px;padding:16px;border:1px dashed color-mix(in srgb,var(--green) 55%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--green) 5%,var(--surface))}
-.uhb{display:flex;gap:8px;flex-wrap:wrap}.uform h3{margin:0}.ug{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.uform label{display:grid;gap:5px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.ghd{margin-top:12px;font-size:.85rem}.ghd summary{cursor:pointer;font-weight:700;color:var(--green)}.ghd label{display:grid;gap:4px;margin-top:8px;font-size:.78rem;font-weight:700}.uhb{display:flex;gap:8px;flex-wrap:wrap}.uform h3{margin:0}.ug{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.uform label{display:grid;gap:5px;font-size:.78rem;font-weight:700;color:var(--muted)}
 .pw{display:flex;gap:6px}.pw .in{flex:1;min-width:0}
 .uform fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0}.uform legend{font-size:.76rem;font-weight:800;color:var(--muted);padding:0 6px}
 .ck{display:flex;flex-wrap:wrap;gap:8px}.ckb{display:inline-flex!important;flex-direction:row;align-items:center;gap:7px!important;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:.85rem!important;font-weight:600!important;color:var(--ink)!important;cursor:pointer}
@@ -848,9 +848,14 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <div id="tcards" hidden></div><div id="cnt" hidden></div>
   <div class="tbg dmg">
     <div id="dmtop" style="display:contents"></div>
-    <div class="cc s4 m6 eq"><div class="tch"><h3>Sincronización</h3><small>Entre dispositivos</small></div>
+    <div class="cc s4 m6 eq"><div class="tch"><h3 id="cloudt">Sincronización</h3><small>Entre dispositivos</small></div>
       <div class="tcb"><div class="dmi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9A6 6 0 0 0 6.3 8.6 4.8 4.8 0 0 0 7 19z"/></svg><div class="note" id="cloud" style="margin:0">Lo que cargues en el computador se guarda en tu cuenta y aparece también en el celular.</div></div>
-      <div class="dma"><button class="btn" id="csync" type="button">Sincronizar ahora</button></div></div></div>
+      <div class="dma"><button class="btn" id="csync" type="button">Sincronizar ahora</button></div>
+      <details class="ghd" id="ghd" hidden><summary>Conectar con GitHub (para subir cambios)</summary>
+        <p class="meta">En GitHub: Settings → Developer settings → Fine-grained tokens. Elige <b>solo</b> este repositorio y el permiso <b>Contents: Read and write</b>, con vencimiento corto. El token se guarda solo en este equipo.</p>
+        <label>Repositorio<input class="in" id="ghr" placeholder="usuario/SaludCodes" autocomplete="off"></label>
+        <label>Token<input class="in" id="ght" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+        <div class="dma" style="padding-top:8px"><button class="btn sm" id="ghs" type="button">Guardar</button><button class="btn alt sm" id="ghx" type="button">Quitar</button><span class="meta" id="ghm"></span></div></details></div></div>
     <div class="cc s4 m6 eq"><div class="tch"><h3>Copia de seguridad</h3><small>Excel</small></div>
       <div class="tcb"><div class="dmi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><div class="note" style="margin:0">Guarda toda tu matriz en un Excel o restaura una copia anterior.</div></div>
       <div class="dma"><button class="btn alt" id="bk" type="button">Descargar copia</button><button class="btn alt" id="bkj" type="button" title="Genera datos.json para subir a GitHub">Exportar para GitHub</button><label class="btn alt dmf">Restaurar copia<input id="rs" type="file" accept=".xlsx" hidden></label></div></div></div>
@@ -1187,7 +1192,7 @@ async function cap(n){try{return window.claude?await claude.use(n):null}catch(e)
 async function cloudPush(){
   if(RO)return false;
   const A=await cap("assets"),D=await cap("db");
-  if(!A||!D){$("cloud").textContent="La nube no está disponible en esta vista. Abre la página desde claude.ai con tu cuenta.";return false}
+  if(!A||!D){if(ghMode)$("cloud").textContent="Cambios guardados en este equipo. Pulsa «Sincronizar con GitHub» para que los vean todos.";else $("cloud").textContent="La nube no está disponible en esta vista. Abre la página desde claude.ai con tu cuenta.";return false}
   try{
     $("cloud").textContent="Guardando en la nube…";
     const up=await A.upload(new Blob([JSON.stringify({v:1,rows:repo.map(r=>[r.t,r.c,r.n,r.d,r.s]),provs})],{type:"application/json"}));
@@ -1221,8 +1226,37 @@ async function cloudPull(){
     if(RO)return"igual";repo=cl;cloudAt=m.updated;await dbSave();await saveMeta();render();return"ok"
   }catch(e){return"err"}
 }
+/* sincronización con el repositorio de GitHub (solo cuando no hay nube de Claude) */
+let ghMode=false;
+const GH={get(){try{return JSON.parse(localStorage.getItem("sigcsGh")||"null")}catch(e){return null}},set(v){try{v?localStorage.setItem("sigcsGh",JSON.stringify(v)):localStorage.removeItem("sigcsGh")}catch(e){}}};
+const ghGuess=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/i),sg=location.pathname.split("/")[1];return m&&sg?m[1]+"/"+sg.replace(/\.html$/,""):""};
+const b64t=str=>{const b=new TextEncoder().encode(str);let o="";for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
+async function ghPut(g,path,text,msg){const u="https://api.github.com/repos/"+g.repo+"/contents/"+path,h={Authorization:"Bearer "+g.tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  const r0=await fetch(u,{headers:h});let sha;if(r0.ok)sha=(await r0.json()).sha;else if(r0.status!==404)throw new Error(r0.status);
+  const r=await fetch(u,{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({message:msg,content:b64t(text),...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status)}
+async function ghSync(){const g=GH.get(),M=$("cloud");
+  if(!dirty){M.textContent="Leyendo desde GitHub…";const r=await filePull();await usersFile();render();
+    M.textContent=r==="ok"?"Actualizado desde GitHub: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con GitHub ("+repo.length.toLocaleString("es")+" registros).":"No se pudo leer GitHub. Inténtalo de nuevo.";
+    if(!(localStorage.getItem("sigcsUd")==="1"&&g&&g.tok))return}
+  if(!g||!g.tok){M.textContent="Tus cambios están solo en este equipo. Conecta GitHub (abajo) para subirlos.";$("ghd").open=true;return}
+  if(!repo.length){M.textContent="No hay datos para subir.";return}
+  M.textContent="Subiendo a GitHub…";
+  try{const at=Date.now();
+    if(dirty)await ghPut(g,"datos.json",JSON.stringify({sigcs:"datos",at,rows:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),provs}),"Actualizar datos desde la app");
+    if(USERS.list.some(u=>u.role==="admin")&&(dirty||localStorage.getItem("sigcsUd")==="1"))await ghPut(g,"usuarios.json",JSON.stringify({sigcs:"usuarios",at:USERS.at||at,list:USERS.list}),"Actualizar usuarios desde la app");
+    cloudAt=String(at);dirty=false;await saveMeta();try{localStorage.removeItem("sigcsUd")}catch(e){}
+    M.textContent="Subido a GitHub: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es")+". Los demás equipos lo verán en 1 o 2 minutos.";toast("Subido a GitHub")}
+  catch(e){const c=String(e&&e.message);M.textContent=c==="401"?"GitHub rechazó el token (venció o es incorrecto). Genera uno nuevo y guárdalo abajo.":c==="403"||c==="404"?"El token no tiene permiso de escritura sobre ese repositorio, o el repositorio está mal escrito.":"No se pudo subir a GitHub. Revisa tu conexión e inténtalo de nuevo."}}
+async function ghUI(){ghMode=!(await cap("db"))&&/^https?:$/.test(location.protocol);const d=$("ghd");if(!d)return;
+  d.hidden=!(ghMode&&SES&&!isViewer());if(!ghMode)return;const g=GH.get();$("ghr").value=(g&&g.repo)||ghGuess();$("ght").value="";$("ght").placeholder=g&&g.tok?"•••••• guardado en este equipo":"github_pat_…";
+  $("csync").textContent="Sincronizar con GitHub";$("cloudt").textContent="Sincronización con GitHub";
+  $("cloud").textContent=g&&g.tok?"Conectado a "+g.repo+". Pulsa para subir tus cambios o traer los más recientes.":"Los datos se leen del repositorio de GitHub. Para subir cambios desde aquí, conecta tu repositorio abajo."}
+$("ghs").onclick=()=>{const r=$("ghr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,""),t=$("ght").value.trim(),old=GH.get();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("ghm").textContent="Escribe el repositorio como usuario/nombre.";return}const tok=t||(old&&old.tok);if(!tok){$("ghm").textContent="Pega el token.";return}
+  GH.set({repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo.";ghUI()};
+$("ghx").onclick=()=>{GH.set(null);$("ghm").textContent="Conexión quitada de este equipo.";ghUI()};
 $("csync").onclick=async()=>{const b=$("csync");b.disabled=true;
-  try{await prefsPull();const r=await cloudPull();
+  try{if(ghMode){await ghSync();return}await prefsPull();const r=await cloudPull();
     if(dirty||(r==="none"&&repo.length))await cloudPush();
     else $("cloud").textContent=r==="ok"?"Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con la nube.":r==="none"?"Todavía no hay nada guardado en la nube.":"No se pudo leer la nube. Inténtalo de nuevo."}
   finally{b.disabled=false;hdr()}};
@@ -1881,7 +1915,7 @@ const sesGet=()=>{try{return sessionStorage.getItem("sigcsSes")}catch(e){return 
 const sesSet=v=>{try{v?sessionStorage.setItem("sigcsSes",v):sessionStorage.removeItem("sigcsSes")}catch(e){}};
 async function usersLoad(){const r=await dbGet("users");USERS=r&&Array.isArray(r.list)?{list:r.list,at:r.at||0}:{list:[],at:0}}
 async function usersFile(){try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch("usuarios.json?"+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-  if(!j||j.sigcs!=="usuarios"||!Array.isArray(j.list))return;const ok=j.list.filter(u=>u&&u.user&&u.hash&&u.salt&&u.id);if(!ok.length)return;
+  if(!j||j.sigcs!=="usuarios"||!Array.isArray(j.list))return;const ok=j.list.filter(u=>u&&u.user&&u.hash&&u.salt&&u.id);if(!ok.length)return;if((j.at||0)<=USERS.at&&USERS.list.length)return;
   const L=USERS.list.slice();let ch=false;ok.forEach(u=>{const i=L.findIndex(x=>x.user===u.user);if(i<0){L.push(u);ch=true}else if((j.at||0)>USERS.at&&JSON.stringify(L[i])!==JSON.stringify(u)){L[i]=u;ch=true}});
   if(ch){USERS={list:L,at:Math.max(USERS.at,j.at||0)};await dbPutRec({id:"users",list:USERS.list,at:USERS.at})}}catch(e){}}
 async function usersPull(){await usersFile();const D=await cap("db");if(!D)return;
@@ -1889,7 +1923,7 @@ async function usersPull(){await usersFile();const D=await cap("db");if(!D)retur
     if((m.at||0)>USERS.at){const l=JSON.parse(m.list||"[]");if(Array.isArray(l)){USERS={list:l,at:m.at};await dbPutRec({id:"users",list:USERS.list,at:USERS.at})}}
     else if(USERS.at>(m.at||0)&&USERS.list.length)usersPush()}catch(e){}}
 async function usersPush(){const D=await cap("db");if(!D||RO)return;try{await D.doc("matriz/users").set({list:JSON.stringify(USERS.list),at:USERS.at})}catch(e){}}
-async function usersSave(){USERS.at=Date.now();await dbPutRec({id:"users",list:USERS.list,at:USERS.at});usersPush()}
+async function usersSave(){try{localStorage.setItem("sigcsUd","1")}catch(e){}USERS.at=Date.now();await dbPutRec({id:"users",list:USERS.list,at:USERS.at});usersPush()}
 /* pantalla de acceso */
 function showAuth(mode,done){authMode=mode;authDone=done||authDone;const A=$("auth");A.hidden=false;document.documentElement.dataset.auth="pending";
   const setup=mode==="setup",el=mode==="elevate";
@@ -1928,7 +1962,7 @@ async function applySession(){const u=SES,vw=isViewer(),D=document.documentEleme
   if(vw){const T=(u.perms||{}).types;if(Array.isArray(T)&&T.length&&T.length<TYPES.length){const ok=new Set(T);
       repo=repo.filter(r=>ok.has(tv(r)));provs=provs.map(p=>{const t={};Object.keys(p.tipos||{}).forEach(k=>{if(ok.has(k))t[k]=p.tipos[k]});const n=Object.values(t).reduce((a,b)=>a+b,0);return{...p,tipos:t,nuevas:n,leidas:n,dup:0}}).filter(p=>Object.keys(p.tipos).length)}
     gix=null;DUPC=null}
-  render();hdr();placeInd();renderUsers();palR()}
+  render();hdr();placeInd();renderUsers();palR();ghUI()}
 /* gestión de usuarios (solo administrador) */
 let uEd=null,uDel="";
 const permTxt=u=>{if(u.role==="admin")return"Acceso total";const p=u.perms||{},s=(p.sections||[]).map(k=>(SECS.find(x=>x[0]===k)||[0,k])[1]),t=p.types&&p.types.length&&p.types.length<TYPES.length?p.types.join(", "):"Todos los tipos";return(s.join(", ")||"Sin secciones")+" · "+t};
