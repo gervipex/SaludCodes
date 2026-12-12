@@ -1649,10 +1649,20 @@ const SHK="sigcsCols",SHD={c:1,d:1,ft:1,ht:1,hc:1,hd:1,o:1,nc:1};
 const SH=(()=>{try{return{...SHD,...JSON.parse(localStorage.getItem(SHK)||"{}")}}catch(e){return{...SHD}}})();
 const SHL=[["c","Código del archivo"],["d","Descripción del archivo"],["ft","Tipo del archivo"],["ht","Tipo en la matriz"],["hc","Código homólogo"],["hd","Descripción homólogo"],["o","Origen"],["nc","Quitar el código de las descripciones"]];
 const dsc=(d,c)=>SH.nc?noCode(d,c):String(d==null?"":d);
-const noCode=(d,c)=>{let t=String(d==null?"":d).trim();if(!t)return t;const cs=String(c||"").split(/\s*\/\s*|\s*[;,]\s*/).map(x=>x.trim()).filter(Boolean).sort((a,b)=>b.length-a.length);
-  const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");let ch=true,g=0;
-  while(ch&&g++<6){ch=false;for(const k of cs){const e=esc2(k),a=new RegExp("^\\(?\\[?"+e+"\\]?\\)?(?![A-Za-z0-9])\\s*[-–—:.,;|/]*\\s*","i"),z=new RegExp("\\s*[-–—:.,;|/]*\\s*\\(?\\[?"+e+"\\]?\\)?$","i");
-    const t2=t.replace(a,"").replace(z,"").trim();if(t2&&t2!==t){t=t2;ch=true}}}return t};
+const noCode=(d,c)=>{let t=String(d==null?"":d).replace(/\s+/g," ").trim();if(!t)return t;
+  const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,""),SEP=/^[\s\-–—:|.,;\/]+|[\s\-–—:|.,;\/]+$/g,BR=/^[\(\[\{]+|[\)\]\}]+$/g;
+  const cs=[...new Set(String(c||"").split(/\s*\/\s*|\s*[;,|]\s*/).map(nk).filter(Boolean))].sort((a,b)=>b.length-a.length);
+  const strip=t=>t.replace(SEP,"").trim();
+  for(let g=0;g<8;g++){let ch=false,w=t.split(" ");
+    for(const k of cs){
+      for(let n=3;n>=1;n--){if(w.length>n&&nk(w.slice(0,n).join(""))===k){w=w.slice(n);ch=true;break}}
+      for(let n=3;n>=1;n--){if(w.length>n&&nk(w.slice(-n).join(""))===k){w=w.slice(0,-n);ch=true;break}}
+      if(k.length>=5){const f=w.filter(x=>nk(x.replace(BR,""))!==k||!nk(x));if(f.length&&f.length!==w.length){w=f;ch=true}}}
+    let u=strip(w.join(" "));const m=u.match(/^[\(\[]?\d{5,}(?:-\d{1,2})?[\)\]]?(?=$|[\s\-–—:|.,;\/])/);if(m&&u.length>m[0].length){u=strip(u.slice(m[0].length));ch=true}
+    const nt=u.replace(/^[\(\[]\s*[\)\]]/,"").replace(/\s+[\(\[]\s*[\)\]]$/,"");if(nt!==u){u=strip(nt);ch=true}
+    if(!u)break;t=u;if(!ch)break}
+  if(t!==String(d).trim()){const u=strip(t.replace(/^(CUPS|CUMS|CUM|SUBCODIGO|INSUMO|PAQUETES?)(?=$|[\s\-–—:|.])/i,""));if(u)t=u}
+  return t};
 const ST={code:"Código igual",conc:"Sin homólogo: medida o detalle distinto",man:"Elegido por ti",dif:"Código igual, descripción distinta",sim:"Descripción similar",ai:"Homologado con IA",pos:"Por revisar",none:"Sin homólogo"};
 const IC={play:'<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',ai:'<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',dl:'<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>',ok:'<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 function cres(){refreshStepper();applyCol();
