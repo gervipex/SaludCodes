@@ -705,6 +705,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 #cres .sumc:hover{transform:none;box-shadow:0 2px 4px color-mix(in srgb,var(--c) 16%,transparent),0 10px 20px -10px color-mix(in srgb,var(--c) 50%,transparent)}
 #cres .sumc.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));border-color:var(--c);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--c) 55%,transparent)}
 #cres .sumc.on b,#cres .sumc.on span{color:#fff}
+#cres .sumc.fixed{cursor:default;pointer-events:none}#cres .sumc.fixed b{font-size:2rem}
 #cres details.alt{margin:14px 0 20px}
 #cres .tw{margin-top:6px}
 #cres th.hm,#cres td.hm{display:table-cell;gap:0}
@@ -1448,7 +1449,7 @@ function confOf(o){if(!o.hr)return"baja";if(o.cdiff&&o.cdiff.length)return"media
   if(o.st==="man"||o.st==="ai")return"media";return"baja"}
 const refHtml=x=>x.ref&&x.st==="conc"?`<div class="meta">⛔ Sin homólogo con esa medida o detalle. En la matriz solo hay otra presentación: ${esc(x.ref.n)} (no es equivalente). Está en “Otras opciones”.</div>`:"";
 const cbHtml=x=>`<div class="cb cb-${x.ok?"alta":x.conf}">${x.ok?"✓ Confirmada por ti":x.conf==="alta"?"✓ Confianza alta":x.conf==="media"?"◐ Confianza media: revisar":"⚠ Confianza baja: revisar"}</div>`;
-function sumHtml(o){const a=o.filter(isOk).length,card=(n,t,k)=>`<button class="sumc${cmp.cf===k?" on":""}" data-cf="${k}"><b>${n.toLocaleString("es")}</b><span>${t}</span></button>`;
+function sumHtml(o){const a=o.filter(isOk).length,card=(n,t,k)=>`<div class="sumc fixed" data-cf="${k}"><b>${n.toLocaleString("es")}</b><span>${t}</span></div>`;
   return `<div class="sumr">`+card(o.length,"Todas","Todos")+card(a,"✓ Confirmadas","ok")+card(o.length-a,"Por revisar","pend")+`</div>`}
 const tgs=t=>t&&t!=="—"?`<span class="tag" style="background:color-mix(in srgb,${tcol(t)} 22%,var(--surface))">${esc(t)}</span>`:"—";
 function dupHtml(){const d=cmp.dups||[];if(!d.length)return"";
