@@ -1653,6 +1653,7 @@ const noCode=(d,c)=>{let t=String(d==null?"":d).replace(/\s+/g," ").trim();if(!t
   const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,""),SEP=/^[\s\-–—:|.,;\/]+|[\s\-–—:|.,;\/]+$/g,BR=/^[\(\[\{]+|[\)\]\}]+$/g;
   const cs=[...new Set(String(c||"").split(/\s*\/\s*|\s*[;,|]\s*/).map(nk).filter(Boolean))].sort((a,b)=>b.length-a.length);
   const strip=t=>t.replace(SEP,"").trim();
+  {const w0=t.replace(BR,"");if(cs.includes(nk(t))||/^\d{5,}(-\d{1,2})?$/.test(w0.trim()))return""}
   for(let g=0;g<8;g++){let ch=false,w=t.split(" ");
     for(const k of cs){
       for(let n=3;n>=1;n--){if(w.length>n&&nk(w.slice(0,n).join(""))===k){w=w.slice(n);ch=true;break}}
