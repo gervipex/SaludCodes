@@ -689,10 +689,10 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 
 /* ===== Cruce: botones de estado y tabla ===== */
 #cres .chips{padding:6px 4px 10px;gap:9px;overflow-y:hidden}
-#cres .chip{--c:var(--green);border:1px solid color-mix(in srgb,var(--c) 42%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--surface));color:color-mix(in srgb,var(--c) 74%,var(--ink));font-weight:700;font-size:.84rem;padding:7px 15px;box-shadow:0 1px 2px color-mix(in srgb,var(--c) 14%,transparent);transition:box-shadow .15s,background .15s,border-color .15s,color .15s}
-#cres .chip:hover{transform:none;background:color-mix(in srgb,var(--c) 17%,var(--surface));border-color:var(--c);box-shadow:0 2px 6px color-mix(in srgb,var(--c) 20%,transparent)}
+#cres .chip,.onlyb .chip{--c:var(--green);border:1px solid color-mix(in srgb,var(--c) 42%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--surface));color:color-mix(in srgb,var(--c) 74%,var(--ink));font-weight:700;font-size:.84rem;padding:7px 15px;box-shadow:0 1px 2px color-mix(in srgb,var(--c) 14%,transparent);transition:box-shadow .15s,background .15s,border-color .15s,color .15s}
+#cres .chip:hover,.onlyb .chip:hover{transform:none;background:color-mix(in srgb,var(--c) 17%,var(--surface));border-color:var(--c);box-shadow:0 2px 6px color-mix(in srgb,var(--c) 20%,transparent)}
 #cres .chip:active{box-shadow:none}
-#cres .chip[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 2px 6px color-mix(in srgb,var(--c) 30%,transparent)}
+#cres .chip[aria-pressed="true"],.onlyb .chip[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 2px 6px color-mix(in srgb,var(--c) 30%,transparent)}
 #cres .chip[data-f="Todos"],#cres .chip[data-ft="Todos"],#cres .chip[data-ht="Todos"]{--c:#4B5A53}
 #cres .chip[data-f="code"]{--c:#1D8A57}#cres .chip[data-f="sim"]{--c:#2B7FD9}#cres .chip[data-f="ai"]{--c:#8B5CF6}#cres .chip[data-f="man"]{--c:#0E9F8E}
 #cres .chip[data-f="pos"]{--c:#D98A1B}#cres .chip[data-f="dif"]{--c:#E0701F}#cres .chip[data-f="conc"]{--c:#C0392B}#cres .chip[data-f="none"]{--c:#6B7A72}
@@ -706,6 +706,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 #cres .sumc.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));border-color:var(--c);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--c) 55%,transparent)}
 #cres .sumc.on b,#cres .sumc.on span{color:#fff}
 #cres .sumc.fixed{cursor:default;pointer-events:none}#cres .sumc.fixed b{font-size:2rem}
+.onlyb{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.onlyb .chip{--c:var(--green)}
 #cres details.alt{margin:14px 0 20px}
 #cres .tw{margin-top:6px}
 #cres th.hm,#cres td.hm{display:table-cell;gap:0}
@@ -1591,12 +1592,17 @@ function renderCard(k,i){const el=$("c_"+k+"_"+i);if(!el)return;const w=el.query
 const okf=o=>(o.cs.length||o.ds.length)&&!(o.tsel&&o.tsel.size===0);
 const isReady=()=>cmp.srcs.length&&cmp.srcs.every(okf)&&(cmp.mode==="matriz"?repo.length>0:cmp.rfs.length&&cmp.rfs.every(okf));
 function updReady(){const b=document.querySelector('[data-act="run"]');if(b)b.disabled=!isReady();const h=$("rdyh");if(h)h.hidden=!!isReady()}
+const onlyAll=()=>[...cmp.srcs,...cmp.rfs];
+function onlyEnforce(){const t=cmp.only;onlyAll().forEach(o=>{if(o.ti>=0){o.tsel=t?new Set([t]):null}});if(t)cmp.same=true}
+function onlyHtml(){const t=cmp.only||"",nt=onlyAll().filter(o=>o.ti<0&&(o.cs.length||o.ds.length));
+  return `<div class="onlyb"><b>Tipo de código a cruzar</b><div class="chips" style="margin-top:8px"><button class="chip" data-only="" aria-pressed="${!t}">Todos los tipos</button>${TYPES.map(k=>`<button class="chip" data-only="${esc(k)}" aria-pressed="${t===k}" style="--c:${tcol(k)}">${esc(k)}</button>`).join("")}</div>`
+   +(t?`<div class="meta" style="margin-top:8px">Solo se cruzan las líneas de tipo <b>${esc(t)}</b>, tanto en los archivos como en la matriz o los repositorios.${nt.length?" Estos archivos no tienen columna de tipo y se cruzan completos: "+nt.map(o=>esc(o.name)).join(", ")+".":""}</div>`:`<div class="meta" style="margin-top:8px">Elige un tipo para que el cruce use solo ese tipo en las dos partes. Los archivos necesitan la columna de tipo.</div>`)+`</div>`}
 function cmapR(){
-  const m=cmp.mode,up=(id,t)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg><b>${t}</b><span>Arrastra aquí tus archivos Excel o toca para elegirlos</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,cd=(a,k)=>a.map((o,i)=>`<div class="card" id="c_${k}_${i}">${cardIn(o,k,i)}</div>`).join("");
+  onlyEnforce();const m=cmp.mode,up=(id,t)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg><b>${t}</b><span>Arrastra aquí tus archivos Excel o toca para elegirlos</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,cd=(a,k)=>a.map((o,i)=>`<div class="card" id="c_${k}_${i}">${cardIn(o,k,i)}</div>`).join("");
   $("cmap").innerHTML=stepper()+`<div class="seg"><button data-mode="matriz" aria-pressed="${m==="matriz"}">Buscar en mi matriz</button><button data-mode="archivo" aria-pressed="${m==="archivo"}">Buscar en otros archivos</button></div>`
    +(m==="archivo"?`<h2>1. Archivos repositorio (donde están los homólogos)</h2><p class="note" style="margin-top:0">Puedes subir varios: se busca en todos juntos.</p>${up("rf",cmp.rfs.length?"Agregar más repositorios":"Subir repositorios")}${cd(cmp.rfs,"rfs")}`:`<div class="note" style="margin-top:0">${repo.length?"Se buscarán los homólogos en tus "+repo.length.toLocaleString("es")+" registros guardados.":"Tu matriz está vacía: carga tus anexos primero o usa “Buscar en otros archivos”."}</div>`)
    +`<h2>${m==="archivo"?"2. ":"1. "}Archivos con las descripciones a buscar</h2><p class="note" style="margin-top:0">También puedes subir varios para homologarlos juntos.</p>${up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivos")}${cd(cmp.srcs,"srcs")}`
-   +(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
+   +onlyHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
    +`<div style="margin-top:14px"><button class="btn" data-act="run">Cruzar archivos</button> <span class="meta" id="rdyh">Marca al menos una columna de código o de búsqueda en cada archivo.</span></div>`;updReady()}
 $("cmap").onchange=async e=>{const t=e.target;if(t.id==="same"){cmp.same=t.checked;autoCross();return}
   if(t.type==="file"){const fs=[...t.files],key=t.id==="rf"?"rfs":"srcs";t.value="";if(!fs.length)return;
@@ -1610,6 +1616,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.id==="same"){cmp.same=t.check
   if(k==="sn"){o.sn=t.value;gs(o)}else if(k==="hr"||k==="sub"){o[k]=+t.value;o.adj=true;build(o);cols(o)}
   renderCard(s,+t.dataset.i);autoCross()};
 $("cmap").onclick=e=>{
+  const ob=e.target.closest("[data-only]");if(ob){cmp.only=ob.dataset.only||null;onlyEnforce();cmapR();autoCross();return}
   const pc=e.target.closest(".pkc");
   if(pc){const w=pc.closest(".pkw"),o=cmp[w.dataset.s][+w.dataset.i];toggle(o,(pc.dataset.pg||pc.dataset.pj).split(",").map(Number));renderCard(w.dataset.s,+w.dataset.i);autoCross();return}
   const b=e.target.closest("button");if(!b)return;
@@ -1638,6 +1645,8 @@ async function runCmp(quiet){
       const o=idx({t:normType(rd(r,R.ti))||rd(r,R.ti)||"—",c:cl.join(" / "),n,d:"",s:R.name});o.ks=cl.map(ncode).filter(Boolean);o.ex=R.xs.map(j=>[R.S.head[j],r[j]]).filter(a=>a[1]);rows.push(o)}));
     if(!rows.length){$("cmsg").textContent="Los archivos repositorio no tienen filas con datos.";return}cx=mkIndex(rows)}
   else{if(!repo.length){$("cmsg").textContent="La matriz está vacía.";return}cx=gctx()}
+  onlyEnforce();if(cmp.only)cx=mkIndex(cx.rows.filter(q=>q.t===cmp.only));
+  if(cmp.only&&!cx.rows.length){$("cmsg").textContent="No hay registros de tipo "+cmp.only+" para buscar homólogos.";return}
   cmp.cx=cx;const pg=$("cpg"),total=SR.reduce((a,o)=>a+o.S.rows.length,0);let k=0;
   cmp.rv=false;$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;cmp.out=[];cmp.dups=[];cmp.cf="Todos";cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.p=1;cmp.msg="";cmp.multi=SR.length>1;pg.hidden=false;pg.max=total;$("cres").innerHTML="";
   const seenS=new Map(),byT={},cxFor=t=>(!cmp.same||!t)?cx:(byT[t]||(byT[t]=mkIndex(cx.rows.filter(q=>q.t===t))));
