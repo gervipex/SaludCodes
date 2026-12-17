@@ -863,6 +863,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .mpa{margin:8px 0 2px}
 .xtabs{margin:12px 0 4px}
 .xa{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px 22px}
+.ghm{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}.ghm summary{cursor:pointer;font-size:.84rem;font-weight:700;color:var(--green)}
 </style>
 </head>
 <body>
@@ -1431,7 +1432,7 @@ async function ghUI(){ghMode=!(await cap("db"))&&/^https?:$/.test(location.proto
   $("cloud").textContent=g&&g.tok?"Conectado a "+g.repo+". Tus cambios se suben solos unos segundos después de hacerlos. También puedes pulsar el botón para traer lo más reciente.":"Los datos se leen del repositorio de GitHub. Para subir cambios desde aquí, conecta tu repositorio abajo."}
 $("ghs").onclick=()=>{const r=$("ghr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,""),t=$("ght").value.trim(),old=GH.get();
   if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("ghm").textContent="Escribe el repositorio como usuario/nombre.";return}const tok=t||(old&&old.tok);if(!tok){$("ghm").textContent="Pega el token.";return}
-  GH.set({repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo. De ahora en adelante los cambios se suben solos.";try{localStorage.setItem("sigcsPd","1")}catch(e){}ghUI();ghAuto()};
+  GH.set({...(GH.get()||{}),repo:r,tok});$("ght").value="";$("ghm").textContent="Guardado en este equipo. De ahora en adelante los cambios se suben solos.";try{localStorage.setItem("sigcsPd","1")}catch(e){}ghUI();ghAuto()};
 $("ghx").onclick=()=>{GH.set(null);$("ghm").textContent="Conexión quitada de este equipo.";ghUI()};
 $("csync").onclick=async()=>{const b=$("csync");b.disabled=true;
   try{if(ghMode){await ghSync();return}await prefsPull();const r=await cloudPull();
@@ -1749,6 +1750,8 @@ function onlyEnforce(){const t=cmp.only;onlyAll().forEach(o=>{if(o.ti>=0){o.tsel
 function onlyHtml(){const t=cmp.only||"",nt=onlyAll().filter(o=>o.ti<0&&(o.cs.length||o.ds.length));
   return `<div class="onlyb"><b>Tipo de código a cruzar</b><div class="chips" style="margin-top:8px"><button class="chip" data-only="" aria-pressed="${!t}">Todos los tipos</button>${TYPES.map(k=>`<button class="chip" data-only="${esc(k)}" aria-pressed="${t===k}" style="--c:${tcol(k)}">${esc(k)}</button>`).join("")}</div>`
    +(t?`<div class="meta" style="margin-top:8px">Solo se cruzan las líneas de tipo <b>${esc(t)}</b>, tanto en los archivos como en la matriz o los repositorios.${nt.length?" Estos archivos no tienen columna de tipo y se cruzan completos: "+nt.map(o=>esc(o.name)).join(", ")+".":""}</div>`:`<div class="meta" style="margin-top:8px">Elige un tipo para que el cruce use solo ese tipo en las dos partes. Los archivos necesitan la columna de tipo.</div>`)+`</div>`}
+function ghmHtml(){if(!ghMode)return"";const g=GH.get()||{};
+  return `<details class="ghm"${g.mrepo?"":" open"}><summary>Guardar también en GitHub (para usarlas desde cualquier computador)</summary><div class="meta" style="margin:8px 0">Usa el mismo token de «Datos y respaldo». Recomendado: un repositorio <b>privado</b> solo para las matrices maestras, porque este repositorio de la app es público.</div><div class="sel"><label>Repositorio de las maestras<input class="in" id="mgr" placeholder="usuario/matrices-maestras" value="${esc(g.mrepo||"")}"></label></div><div style="margin-top:8px"><button class="btn sm" data-mgsave="1">Guardar y sincronizar</button> <span class="meta" id="mgm">${g.tok?"":"Primero conecta GitHub en «Datos y respaldo» (token)."}</span></div></details>`}
 function cmapR(){
   onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const up=(id,t,sub)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}">${UP}<b>${t}</b><span>${sub||"Arrastra aquí tus archivos Excel o toca para elegirlos"}</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,
@@ -1757,9 +1760,9 @@ function cmapR(){
    mb=(v,t,sb,ic)=>`<button data-mode="${v}" aria-pressed="${m===v}"><i>${ic}</i><span><b>${t}</b><small>${sb}</small></span></button>`;
   const IM='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',IA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
   const src=panel("xsrc","Qué busco","Archivo a homologar","Las líneas con descripción que quieres homologar",up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivo a homologar")+cd(cmp.srcs,"srcs"));
-  const mlist=MM.list.length?`<div class="mml">${MM.list.map(x=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} filas · ${Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo"} · ${x.asset?"☁ en la nube":"solo este equipo"}</small></span></label>${MM.delAsk===x.id?`<span class="mmq">¿Eliminar? <button class="btn sm" data-mdelok="${x.id}">Sí</button> <button class="btn alt sm" data-mno="1">No</button></span>`:`<button class="btn alt sm" data-mdel="${x.id}" aria-label="Quitar matriz">✕</button>`}</div>`).join("")}</div>`:`<div class="note" style="margin:0 0 10px">Aún no tienes matrices maestras. Sube un Excel y queda guardado para siempre en este navegador.</div>`;
+  const mlist=MM.list.length?`<div class="mml">${MM.list.map(x=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} filas · ${Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo"} · ${x.gh?"☁ en GitHub":x.asset?"☁ en la nube":"solo este equipo"}</small></span></label>${MM.delAsk===x.id?`<span class="mmq">¿Eliminar? <button class="btn sm" data-mdelok="${x.id}">Sí</button> <button class="btn alt sm" data-mno="1">No</button></span>`:`<button class="btn alt sm" data-mdel="${x.id}" aria-label="Quitar matriz">✕</button>`}</div>`).join("")}</div>`:`<div class="note" style="margin:0 0 10px">Aún no tienes matrices maestras. Sube un Excel y queda guardado para siempre en este navegador.</div>`;
   const mp=cmp.mp.map((o,i)=>`<div class="fb" id="c_mp_${i}">${cardIn(o,"mp",i)}</div><div class="mpa"><button class="btn sm" data-msave="${i}">Guardar en la biblioteca</button></div>`).join("");
-  const where=m==="archivo"?panel("xrep","Dónde busco","Matrices maestras","Guardadas en este navegador, separadas de tu matriz principal. Marca en cuáles buscar.",mlist+up("mf","Agregar matriz maestra","Se lee una sola vez y queda guardada")+`<div style="margin-top:8px"><button class="btn alt sm" data-msync="1">☁ Actualizar desde la nube</button></div>`+mp)
+  const where=m==="archivo"?panel("xrep","Dónde busco","Matrices maestras","Guardadas en este navegador, separadas de tu matriz principal. Marca en cuáles buscar.",mlist+up("mf","Agregar matriz maestra","Se lee una sola vez y queda guardada")+`<div style="margin-top:8px"><button class="btn alt sm" data-msync="1">☁ Actualizar desde la nube</button></div>`+ghmHtml()+mp)
    :panel("xrep","Dónde busco","Mi matriz","Los registros guardados en este navegador",repo.length?`<div class="xmx"><b>${repo.length.toLocaleString("es")}</b><span>registros listos para buscar homólogos</span></div>`:`<div class="note" style="margin:0">Tu matriz está vacía: carga tus anexos primero o usa “Buscar en otros archivos”.</div>`);
   const rd2=isReady();
   $("cmap").innerHTML=`<div class="mseg">${mb("matriz","Buscar en mi matriz","Los homólogos salen de tus registros guardados",IM)}${mb("archivo","Buscar en otras matrices","Matrices maestras guardadas aparte de tu matriz principal",IA)}</div>`
@@ -1793,6 +1796,13 @@ $("cmap").onclick=async e=>{
   else if(b.dataset.mdel){MM.delAsk=b.dataset.mdel;cmapR()}
   else if(b.dataset.mno){MM.delAsk="";cmapR()}
   else if(b.dataset.msync){b.disabled=true;await mmSync(true);cmapR()}
+  else if(b.dataset.mgsave){const g=GH.get(),v=($("mgr").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,""),M=$("mgm");
+    if(!g||!g.tok){M.textContent="Primero conecta GitHub en «Datos y respaldo» (token).";return}
+    if(!/^[\w.-]+\/[\w.-]+$/.test(v)){M.textContent="Escribe el repositorio como usuario/nombre.";return}
+    M.textContent="Comprobando el repositorio…";
+    try{const r=await fetch("https://api.github.com/repos/"+v,{headers:ghH({tok:g.tok})});if(!r.ok){M.textContent=r.status===404?"No encuentro ese repositorio o el token no tiene acceso a él.":"GitHub respondió con error "+r.status+".";return}
+      const j=await r.json();GH.set({...g,mrepo:v});M.textContent=j.private?"Repositorio privado ✓ Sincronizando…":"⚠ Ese repositorio es PÚBLICO: cualquiera podría ver tus matrices. Sincronizando…";
+      await mmSync(true);cmapR();const M2=$("mgm");if(M2)M2.textContent=j.private?"Listo: las matrices quedan en tu repositorio privado.":"⚠ Repositorio público: cualquiera podría ver las matrices."}catch(e){M.textContent="No se pudo conectar con GitHub."}}
   else if(b.dataset.mdelok){const id=b.dataset.mdelok;MM.delAsk="";await mmDel(id);cmapR();autoCross();toast("Matriz eliminada")}
   else if(b.dataset.msave!=null){const o=cmp.mp[+b.dataset.msave];if(!o)return;if(!okf(o)){$("cmsg").textContent="Marca al menos una columna de código o de descripción.";return}
     $("cmsg").textContent="Guardando "+o.name+"…";if(await saveMaster(o)){cmp.mp.splice(+b.dataset.msave,1);$("cmsg").textContent="";toast("📚 Matriz guardada en tu biblioteca");cmapR();autoCross()}else $("cmsg").textContent="El archivo no tiene filas con datos."}
@@ -1848,7 +1858,7 @@ async function mmZip(txt){try{if(typeof CompressionStream==="undefined")return n
 async function mmUnzip(buf){const u=new Uint8Array(buf);if(u[0]===0x1f&&u[1]===0x8b){const st=new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));return await new Response(st).text()}return new TextDecoder().decode(u)}
 async function mmCloudList(){const D=await cap("db");if(!D)return null;try{const sn=await D.doc(MCD).get();return sn.exists?((sn.data()||{}).list||[]):[]}catch(e){return null}}
 async function mmCloudPut(list){const D=await cap("db");if(!D)return false;try{await D.doc(MCD).set({list,updated:new Date().toISOString()});return true}catch(e){return false}}
-async function mmUp(id,rows,meta){if(RO)return false;const A=await cap("assets"),D=await cap("db");if(!A||!D)return false;
+async function mmUp(id,rows,meta){if(RO)return false;const A=await cap("assets"),D=await cap("db");if(!A||!D)return await ghMmUp(id,rows,meta);
   try{const txt=JSON.stringify({v:1,rows});let up=null;const z=await mmZip(txt);
     if(z){try{up=await A.upload(z)}catch(e){if(e&&e.code==="too_large")throw e}}
     if(!up)up=await A.upload(new Blob([txt],{type:"application/json"}));
@@ -1858,16 +1868,36 @@ async function mmUp(id,rows,meta){if(RO)return false;const A=await cap("assets")
     if(old&&old.asset&&old.asset!==up.id){try{await A.delete(old.asset)}catch(e){}}
     meta.asset=up.id;return true}
   catch(e){MM.err=e&&e.code==="too_large"?"Esa matriz es demasiado grande para la nube (límite 20 MB). Queda guardada solo en este equipo.":"";return false}}
-async function mmSync(manual){if(RO||!(await cap("db")))return;const cl=await mmCloudList();if(!cl)return;let ch=false;
-  for(const c of cl){if(!okId(c.asset))continue;const l=MM.list.find(m=>m.id===c.id);
-    if(!l){MM.list.push({id:c.id,name:c.name,n:c.n,at:c.at,types:c.types||{},asset:c.asset,remote:true});MM.sel.add(c.id);ch=true}
-    else if(l.at<c.at){Object.assign(l,{name:c.name,n:c.n,at:c.at,types:c.types||{},asset:c.asset,remote:true});MM.cache.delete(l.id);delete MM.mem[l.id];await dbDelRec("mm:"+l.id);MM.ix=null;ch=true}
-    else if(!l.asset){l.asset=c.asset;ch=true}}
-  for(const l of [...MM.list]){if(l.asset&&!cl.some(c=>c.id===l.id)){MM.list=MM.list.filter(m=>m.id!==l.id);MM.sel.delete(l.id);MM.cache.delete(l.id);await dbDelRec("mm:"+l.id);MM.ix=null;ch=true}}
-  for(const l of MM.list){if(!l.asset&&!l.remote){const rec=MM.mem[l.id]?{rows:MM.mem[l.id]}:await dbGetRec("mm:"+l.id);if(rec&&await mmUp(l.id,rec.rows,l))ch=true}}
+const bytesB64=u=>{let o="";for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(o)};
+const mgh=()=>{if(!ghMode)return null;const g=GH.get();return g&&g.tok&&g.mrepo?{repo:g.mrepo,tok:g.tok}:null};
+const ghH=g=>({Authorization:"Bearer "+g.tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+const ghU=(g,path)=>"https://api.github.com/repos/"+g.repo+"/contents/"+path;
+async function ghPutB(g,path,b64,msg){const u=ghU(g,path),r0=await fetch(u,{headers:ghH(g)});let sha;if(r0.ok)sha=(await r0.json()).sha;else if(r0.status!==404)throw new Error(r0.status);
+  const r=await fetch(u,{method:"PUT",headers:{...ghH(g),"Content-Type":"application/json"},body:JSON.stringify({message:msg,content:b64,...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status)}
+async function ghRaw(g,path){const r=await fetch(ghU(g,path),{headers:{...ghH(g),Accept:"application/vnd.github.raw"}});if(r.status===404)return null;if(!r.ok)throw new Error(r.status);return await r.arrayBuffer()}
+async function ghDelF(g,path,msg){const u=ghU(g,path),r0=await fetch(u,{headers:ghH(g)});if(!r0.ok)return;const sha=(await r0.json()).sha;await fetch(u,{method:"DELETE",headers:{...ghH(g),"Content-Type":"application/json"},body:JSON.stringify({message:msg,sha})})}
+async function ghIndex(g){const b=await ghRaw(g,"maestras/index.json");if(!b)return[];const j=JSON.parse(new TextDecoder().decode(b));return Array.isArray(j.list)?j.list:[]}
+async function ghMmUp(id,rows,meta){const g=mgh();if(!g)return false;
+  try{const txt=JSON.stringify({v:1,rows}),z=await mmZip(txt),b64=z?bytesB64(new Uint8Array(await z.arrayBuffer())):b64t(txt);
+    await ghPutB(g,"maestras/"+id+".dat",b64,"Guardar matriz maestra "+meta.name);
+    const L=(await ghIndex(g)).filter(x=>x.id!==id).concat([{id,name:meta.name,n:meta.n,at:meta.at,types:meta.types}]);
+    await ghPutB(g,"maestras/index.json",b64t(JSON.stringify({sigcs:"maestras",list:L})),"Actualizar índice de matrices maestras");meta.gh=true;return true}
+  catch(e){MM.err="No se pudo subir a GitHub (error "+(e&&e.message||e)+"). Revisa el repositorio y el permiso del token. Queda guardada solo en este equipo.";return false}}
+async function mmSync(manual){if(RO)return;let be=null,cl=null;
+  if(await cap("db")){cl=await mmCloudList();if(cl)be="c"}
+  else if(mgh()){try{cl=await ghIndex(mgh());be="g"}catch(e){if(manual)toast("No se pudo leer GitHub. Revisa el repositorio y el token.");return}}
+  if(!cl)return;let ch=false;
+  for(const c of cl){if(be==="c"&&!okId(c.asset))continue;const l=MM.list.find(m=>m.id===c.id),ex=be==="c"?{asset:c.asset,gh:false}:{asset:undefined,gh:true};
+    if(!l){MM.list.push({id:c.id,name:c.name,n:c.n,at:c.at,types:c.types||{},...ex,remote:true});MM.sel.add(c.id);ch=true}
+    else if(l.at<c.at){Object.assign(l,{name:c.name,n:c.n,at:c.at,types:c.types||{},...ex,remote:true});MM.cache.delete(l.id);delete MM.mem[l.id];await dbDelRec("mm:"+l.id);MM.ix=null;ch=true}
+    else if(!l.asset&&!l.gh){Object.assign(l,ex);ch=true}}
+  for(const l of [...MM.list]){if((be==="c"?l.asset:l.gh)&&!cl.some(c=>c.id===l.id)){MM.list=MM.list.filter(m=>m.id!==l.id);MM.sel.delete(l.id);MM.cache.delete(l.id);await dbDelRec("mm:"+l.id);MM.ix=null;ch=true}}
+  for(const l of MM.list){if(!l.asset&&!l.gh&&!l.remote){const rec=MM.mem[l.id]?{rows:MM.mem[l.id]}:await dbGetRec("mm:"+l.id);if(rec&&await mmUp(l.id,rec.rows,l))ch=true}}
   if(ch){await mmSaveList();cmapR();autoCross()}if(manual)toast(ch?"☁️ Matrices actualizadas":"Tus matrices ya están al día")}
-async function mmFetch(m){try{$("cmsg").textContent="Descargando "+m.name+" desde la nube…";const r=await fetch("/_blob/"+m.asset);if(!r.ok)return null;
-  const j=JSON.parse(await mmUnzip(await r.arrayBuffer()));if(!j||!Array.isArray(j.rows))return null;
+async function mmFetch(m){try{$("cmsg").textContent="Descargando "+m.name+(m.gh?" desde GitHub…":" desde la nube…");let buf;
+  if(m.gh){const g=mgh();if(!g)return null;buf=await ghRaw(g,"maestras/"+m.id+".dat");if(!buf)return null}
+  else{const r=await fetch("/_blob/"+m.asset);if(!r.ok)return null;buf=await r.arrayBuffer()}
+  const j=JSON.parse(await mmUnzip(buf));if(!j||!Array.isArray(j.rows))return null;
   if(RO)MM.mem[m.id]=j.rows;else await dbPutRec({id:"mm:"+m.id,rows:j.rows});m.remote=false;return{rows:j.rows}}catch(e){return null}}
 const selMasters=()=>MM.list.filter(m=>MM.sel.has(m.id));
 async function saveMaster(o){const S=o.S,rows=[];let k=0;
@@ -1885,7 +1915,7 @@ async function saveMaster(o){const S=o.S,rows=[];let k=0;
   MM.cache.delete(id);MM.ix=null;MM.sel.add(id);MM.err="";$("cmsg").textContent="Subiendo "+nm+" a la nube…";const up=await mmUp(id,rows,meta);await mmSaveList();if(MM.err)toast(MM.err);else if(up)toast("☁️ "+nm+" guardada en la nube");return true}
 async function masterRows(){const out=[];
   for(const m of selMasters()){let c=MM.cache.get(m.id);
-    if(!c){let rec=MM.mem[m.id]?{rows:MM.mem[m.id]}:await dbGetRec("mm:"+m.id);if(!rec&&okId(m.asset))rec=await mmFetch(m);if(!rec)continue;
+    if(!c){let rec=MM.mem[m.id]?{rows:MM.mem[m.id]}:await dbGetRec("mm:"+m.id);if(!rec&&(okId(m.asset)||m.gh))rec=await mmFetch(m);if(!rec)continue;
       c=rec.rows.map(r=>{const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3];o.ex=r[4];return o});MM.cache.set(m.id,c)}
     c.forEach(o=>out.push(o))}
   return out}
@@ -1894,6 +1924,7 @@ async function mmCx(extra){const key=selMasters().map(m=>m.id+":"+m.at).join(","
   const rows=[...await masterRows(),...extra],cx=mkIndex(rows);if(!extra.length)MM.ix={key,cx};return cx}
 async function mmDel(id){const old=MM.list.find(m=>m.id===id);
   if(old&&old.asset&&!RO){const cl=await mmCloudList();if(cl){await mmCloudPut(cl.filter(x=>x.id!==id));const A=await cap("assets");try{if(A)await A.delete(old.asset)}catch(e){}}}
+  if(old&&old.gh&&!RO){const g=mgh();if(g){try{await ghDelF(g,"maestras/"+id+".dat","Eliminar matriz maestra "+old.name);const L=(await ghIndex(g)).filter(x=>x.id!==id);await ghPutB(g,"maestras/index.json",b64t(JSON.stringify({sigcs:"maestras",list:L})),"Actualizar índice de matrices maestras")}catch(e){}}}
   MM.list=MM.list.filter(m=>m.id!==id);MM.sel.delete(id);MM.cache.delete(id);delete MM.mem[id];MM.ix=null;await dbDelRec("mm:"+id);await mmSaveList()}
 const BAGK=["srcs","rfs","out","dups","fl","ran","col","rv","f","ft","ht","cf","p","msg","multi","cx","only"];
 function setMode(m){if(m===cmp.mode)return;cmp.bag=cmp.bag||{};const sv={};BAGK.forEach(k=>sv[k]=cmp[k]);cmp.bag[cmp.mode]=sv;
@@ -2278,7 +2309,7 @@ async function applySession(){const u=SES,vw=isViewer(),D=document.documentEleme
   if(vw){const T=(u.perms||{}).types;if(Array.isArray(T)&&T.length&&T.length<TYPES.length){const ok=new Set(T);
       repo=repo.filter(r=>ok.has(tv(r)));provs=provs.map(p=>{const t={};Object.keys(p.tipos||{}).forEach(k=>{if(ok.has(k))t[k]=p.tipos[k]});const n=Object.values(t).reduce((a,b)=>a+b,0);return{...p,tipos:t,nuevas:n,leidas:n,dup:0}}).filter(p=>Object.keys(p.tipos).length)}
     gix=null;DUPC=null}
-  render();hdr();placeInd();renderUsers();palR();ghUI()}
+  render();hdr();placeInd();renderUsers();palR();ghUI().then(()=>{if(typeof mmSync==="function")mmSync()})}
 /* gestión de usuarios (solo administrador) */
 let uEd=null,uDel="";
 const permTxt=u=>{if(u.role==="admin")return"Acceso total";const p=u.perms||{},s=(p.sections||[]).map(k=>(SECS.find(x=>x[0]===k)||[0,k])[1]),t=p.types&&p.types.length&&p.types.length<TYPES.length?p.types.join(", "):"Todos los tipos";return(s.join(", ")||"Sin secciones")+" · "+t};
