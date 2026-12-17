@@ -1757,9 +1757,9 @@ function cmapR(){
    mb=(v,t,sb,ic)=>`<button data-mode="${v}" aria-pressed="${m===v}"><i>${ic}</i><span><b>${t}</b><small>${sb}</small></span></button>`;
   const IM='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',IA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
   const src=panel("xsrc","Qué busco","Archivo a homologar","Las líneas con descripción que quieres homologar",up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivo a homologar")+cd(cmp.srcs,"srcs"));
-  const mlist=MM.list.length?`<div class="mml">${MM.list.map(x=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} filas · ${Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo"}</small></span></label>${MM.delAsk===x.id?`<span class="mmq">¿Eliminar? <button class="btn sm" data-mdelok="${x.id}">Sí</button> <button class="btn alt sm" data-mno="1">No</button></span>`:`<button class="btn alt sm" data-mdel="${x.id}" aria-label="Quitar matriz">✕</button>`}</div>`).join("")}</div>`:`<div class="note" style="margin:0 0 10px">Aún no tienes matrices maestras. Sube un Excel y queda guardado para siempre en este navegador.</div>`;
+  const mlist=MM.list.length?`<div class="mml">${MM.list.map(x=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} filas · ${Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo"} · ${x.asset?"☁ en la nube":"solo este equipo"}</small></span></label>${MM.delAsk===x.id?`<span class="mmq">¿Eliminar? <button class="btn sm" data-mdelok="${x.id}">Sí</button> <button class="btn alt sm" data-mno="1">No</button></span>`:`<button class="btn alt sm" data-mdel="${x.id}" aria-label="Quitar matriz">✕</button>`}</div>`).join("")}</div>`:`<div class="note" style="margin:0 0 10px">Aún no tienes matrices maestras. Sube un Excel y queda guardado para siempre en este navegador.</div>`;
   const mp=cmp.mp.map((o,i)=>`<div class="fb" id="c_mp_${i}">${cardIn(o,"mp",i)}</div><div class="mpa"><button class="btn sm" data-msave="${i}">Guardar en la biblioteca</button></div>`).join("");
-  const where=m==="archivo"?panel("xrep","Dónde busco","Matrices maestras","Guardadas en este navegador, separadas de tu matriz principal. Marca en cuáles buscar.",mlist+up("mf","Agregar matriz maestra","Se lee una sola vez y queda guardada")+mp)
+  const where=m==="archivo"?panel("xrep","Dónde busco","Matrices maestras","Guardadas en este navegador, separadas de tu matriz principal. Marca en cuáles buscar.",mlist+up("mf","Agregar matriz maestra","Se lee una sola vez y queda guardada")+`<div style="margin-top:8px"><button class="btn alt sm" data-msync="1">☁ Actualizar desde la nube</button></div>`+mp)
    :panel("xrep","Dónde busco","Mi matriz","Los registros guardados en este navegador",repo.length?`<div class="xmx"><b>${repo.length.toLocaleString("es")}</b><span>registros listos para buscar homólogos</span></div>`:`<div class="note" style="margin:0">Tu matriz está vacía: carga tus anexos primero o usa “Buscar en otros archivos”.</div>`);
   const rd2=isReady();
   $("cmap").innerHTML=`<div class="mseg">${mb("matriz","Buscar en mi matriz","Los homólogos salen de tus registros guardados",IM)}${mb("archivo","Buscar en otras matrices","Matrices maestras guardadas aparte de tu matriz principal",IA)}</div>`
@@ -1792,6 +1792,7 @@ $("cmap").onclick=async e=>{
   else if(b.dataset.mode){setMode(b.dataset.mode)}
   else if(b.dataset.mdel){MM.delAsk=b.dataset.mdel;cmapR()}
   else if(b.dataset.mno){MM.delAsk="";cmapR()}
+  else if(b.dataset.msync){b.disabled=true;await mmSync(true);cmapR()}
   else if(b.dataset.mdelok){const id=b.dataset.mdelok;MM.delAsk="";await mmDel(id);cmapR();autoCross();toast("Matriz eliminada")}
   else if(b.dataset.msave!=null){const o=cmp.mp[+b.dataset.msave];if(!o)return;if(!okf(o)){$("cmsg").textContent="Marca al menos una columna de código o de descripción.";return}
     $("cmsg").textContent="Guardando "+o.name+"…";if(await saveMaster(o)){cmp.mp.splice(+b.dataset.msave,1);$("cmsg").textContent="";toast("📚 Matriz guardada en tu biblioteca");cmapR();autoCross()}else $("cmsg").textContent="El archivo no tiene filas con datos."}
@@ -1841,7 +1842,33 @@ const dbDelRec=async id=>{if(RO)return;try{const d=await DB();await new Promise(
 const mmSel=()=>{try{localStorage.setItem("sigcsMsel",JSON.stringify([...MM.sel]))}catch(e){}};
 const mmSaveList=async()=>{await dbPutRec({id:"mmlist",list:MM.list});mmSel()};
 async function mmLoad(){const r=await dbGetRec("mmlist");MM.list=(r&&r.list)||[];let sv=null;try{sv=JSON.parse(localStorage.getItem("sigcsMsel")||"null")}catch(e){}
-  MM.sel=new Set((sv||MM.list.map(m=>m.id)).filter(id=>MM.list.some(m=>m.id===id)));MM.loaded=true;if(typeof cmapR==="function")cmapR()}
+  MM.sel=new Set((sv||MM.list.map(m=>m.id)).filter(id=>MM.list.some(m=>m.id===id)));MM.loaded=true;if(typeof cmapR==="function")cmapR();mmSync()}
+const MCD="matriz/masters",okId=x=>/^[0-9a-f]{32}$/.test(x||"");
+async function mmZip(txt){try{if(typeof CompressionStream==="undefined")return null;return await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip"))).blob()}catch(e){return null}}
+async function mmUnzip(buf){const u=new Uint8Array(buf);if(u[0]===0x1f&&u[1]===0x8b){const st=new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));return await new Response(st).text()}return new TextDecoder().decode(u)}
+async function mmCloudList(){const D=await cap("db");if(!D)return null;try{const sn=await D.doc(MCD).get();return sn.exists?((sn.data()||{}).list||[]):[]}catch(e){return null}}
+async function mmCloudPut(list){const D=await cap("db");if(!D)return false;try{await D.doc(MCD).set({list,updated:new Date().toISOString()});return true}catch(e){return false}}
+async function mmUp(id,rows,meta){if(RO)return false;const A=await cap("assets"),D=await cap("db");if(!A||!D)return false;
+  try{const txt=JSON.stringify({v:1,rows});let up=null;const z=await mmZip(txt);
+    if(z){try{up=await A.upload(z)}catch(e){if(e&&e.code==="too_large")throw e}}
+    if(!up)up=await A.upload(new Blob([txt],{type:"application/json"}));
+    const cl=(await mmCloudList())||[],old=cl.find(x=>x.id===id);
+    const nl=cl.filter(x=>x.id!==id).concat([{...meta,asset:up.id}]);
+    if(!await mmCloudPut(nl)){try{await A.delete(up.id)}catch(e){}return false}
+    if(old&&old.asset&&old.asset!==up.id){try{await A.delete(old.asset)}catch(e){}}
+    meta.asset=up.id;return true}
+  catch(e){MM.err=e&&e.code==="too_large"?"Esa matriz es demasiado grande para la nube (límite 20 MB). Queda guardada solo en este equipo.":"";return false}}
+async function mmSync(manual){if(RO||!(await cap("db")))return;const cl=await mmCloudList();if(!cl)return;let ch=false;
+  for(const c of cl){if(!okId(c.asset))continue;const l=MM.list.find(m=>m.id===c.id);
+    if(!l){MM.list.push({id:c.id,name:c.name,n:c.n,at:c.at,types:c.types||{},asset:c.asset,remote:true});MM.sel.add(c.id);ch=true}
+    else if(l.at<c.at){Object.assign(l,{name:c.name,n:c.n,at:c.at,types:c.types||{},asset:c.asset,remote:true});MM.cache.delete(l.id);delete MM.mem[l.id];await dbDelRec("mm:"+l.id);MM.ix=null;ch=true}
+    else if(!l.asset){l.asset=c.asset;ch=true}}
+  for(const l of [...MM.list]){if(l.asset&&!cl.some(c=>c.id===l.id)){MM.list=MM.list.filter(m=>m.id!==l.id);MM.sel.delete(l.id);MM.cache.delete(l.id);await dbDelRec("mm:"+l.id);MM.ix=null;ch=true}}
+  for(const l of MM.list){if(!l.asset&&!l.remote){const rec=MM.mem[l.id]?{rows:MM.mem[l.id]}:await dbGetRec("mm:"+l.id);if(rec&&await mmUp(l.id,rec.rows,l))ch=true}}
+  if(ch){await mmSaveList();cmapR();autoCross()}if(manual)toast(ch?"☁️ Matrices actualizadas":"Tus matrices ya están al día")}
+async function mmFetch(m){try{$("cmsg").textContent="Descargando "+m.name+" desde la nube…";const r=await fetch("/_blob/"+m.asset);if(!r.ok)return null;
+  const j=JSON.parse(await mmUnzip(await r.arrayBuffer()));if(!j||!Array.isArray(j.rows))return null;
+  if(RO)MM.mem[m.id]=j.rows;else await dbPutRec({id:"mm:"+m.id,rows:j.rows});m.remote=false;return{rows:j.rows}}catch(e){return null}}
 const selMasters=()=>MM.list.filter(m=>MM.sel.has(m.id));
 async function saveMaster(o){const S=o.S,rows=[];let k=0;
   const ty=/cups|cums|subcod|insumo|paquete|apoyo/.test(norm(o.name))?guessType(o.name):"—";
@@ -1855,17 +1882,19 @@ async function saveMaster(o){const S=o.S,rows=[];let k=0;
   rows.forEach(r=>types[r[0]]=(types[r[0]]||0)+1);
   if(RO)MM.mem[id]=rows;else await dbPutRec({id:"mm:"+id,rows});
   const meta={id,name:nm,n:rows.length,at:Date.now(),types},i=MM.list.findIndex(m=>m.id===id);if(i>=0)MM.list[i]=meta;else MM.list.push(meta);
-  MM.cache.delete(id);MM.ix=null;MM.sel.add(id);await mmSaveList();return true}
+  MM.cache.delete(id);MM.ix=null;MM.sel.add(id);MM.err="";$("cmsg").textContent="Subiendo "+nm+" a la nube…";const up=await mmUp(id,rows,meta);await mmSaveList();if(MM.err)toast(MM.err);else if(up)toast("☁️ "+nm+" guardada en la nube");return true}
 async function masterRows(){const out=[];
   for(const m of selMasters()){let c=MM.cache.get(m.id);
-    if(!c){const rec=MM.mem[m.id]?{rows:MM.mem[m.id]}:await dbGetRec("mm:"+m.id);if(!rec)continue;
+    if(!c){let rec=MM.mem[m.id]?{rows:MM.mem[m.id]}:await dbGetRec("mm:"+m.id);if(!rec&&okId(m.asset))rec=await mmFetch(m);if(!rec)continue;
       c=rec.rows.map(r=>{const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3];o.ex=r[4];return o});MM.cache.set(m.id,c)}
     c.forEach(o=>out.push(o))}
   return out}
 async function mmCx(extra){const key=selMasters().map(m=>m.id+":"+m.at).join(",");
   if(!extra.length&&MM.ix&&MM.ix.key===key)return MM.ix.cx;
   const rows=[...await masterRows(),...extra],cx=mkIndex(rows);if(!extra.length)MM.ix={key,cx};return cx}
-async function mmDel(id){MM.list=MM.list.filter(m=>m.id!==id);MM.sel.delete(id);MM.cache.delete(id);delete MM.mem[id];MM.ix=null;await dbDelRec("mm:"+id);await mmSaveList()}
+async function mmDel(id){const old=MM.list.find(m=>m.id===id);
+  if(old&&old.asset&&!RO){const cl=await mmCloudList();if(cl){await mmCloudPut(cl.filter(x=>x.id!==id));const A=await cap("assets");try{if(A)await A.delete(old.asset)}catch(e){}}}
+  MM.list=MM.list.filter(m=>m.id!==id);MM.sel.delete(id);MM.cache.delete(id);delete MM.mem[id];MM.ix=null;await dbDelRec("mm:"+id);await mmSaveList()}
 const BAGK=["srcs","rfs","out","dups","fl","ran","col","rv","f","ft","ht","cf","p","msg","multi","cx","only"];
 function setMode(m){if(m===cmp.mode)return;cmp.bag=cmp.bag||{};const sv={};BAGK.forEach(k=>sv[k]=cmp[k]);cmp.bag[cmp.mode]=sv;
   const ld=cmp.bag[m]||{srcs:[],rfs:[],out:[],dups:[],fl:[],ran:false,col:false,rv:false,f:"Todos",ft:"Todos",ht:"Todos",cf:"Todos",p:1,msg:"",multi:false,cx:null,only:null};
