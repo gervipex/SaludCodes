@@ -750,6 +750,62 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   .brow{grid-template-columns:minmax(0,1fr) auto}.brow .bt{grid-column:1/-1;order:3}
   .topbar{gap:10px}#hstat{display:none}
 }
+
+/* ===== Consulta: tarjetas agrupadas + filtros laterales ===== */
+.cq{display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:start;margin-top:6px}
+.cmain{min-width:0}
+.cside{position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px 14px 14px;max-height:calc(100vh - 24px);overflow:auto}
+.cside details{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}
+.cside details summary{background:none!important;padding-left:0}
+.cside summary{cursor:pointer;font-weight:800;padding:10px 0 4px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.cside summary::-webkit-details-marker{display:none}
+.cside summary:after{content:"▾";color:var(--muted);transition:transform .2s}
+.cside details:not([open]) summary:after{transform:rotate(-90deg)}
+.cfs h4{margin:14px 0 6px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cside .chips{flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0;padding:0}
+.cside .chips .chip,.fsl .fo{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:9px;padding:6px 10px;font:inherit;font-size:.88rem;color:var(--ink);cursor:pointer;transition:background .15s}
+.cside .chips .chip:hover,.fsl .fo:hover{background:var(--head)}
+.cside .chips .chip[aria-pressed="true"],.fsl .fo[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 14%,var(--surface));border-color:color-mix(in srgb,var(--green) 40%,var(--line));font-weight:700}
+.cside .chips .chip em,.fsl .fo em{font-style:normal;font-size:.76rem;color:var(--muted);background:var(--head);border-radius:999px;padding:1px 8px;flex:none}
+.fsl .fo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fsl details summary{font-weight:600;font-size:.82rem;color:var(--green);padding:6px 10px;justify-content:flex-start;gap:6px}
+.cards{display:grid;gap:12px}
+.cd{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.cd:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.cd:hover,.cd:focus-visible{border-color:color-mix(in srgb,var(--c) 50%,var(--line));outline:none}
+.cd:focus-visible{box-shadow:0 0 0 2px var(--green)}
+.cdh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:14px 16px 4px 22px}
+.cdk{display:flex;align-items:center;gap:6px;font:800 1.25rem ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.cd .cp{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);cursor:pointer}
+.cd .cp:hover{background:var(--head);color:var(--green)}.cd .cp.ok{background:var(--green);color:var(--green-ink)}
+.cd .cp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cdt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cdt .tag{margin:0;font-weight:700;font-size:.78rem}
+.cdt .mi{font-size:.78rem;color:var(--muted)}
+.cdb{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.cdi{padding:6px 16px 14px 22px}
+.cdi+.cdi{border-top:1px dashed var(--line);padding-top:12px}
+.cdn{font-weight:600;font-size:1rem;line-height:1.4}
+.cdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 0}
+.cdg>div{background:var(--head);border-radius:10px;padding:7px 11px;min-width:0}
+.cdg .w{grid-column:1/-1}
+.cdg dt{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.cdg dd{margin:2px 0 0;font-size:.88rem;font-weight:600;word-break:break-word}
+.cdi .acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cdi.edit,.cdi .row.edit{padding:0}
+.cd .row.edit{border-top:0}
+.cdm{font-size:.76rem;color:var(--muted);padding:0 16px 0 22px}
+.hom{border-top:1px solid var(--line);background:color-mix(in srgb,var(--green) 4%,var(--surface));padding:10px 16px 12px 22px}
+.hom h5{margin:0 0 6px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hrow{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:.88rem}
+.hrow:first-of-type{border-top:0}
+.hrow b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hrow .hs{font-size:.74rem;color:var(--muted)}
+.hrow .hp{font-size:.76rem;font-weight:800;color:var(--green)}
+#list mark{background:var(--hl);border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--hl) 60%,transparent)}
+@media (max-width:900px){.cq{grid-template-columns:1fr}.cside{position:static;max-height:none}.cside .chips{flex-direction:row;flex-wrap:wrap}.cside .chips .chip{width:auto}}
+@media (max-width:600px){.cdb{margin-left:0;width:100%}.hrow{grid-template-columns:1fr}.cdk{font-size:1.1rem}}
+@media (hover:none){.cd .cp{opacity:1}}
 </style>
 </head>
 <body>
@@ -823,15 +879,21 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
     <span class="sx-hint">Combina código y descripción en cualquier orden · <kbd>/</kbd> buscar · <kbd>↑</kbd><kbd>↓</kbd> moverse · <kbd>Enter</kbd> copia el código</span></div>
   <div id="recent"></div></div>
   <div id="tbad2"></div>
-  <div class="chips" id="chips"></div>
+  <div class="cq">
+   <aside class="cside"><details id="cfd" open><summary>Filtros</summary>
+    <div class="cfs"><h4>Tipo de código</h4><div class="chips" id="chips"></div></div>
+   </details></aside>
+   <div class="cmain">
   <div id="status" aria-live="polite"></div>
   <div id="dym"></div>
   <div id="bulk"></div>
-  <div class="sheet" id="list"></div>
+  <div class="cards" id="list"></div>
   <div class="pager" id="pager"></div>
   <div id="aibox" hidden>
     <button class="btn" id="askai" type="button">Buscar homólogo con IA</button>
     <div class="ai" id="ai" hidden></div>
+  </div>
+   </div>
   </div>
 
   </section>
@@ -979,11 +1041,12 @@ function hl(text,terms){
 function search(){
   const q1=norm($("q").value).trim(),q2=norm($("q2").value).trim(),t1=q1.split(/\s+/).filter(Boolean),t2=q2.split(/\s+/).filter(Boolean),out=[],terms=[...t1,...t2];
   const inT=r=>type==="Código repetido"?dupCodeSet().has(r):tv(r)===type;
-  if(!terms.length){if(type!=="Todos")repo.forEach((r,i)=>{if(inT(r))out.push([0,i])});return{out:sortOut(out),terms,q:q1}}
+  const sOk=r=>!srcF||sk(r)===srcF;
+  if(!terms.length){if(type!=="Todos"||srcF)repo.forEach((r,i)=>{if((type==="Todos"||inT(r))&&sOk(r))out.push([0,i])});return{out:sortOut(out),terms,q:q1}}
   const one=t=>t.length===1?ncode(t[0]):"",c1=one(t1),c2=one(t2),qc=c1||c2;
   const m1=r=>!t1.length||(exactOn&&c1?r.k===c1:(t1.every(t=>r.x.includes(t))||(c1.length>1&&r.k.includes(c1))));
   const m2=r=>!t2.length||t2.every(t=>r.y.includes(t))||(c2.length>1&&r.k.includes(c2));
-  for(let i=0;i<repo.length;i++){const r=repo[i];if(type!=="Todos"&&!inT(r))continue;
+  for(let i=0;i<repo.length;i++){const r=repo[i];if(type!=="Todos"&&!inT(r))continue;if(!sOk(r))continue;
     if(m1(r)&&m2(r)){let sc=0;if(qc&&r.k===qc)sc=3;else if(qc&&r.k.startsWith(qc))sc=2;if(q1&&r.x.includes(q1))sc++;if(q2&&r.y.includes(q2))sc++;out.push([sc,i])}}
   return{out:sortOut(out),terms,q:q1};
 }
@@ -998,10 +1061,32 @@ const tcol=t=>TCOL[t]||(()=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCo
 const CPI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 const rowBase=(r,terms,extra,act)=>{const c=tcol(r.t);return `<div class="row rc" tabindex="0" style="border-left:5px solid ${c}"><div class="code"><span>${hl(r.c||"—",terms)}</span>${r.c?`<button class="cp" type="button" data-cp="${esc(r.c)}" title="Copiar código" aria-label="Copiar el código ${esc(r.c)}">${CPI}</button>`:""}</div><div class="name">${hl(r.n||"",terms)}</div>${r.d?`<div class="desc">${hl(r.d,terms)}</div>`:""}<div class="meta"><span class="tag" style="background:color-mix(in srgb,${c} 22%,var(--surface))">${esc(r.t)}</span>${esc(r.s)}<span class="mi">${r.c?String(r.c).replace(/\D/g,"").length+" dígitos":"sin código"}</span>${extra||""}</div>${act||""}</div>`};
 
+let srcF="",gres=[];const homOpen=new Set();
+const sk=r=>r.s||"Sin fuente";
+function homolog(r){const A=toks(r.n+" "+(r.d||""));if(!A.size)return[];const out=[];
+  repo.forEach((x,i)=>{if(x===r||(r.k&&x.k===r.k))return;const B=x.w||(x.w=toks(x.n+" "+x.d));let k=0;A.forEach(w=>{if(B.has(w))k++});
+    if(k){const j=k/(A.size+B.size-k);if(j>=.3)out.push([j,i])}});
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,6)}
+function homHtml(r,terms){const L=homolog(r);
+  return `<div class="hom"><h5>Homólogos relacionados por descripción</h5>${L.length?L.map(([j,i])=>{const x=repo[i];return `<div class="hrow"><b>${esc(x.c||"—")}</b><div>${esc(x.n)}<div class="hs">${esc(x.t)}</div></div><span class="hp">${Math.round(j*100)} %</span></div>`}).join(""):'<div class="meta">No encontré códigos parecidos por descripción.</div>'}</div>`}
+const CPY=(i)=>`<button class="btn alt sm" type="button" data-cr="${i}" title="Copiar código y descripción">Copiar fila</button>`;
+function cardHtml(g,terms,extra){const f=repo[g.items[0][1]],c=tcol(f.t),types=[...new Set(g.items.map(([s,i])=>repo[i].t))],n=g.items.length;
+  const items=g.items.map(([s,i])=>{const r=repo[i];if(i===editing)return editForm(r,i);
+    return `<div class="cdi"><div class="cdn">${hl(r.n||"—",terms)}</div><dl class="cdg"><div><dt>Tipo</dt><dd>${esc(r.t)}</dd></div><div><dt>Dígitos</dt><dd>${r.c?String(r.c).replace(/\D/g,"").length:"—"}</dd></div>${r.d?`<div class="w"><dt>Descripción complementaria</dt><dd>${hl(r.d,terms)}</dd></div>`:""}</dl><div class="acts">${acts(i).replace(/^<div class="acts">|<\/div>$/g,"")}</div>${homOpen.has(r)?homHtml(r,terms):""}</div>`}).join("");
+  const fi=g.items[0][1],hs=homOpen.has(f);
+  return `<article class="cd" tabindex="0" style="--c:${c}"><div class="cdh"><div class="cdk"><span>${hl(f.c||"—",terms)}</span>${f.c?`<button class="cp" type="button" data-cp="${esc(f.c)}" title="Copiar código" aria-label="Copiar el código ${esc(f.c)}">${CPI}</button>`:""}</div><div class="cdt">${types.map(t=>`<span class="tag" style="background:color-mix(in srgb,${tcol(t)} 22%,var(--surface))">${esc(t)}</span>`).join("")}${n>1?`<span class="mi">en ${n} registros</span>`:""}${extra?`<span class="mi">${extra}</span>`:""}</div><div class="cdb">${CPY(fi)}<button class="btn alt sm" type="button" data-hom="${fi}" aria-pressed="${hs}">${hs?"Ocultar homólogos":"Ver homólogos"}</button></div></div>${items}</article>`}
+function groupOut(out){const m=new Map(),L=[];out.forEach(a=>{const r=repo[a[1]],k=r.k?"k"+r.k:"i"+a[1];let g=m.get(k);if(!g){g={items:[]};m.set(k,g);L.push(g)}g.items.push(a)});return L}
+function srcHtml(sc){const E=Object.entries(sc).sort((a,b)=>b[1]-a[1]);if(!E.length)return'<div class="meta">Sin fuentes</div>';
+  const one=([k,v])=>`<button class="fo" type="button" data-sf="${esc(k)}" aria-pressed="${k===srcF}" title="${esc(k)}"><span>${esc(k)}</span><em>${v.toLocaleString("es")}</em></button>`;
+  let top=E.slice(0,7);if(srcF&&!top.some(x=>x[0]===srcF)){const x=E.find(y=>y[0]===srcF);if(x)top.push(x)}else if(srcF&&!E.some(x=>x[0]===srcF))top.push([srcF,0]);
+  const rest=E.filter(x=>!top.includes(x));
+  return `<button class="fo" type="button" data-sf="" aria-pressed="${!srcF}"><span>Todas las fuentes</span><em>${E.length.toLocaleString("es")}</em></button>`+top.map(one).join("")+(rest.length?`<details><summary>Ver ${rest.length.toLocaleString("es")} más</summary>${rest.map(one).join("")}</details>`:"")}
+
 function render(){if(!SES)return;
+  if(srcF&&!repo.some(r=>sk(r)===srcF))srcF="";
   const present=["Todos",...TYPES.filter(t=>repo.some(r=>r.t===t)),...(repo.some(r=>!TYPES.includes(r.t))?["Sin tipo válido"]:[]),...(dupCodeSet().size?["Código repetido"]:[])];
   if(!present.includes(type))type="Todos";
-  const t0=performance.now();let cnt={},tot=0,active=false;{const sv=type;type="Todos";const bs=search();type=sv;active=bs.terms.length>0;
+  const t0=performance.now();let cnt={},tot=0,active=false;{const sv=type;type="Todos";const bs=search();type=sv;active=bs.terms.length>0||!!srcF;
     if(active){tot=bs.out.length;bs.out.forEach(([sc,i])=>{const r=repo[i];cnt[tv(r)]=(cnt[tv(r)]||0)+1;if(dupCodeSet().has(r))cnt["Código repetido"]=(cnt["Código repetido"]||0)+1})}else{repo.forEach(r=>{cnt[tv(r)]=(cnt[tv(r)]||0)+1});cnt["Código repetido"]=dupCodeSet().size;tot=repo.length}}
   $("chips").innerHTML=repo.length?present.filter(t=>t==="Todos"||t===type||!active||cnt[t]).map(t=>{const n=t==="Todos"?tot:(cnt[t]||0);return `<button class="chip${active&&t!==type&&t!=="Todos"?" lv":""}" aria-pressed="${t===type}" data-t="${esc(t)}">${esc(t)}${t==="Todos"&&!active?"":" <em>"+n.toLocaleString("es")+"</em>"}</button>`}).join(""):"";
   $("recent").innerHTML=recHtml();
@@ -1010,13 +1095,14 @@ function render(){if(!SES)return;
   if(!repo.length)list=heroHtml();
   else if(!terms.length&&!out.length)list=heroHtml();
   else if(out.length){
+    gres=groupOut(out);
     const ex=out.filter(a=>a[0]>=3).length;
-    const ms=Math.max(1,Math.round(performance.now()-t0));st=ex?`<div class="status">✔ Ya lo tienes: ese código está en tu matriz (${ex} ${ex===1?"registro":"registros"}). <span class="tms">${ms} ms</span></div>`:`<div class="status">Encontré ${out.length.toLocaleString("es")} ${out.length===1?"resultado":"resultados"} en tu matriz. <span class="tms">${ms} ms</span></div>`;
-    spg=Math.min(spg,Math.ceil(out.length/10)||1);list=out.slice((spg-1)*10,spg*10).map(([s,i])=>rowHtml(repo[i],terms,"",i)).join("");pgT=out.length;
+    const ms=Math.max(1,Math.round(performance.now()-t0));st=ex?`<div class="status">✔ Ya lo tienes: ese código está en tu matriz (${ex} ${ex===1?"registro":"registros"}). <span class="tms">${ms} ms</span></div>`:`<div class="status">Encontré ${gres.length.toLocaleString("es")} ${gres.length===1?"código":"códigos"}${out.length!==gres.length?" ("+out.length.toLocaleString("es")+" registros)":""} en tu matriz. <span class="tms">${ms} ms</span></div>`;
+    spg=Math.min(spg,Math.ceil(gres.length/10)||1);list=gres.slice((spg-1)*10,spg*10).map(g=>cardHtml(g,terms)).join("");pgT=gres.length;
   }else{
     st=`<div class="status no">✖ No está en tu matriz.</div>`;
     const sm=similar($("q").value+" "+$("q2").value);
-    list=sm.length?`<div class="row"><b>Parecidos por descripción</b></div>`+sm.map(([j,i])=>rowHtml(repo[i],[]," · "+Math.round(j*100)+" % similar",i)).join(""):`<div class="empty">Sin coincidencias ni parecidos.</div>`;
+    list=sm.length?`<div class="meta" style="padding:2px 4px"><b>Parecidos por descripción</b></div>`+sm.map(([j,i])=>cardHtml({items:[[0,i]]},[],Math.round(j*100)+" % similar")).join(""):`<div class="empty">Sin coincidencias ni parecidos.</div>`;
   }
   $("status").innerHTML=st;$("dym").innerHTML=(terms.length&&!out.length)?dymHtml():"";$("list").innerHTML=list;$("pager").innerHTML=pgT?pagerHtml(pgT,spg,"data-sp"):"";$("bulk").innerHTML=pgT?bulkHtml(out):"";animCounts();$("list").hidden=!list;
   $("aibox").hidden=!terms.length;clearTimeout(rcTm);rcTm=setTimeout(recAdd,1800);$("cpall").hidden=!out.length;
@@ -1087,9 +1173,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dym],[data
   if(d.dym!=null){const[a,c]=d.dym.split("|");$("q").value=a;$("q2").value=c||"";spg=1;render()}
   else if(d.rec!=null){const x=recGet()[+d.rec];if(x){$("q").value=x.a;$("q2").value=x.b;spg=1;render()}}
   else if(d.recx){try{localStorage.removeItem(REC)}catch(e){}render()}});
-document.addEventListener("keydown",e=>{if($("v-buscar").hidden)return;const rows=[...document.querySelectorAll("#list .row.rc")],a=document.activeElement;
+document.addEventListener("keydown",e=>{if($("v-buscar").hidden)return;const rows=[...document.querySelectorAll("#list .cd")],a=document.activeElement;
   if((a===$("q")||a===$("q2"))){if(e.key==="ArrowDown"&&rows.length){e.preventDefault();rows[0].focus()}else if(e.key==="Escape"&&a.value){a.value="";spg=1;render()}}
-  else if(a&&a.classList&&a.classList.contains("rc")){const i=rows.indexOf(a);
+  else if(a&&a.classList&&a.classList.contains("cd")){const i=rows.indexOf(a);
     if(e.key==="ArrowDown"){e.preventDefault();(rows[i+1]||a).focus()}else if(e.key==="ArrowUp"){e.preventDefault();i>0?rows[i-1].focus():$("q").focus()}
     else if((e.key==="Enter"||e.key==="c")&&e.target===a&&!e.ctrlKey&&!e.metaKey){const c=a.querySelector(".cp");c&&c.click()}}});
 $("q").addEventListener("input",()=>{spg=1;$("ai").hidden=true;render()});
@@ -1097,7 +1183,8 @@ $("q2").addEventListener("input",()=>{spg=1;$("ai").hidden=true;render()});
 $("clear").onclick=()=>{$("q").value="";$("q2").value="";spg=1;$("ai").hidden=true;render();$("q").focus()};
 $("pager").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.sp&&!b.disabled){spg=+b.dataset.sp;render();$("list").scrollIntoView({block:"start",behavior:"smooth"})}};
 $("askai").onclick=askAI;
-$("chips").onclick=e=>{if(e.target.dataset.t){type=e.target.dataset.t;spg=1;render()}};
+$("chips").onclick=e=>{const b=e.target.closest("[data-t]");if(b){type=b.dataset.t;spg=1;render()}};
+if(innerWidth<900)$("cfd").open=false;
 $("pend").onchange=e=>{const s=e.target,k=s.dataset.k;if(k)pend[+s.dataset.p][k]=k==="type"?s.value:+s.value};
 $("pend").onclick=async e=>{const b=e.target;
   if(b.dataset.drop!=null){pend.splice(+b.dataset.drop,1);renderMgr()}
@@ -1313,7 +1400,7 @@ function bulkHtml(out){if(bsel.size){const s=new Set(repo);bsel.forEach(r=>{if(!
   return `<div class="bulk"><b>${n.toLocaleString("es")} seleccionados</b><button class="chip" data-bpage="1">Seleccionar esta página</button><button class="chip" data-ball="1">Seleccionar los ${out.length.toLocaleString("es")} resultados</button>${n?`<button class="chip" data-bclr="1">Limpiar selección</button><span class="bset"><label class="meta">Cambiar tipo a <select id="btype">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></label><button class="btn sm" data-bapply="1">Aplicar a ${n.toLocaleString("es")}</button></span>`:""}</div>`}
 $("list").onchange=e=>{const t=e.target;if(t.dataset.bs==null)return;const r=repo[+t.dataset.bs];if(t.checked)bsel.add(r);else bsel.delete(r);$("bulk").innerHTML=bulkHtml(res)};
 $("bulk").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.bpage){res.slice((spg-1)*10,spg*10).forEach(([x,i])=>bsel.add(repo[i]));render()}
+  if(d.bpage){gres.slice((spg-1)*10,spg*10).forEach(g=>g.items.forEach(([x,i])=>bsel.add(repo[i])));render()}
   else if(d.ball){res.forEach(([x,i])=>bsel.add(repo[i]));render()}
   else if(d.bclr){bsel.clear();render()}
   else if(d.bapply){const t=$("btype").value;if(!TYPES.includes(t))return;const s=new Set(repo);let n=0;bsel.forEach(r=>{if(s.has(r)&&r.t!==t){r.t=t;n++}});bsel.clear();await touch();render();toast("✅ "+n.toLocaleString("es")+" registros cambiados a "+t)}};
@@ -1755,6 +1842,8 @@ function heroHtml(){
   <div class="ovs"><span>O prueba con</span>${sg.map(x=>`<button class="chip" data-sg="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`}
 $("list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.cp!=null){copyText(d.cp).then(ok=>toast(ok?"📋 Código copiado: "+d.cp:"No se pudo copiar"));b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),900);return}
+  if(d.cr!=null){const r=repo[+d.cr];copyText([r.c,r.n,r.d].filter(Boolean).join("\t")).then(ok=>toast(ok?"📋 Fila copiada: "+(r.c||r.n):"No se pudo copiar"));return}
+  if(d.hom!=null){const r=repo[+d.hom];if(homOpen.has(r))homOpen.delete(r);else homOpen.add(r);render();return}
   if(d.tp){type=d.tp;spg=1;$("q").value="";$("q2").value="";render()}
   else if(d.go){go(d.go)}
   else if(d.sg){$("q").value=d.sg;$("q2").value="";spg=1;render()}
