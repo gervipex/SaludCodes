@@ -1767,17 +1767,10 @@ function cmapR(){
   const IM='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',IA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
   const src=panel("xsrc","Qué busco","Archivo a homologar","Las líneas con descripción que quieres homologar",up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivo a homologar")+cd(cmp.srcs,"srcs"));
   const items=srcItems(),canAdd=!RO,tt=x=>Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo";
-  const mlist=`<div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label><span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span>${x.mx||!canAdd?"":MM.delAsk===x.id?`<span class="mmq">¿Eliminar? <button class="btn sm" data-mdelok="${x.id}">Sí</button> <button class="btn alt sm" data-mno="1">No</button></span>`:`<button class="btn alt sm" data-mdel="${x.id}" aria-label="Eliminar maestra">✕</button>`}</div>`).join("")}</div>`
+  const mlist=`<div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label><span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span></div>`).join("")}</div>`
    +(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")
-   +(MM.legacy&&MM.legacy.length&&canAdd&&SBON?`<div class="note" style="margin:0 0 10px">Tienes ${MM.legacy.length} maestra(s) guardadas solo en este equipo (${MM.legacy.map(x=>esc(x.name)).join(", ")}). <button class="btn sm" data-mleg="1">Subirlas a la base de datos</button></div>`:"");
-  const mp=cmp.mp.map((o,i)=>{const sg=suggestType(o),au=o.mtype==="__auto"?autoDet(o):null;
-    const opts=`<option value=""${o.mtype?"":" selected"}>Elige el tipo…</option>`+(sg&&sg.pct>=.8?`<option value="${esc(sg.t)}"${o.mtype===sg.t?" selected":""}>${esc(sg.t)} (sugerido · ${Math.round(sg.pct*100)} %)</option>`:"")+`<option value="__auto"${au?" selected":""}>Detectar por fila (el archivo mezcla tipos)</option>`+(o.ti>=0?`<option value="__col"${o.mtype==="__col"?" selected":""}>Usar la columna de tipo del archivo</option>`:"")+TYPES.filter(t=>!(sg&&sg.pct>=.8&&sg.t===t)).map(t=>`<option${o.mtype===t?" selected":""}>${esc(t)}</option>`).join("");
-    const sgl=sg?`<div class="meta" style="margin-top:6px">${sg.pct>=.8?"Por los códigos y los nombres, parece "+esc(sg.t)+" ("+Math.round(sg.pct*100)+" % de las filas revisadas).":"El archivo parece mezclar tipos: "+Object.entries(sg.tl).map(([k,v])=>esc(k)+" "+Math.round(v/sg.n*100)+" %").join(", ")+"."}</div>`:"";
-    let rv="";if(au){const cn=Object.entries(au.cnt).map(([k,v])=>`<b>${v.toLocaleString("es")}</b> ${esc(k)}`).join(" · ");
-      rv=`<div class="note" style="margin:8px 0 0">Detecté: ${cn||"nada"}${au.dud.length?` · <b>${au.dud.length.toLocaleString("es")}</b> dudosas`:""}.${au.dud.length?" Revisa las primeras; las demás toman el tipo más probable.":""}</div>`
-      +(au.dud.length?`<div class="dudl">${au.dud.slice(0,25).map(x=>`<div class="dudr"><span class="xcode">${esc(x.c||"—")}</span><span class="dudd">${esc(x.d)}</span><select class="in" data-dfix="${i},${x.i}">${["CUPS","CUMS","SUBCODIGO","INSUMO","PAQUETES","APOYO LOGISTICO"].map(t=>`<option${((o.dfix[x.i]||x.t)===t)?" selected":""}>${t}</option>`).join("")}<option value=""${(o.dfix[x.i]===""||(!o.dfix[x.i]&&!x.t))?" selected":""}>No sé</option></select></div>`).join("")}</div>`:"")}
-    return `<div class="fb" id="c_mp_${i}">${cardIn(o,"mp",i)}</div>${sgl}<div class="mpa"><label class="mty">Tipo de esta maestra <select class="in" data-mtype="${i}">${opts}</select></label> <button class="btn sm" data-msave="${i}">${SBON?"Guardar en la base de datos":"Guardar en la biblioteca"}</button></div>${rv}`}).join("");
-  const where=panel("xrep","Dónde busco","Tu matriz y las maestras",SBON?"Busca en este orden. Si en la primera hay una coincidencia segura, no sigue. Las maestras quedan en la base de datos, separadas de tu matriz.":"Busca en este orden. Las maestras quedan guardadas en este navegador, separadas de tu matriz.",mlist+(canAdd?up("mf","Agregar matriz maestra","Cada Excel es de un solo tipo: lo eliges al guardar"):"")+mp);
+;
+  const where=panel("xrep","Dónde busco","Buscar homólogos en","Marca dónde buscar. Va en este orden: si en la primera hay una coincidencia segura, no sigue.",mlist+(RO?"":`<div class="mpa" style="margin:6px 0 0"><button class="btn alt sm" data-golink="maestras">Agregar o ver maestras</button></div>`));
   const rd2=isReady();
   $("cmap").innerHTML=`<div class="xgrid two">${src+where}</div>`
    +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube los archivos y yo detecto la hoja, las columnas y el tipo, y cruzo de inmediato. Después puedes ajustar lo que quieras.</div>`)
@@ -1808,6 +1801,7 @@ $("cmap").onclick=async e=>{
   else if(b.dataset.sug){const o=cmp[b.dataset.s][+b.dataset.i];o.cs=[...o.sug.cs];o.ds=[...o.sug.ds];o.ti=o.sug.ti;if(o.ti>=0)cmp.same=true;renderCard(b.dataset.s,+b.dataset.i);autoCross()}
   else if(b.dataset.mmv){const[id,dr]=b.dataset.mmv.split("|");mmMove(id,+dr);cmapR()}
   else if(b.dataset.mleg){await mmLegacyUp()}
+  else if(b.dataset.golink){go(b.dataset.golink)}
   else if(b.dataset.mdel){MM.delAsk=b.dataset.mdel;cmapR()}
   else if(b.dataset.mno){MM.delAsk="";cmapR()}
   else if(b.dataset.mdelok){const id=b.dataset.mdelok;MM.delAsk="";await mmDel(id);cmapR();autoCross();toast("Matriz eliminada")}
@@ -2515,6 +2509,18 @@ ghUI=async function(){ghMode=false;const d=$("ghd");if(d)d.hidden=true;
 (async()=>{const gate=authGate();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}loadPrefs();prefsPull();sigs=((await dbGet("sigs"))||{}).map||{};provs=((await dbGet("provs"))||{}).rows||[];{const m=await dbGet("meta");if(m){if(m.last)lastUpd=new Date(m.last);cloudAt=m.cloudAt||"";dirty=!!m.dirty}if(!m||m.tver!==TVER){sigs={};await dbPutRec({id:"sigs",map:{}});await saveMeta()}}repo=(await dbLoad()).map(idx);const fx=fixTypes(repo);if(!repo.length&&Object.keys(sigs).length){sigs={};await dbPutRec({id:"sigs",map:{}})}if(fx)touch();render();cmapR();placeInd();const cp=cloudPull().then(r=>{if(r==="ok")$("cloud").textContent="Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros."});await gate;await Promise.race([cp,new Promise(r=>setTimeout(r,6000))]);await applySession();const h0=location.hash.slice(1);go(VIEWS.includes(h0)?h0:repo.length?"buscar":"cargar");if(!isViewer())autoInit()})();
 mmLoad();
 
+
+function maestAddHtml(){
+  const UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
+  const mp=cmp.mp.map((o,i)=>{const sg=suggestType(o),au=o.mtype==="__auto"?autoDet(o):null;
+    const opts=`<option value=""${o.mtype?"":" selected"}>Elige el tipo…</option>`+(sg&&sg.pct>=.8?`<option value="${esc(sg.t)}"${o.mtype===sg.t?" selected":""}>${esc(sg.t)} (sugerido · ${Math.round(sg.pct*100)} %)</option>`:"")+`<option value="__auto"${au?" selected":""}>Detectar por fila (el archivo mezcla tipos)</option>`+(o.ti>=0?`<option value="__col"${o.mtype==="__col"?" selected":""}>Usar la columna de tipo del archivo</option>`:"")+TYPES.filter(t=>!(sg&&sg.pct>=.8&&sg.t===t)).map(t=>`<option${o.mtype===t?" selected":""}>${esc(t)}</option>`).join("");
+    const sgl=sg?`<div class="meta" style="margin-top:6px">${sg.pct>=.8?"Por los códigos y los nombres, parece "+esc(sg.t)+" ("+Math.round(sg.pct*100)+" % de las filas revisadas).":"El archivo parece mezclar tipos: "+Object.entries(sg.tl).map(([k,v])=>esc(k)+" "+Math.round(v/sg.n*100)+" %").join(", ")+"."}</div>`:"";
+    let rv="";if(au){const cn=Object.entries(au.cnt).map(([k,v])=>`<b>${v.toLocaleString("es")}</b> ${esc(k)}`).join(" · ");
+      rv=`<div class="note" style="margin:8px 0 0">Detecté: ${cn||"nada"}${au.dud.length?` · <b>${au.dud.length.toLocaleString("es")}</b> dudosas`:""}.${au.dud.length?" Revisa las primeras; las demás toman el tipo más probable.":""}</div>`
+      +(au.dud.length?`<div class="dudl">${au.dud.slice(0,25).map(x=>`<div class="dudr"><span class="xcode">${esc(x.c||"—")}</span><span class="dudd">${esc(x.d)}</span><select class="in" data-dfix="${i},${x.i}">${["CUPS","CUMS","SUBCODIGO","INSUMO","PAQUETES","APOYO LOGISTICO"].map(t=>`<option${((o.dfix[x.i]||x.t)===t)?" selected":""}>${t}</option>`).join("")}<option value=""${(o.dfix[x.i]===""||(!o.dfix[x.i]&&!x.t))?" selected":""}>No sé</option></select></div>`).join("")}</div>`:"")}
+    return `<div class="fb" id="c_mp_${i}">${cardIn(o,"mp",i)}</div>${sgl}<div class="mpa"><label class="mty">Tipo de esta maestra <select class="in" data-mtype="${i}">${opts}</select></label> <button class="btn sm" data-msave="${i}">${SBON?"Guardar en la base de datos":"Guardar en la biblioteca"}</button></div>${rv}`}).join("");
+  const leg=MM.legacy&&MM.legacy.length&&SBON?`<div class="note" style="margin:0 0 10px">Tienes ${MM.legacy.length} maestra(s) guardadas solo en este equipo (${MM.legacy.map(x=>esc(x.name)).join(", ")}). <button class="btn sm" data-mleg="1">Subirlas a la base de datos</button></div>`:"";
+  return `<div class="xp" style="margin-top:14px"><div class="xph"><span class="xpt">Nueva</span><div><b>Agregar matriz maestra</b><small>Cada Excel es de un solo tipo. La app lo detecta y tú lo confirmas.</small></div></div>${leg}<label class="drop compact" data-drop="mf">${UP}<b>Agregar matriz maestra</b><span>Arrastra aquí tus archivos Excel o toca para elegirlos</span><input id="mf" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>${mp}<div class="note" id="mvm2" hidden style="margin-top:8px"></div></div>`}
 /* ---- vista Maestras: lista y registros ---- */
 const MV={id:null,q:"",p:1,rows:null,del:"",busy:false};
 function mvMsg(t){const e=$("mvm");e.hidden=!t;e.textContent=t||""}
@@ -2523,8 +2529,8 @@ function renderMaest(){if(!$("mvl"))return;
   $("mvd").innerHTML="";
   const fd=t=>t?new Date(t).toLocaleDateString("es",{day:"2-digit",month:"short",year:"numeric"}):"";
   $("mvl").innerHTML=(MM.list.length?`<div class="fcard">`+MM.list.map(m=>`<div class="mrow" style="align-items:center"><span class="md"><b>${esc(m.name)}</b><br><small class="meta">${m.n.toLocaleString("es")} códigos · ${Object.keys(m.types||{}).map(esc).join(", ")||"sin tipo"} · subida ${fd(m.at)}</small></span><button class="btn alt sm" data-mvo="${m.id}">Ver registros</button>${RO?"":MV.del===m.id?`<span>¿Eliminar? <button class="btn sm" data-mvdok="${m.id}">Sí</button> <button class="btn alt sm" data-mvno="1">No</button></span>`:`<button class="btn alt sm" data-mvd="${m.id}" aria-label="Eliminar maestra">✕</button>`}</div>`).join("")+`</div>`
-    :`<div class="note">Todavía no hay maestras. Agrégalas en Homologación, con «Agregar matriz maestra».</div>`)
-   +`<div style="margin-top:12px"><button class="btn" data-mvadd="1">Agregar maestra</button></div>`}
+    :`<div class="note">Todavía no hay maestras. Agrégalas aquí abajo, con «Agregar matriz maestra».</div>`)
+   +(RO?"":maestAddHtml())}
 async function renderMV(m){
   $("mvl").innerHTML=`<div style="margin-bottom:10px"><button class="btn alt sm" data-mvback="1">← Volver a las maestras</button></div><h2 style="margin:0 0 4px">${esc(m.name)}</h2><p class="meta" style="margin:0 0 10px">${m.n.toLocaleString("es")} códigos · ${Object.keys(m.types||{}).map(esc).join(", ")}</p><input class="in" id="mvq" type="search" placeholder="Buscar por código o descripción" value="${esc(MV.q)}" autocomplete="off">`;
   if(!MV.rows||MV.rows.id!==m.id+":"+m.at){mvMsg("Cargando "+m.name+"…");MV.rows=null;
@@ -2534,14 +2540,17 @@ function mvList(m){const q=norm(MV.q).split(/\s+/).filter(Boolean),all=MV.rows.r
   MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/10)||1));
   $("mvd").innerHTML=`<div class="meta" style="margin:10px 0 4px">${fl.length.toLocaleString("es")} registro${fl.length===1?"":"s"}${q.length?" encontrados":""}</div><div class="fcard">`+(fl.slice((MV.p-1)*10,MV.p*10).map(x=>`<div class="mrow"><span class="xcode">${esc(x.o.c||"—")}</span>${tgs(x.o.t)}<span class="md">${esc(x.o.n)}</span></div>`).join("")||`<div class="note">Sin resultados.</div>`)+`</div>`+pagerHtml(fl.length,MV.p,"data-mvp")}
 document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvadd],[data-mvp]");if(!b)return;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp]");if(!b)return;
   if(b.dataset.mvo){MV.id=b.dataset.mvo;MV.q="";MV.p=1;renderMaest()}
   else if(b.dataset.mvback){MV.id=null;MV.rows=null;mvMsg("");renderMaest()}
   else if(b.dataset.mvd){MV.del=b.dataset.mvd;renderMaest()}
   else if(b.dataset.mvno){MV.del="";renderMaest()}
   else if(b.dataset.mvdok){const id=b.dataset.mvdok;MV.del="";await mmDel(id);renderMaest();toast("Maestra eliminada")}
-  else if(b.dataset.mvadd){go("comparar");setTimeout(()=>{const d=document.querySelector(".xrep");d&&d.scrollIntoView({behavior:"smooth"})},150)}
   else if(b.dataset.mvp&&!b.disabled){MV.p=+b.dataset.mvp;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
+(()=>{const V=$("v-maestras");V.onchange=$("cmap").onchange;V.onclick=$("cmap").onclick;
+  V.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
+  const _c=cmapR;cmapR=function(){_c();if(!V.hidden&&!MV.id)renderMaest()};
+  new MutationObserver(()=>{const t=$("cmsg").textContent,e=$("mvm2");if(e&&!V.hidden){e.hidden=!t;e.textContent=t}}).observe($("cmsg"),{childList:true,characterData:true,subtree:true})})();
 if(SBON&&typeof go==="function"){const _g0=go;go=function(v){const r=_g0(v);if(v==="comparar"&&MM.loaded)mmLoad();return r}}
 </script>
 </body>
