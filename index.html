@@ -876,8 +876,11 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
     <label>Usuario<input class="in" id="auu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuario"></label>
     <label>Contraseña<span class="au-pw"><input class="in" id="aup" type="password" autocomplete="current-password" placeholder="••••••••"><button class="au-eye" id="aueye" type="button" aria-label="Mostrar u ocultar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <label>Repite la contraseña<input class="in" id="aup2" type="password" autocomplete="new-password" placeholder="••••••••"></label>
+    <label hidden>Código de inicio<input class="in" id="auk" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="El que te entregó el asistente"></label>
     <div id="aue" role="alert"></div>
     <button class="au-btn" id="aub" type="submit"><span>Ingresar</span></button>
+    <button class="au-link" id="aufirst" type="button" hidden>Primera vez: crear el administrador</button>
+    <button class="au-link" id="auback" type="button" hidden>Ya tengo usuario: iniciar sesión</button>
     <label class="au-link" id="auimp" hidden style="cursor:pointer;text-align:center">Importar usuarios desde un archivo<input id="auimpf" type="file" accept=".json,application/json" hidden></label>
     <button class="au-link" id="auc" type="button" hidden>Cancelar y seguir en vista de consulta</button>
     <div class="au-note">Las contraseñas se guardan cifradas; nunca en texto visible.</div></form></div>
@@ -1436,7 +1439,7 @@ $("ghx").onclick=()=>{GH.set(null);$("ghm").textContent="Conexión quitada de es
 $("csync").onclick=async()=>{const b=$("csync");b.disabled=true;
   try{if(ghMode){await ghSync();return}await prefsPull();const r=await cloudPull();
     if(dirty||(r==="none"&&repo.length))await cloudPush();
-    else $("cloud").textContent=r==="ok"?"Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con la nube.":r==="none"?"Todavía no hay nada guardado en la nube.":"No se pudo leer la nube. Inténtalo de nuevo."}
+    else $("cloud").textContent=r==="ok"?"Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros.":r==="igual"?"Ya estás al día con la nube.":r==="none"?"Todavía no hay nada guardado en "+(SBON?"la base de datos":"la nube")+".":"No se pudo leer la nube. Inténtalo de nuevo."}
   finally{b.disabled=false;hdr()}};
 const dkey=r=>norm((r.n||"")+" "+(r.d||"")).replace(/[^a-z0-9]+/g," ").trim();
 function mkSeen(rows){const C=new Map(),D=new Set(),api={has(r){const c=ncode(r.c),d=dkey(r);return !!((c&&C.has(c))||(d&&D.has(d)))},byCode(r){const c=ncode(r.c);return c?C.get(c):null},add(r){const c=ncode(r.c),d=dkey(r);if(c&&!C.has(c))C.set(c,r);if(d)D.add(d)}};rows.forEach(api.add);return api}
@@ -2294,6 +2297,116 @@ $("auimpf").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if
 $("auc").onclick=()=>{$("auth").hidden=true;document.documentElement.dataset.auth="ok"};
 $("sbrole").onclick=()=>{closeSb();showAuth("elevate")};
 $("sblogout").onclick=()=>{sesSet(null);location.reload()};
+
+/* ===== Base de datos (Supabase) — solo en la versión web (GitHub Pages); en Claude sigue el modo anterior ===== */
+const SBON=!window.claude&&/^https?:$/.test(location.protocol);
+const SB={url:"https://nvinulcrpnccwrcrybwl.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52aW51bGNycG5jY3dyY3J5YndsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzgxNTUsImV4cCI6MjExMzExNDE1NX0.CjmdTCGXcCE6QI9U9d3PXujTJqtMu1sP6x-y27fPUJY",s:null,empty:false};
+try{SB.s=JSON.parse(sessionStorage.getItem("sigcsSb")||"null")}catch(e){}
+SB.ready=new Promise(r=>{SB.rr=r});
+const sbSet=j=>{SB.s=j?(j.at?j:{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000}):null;try{SB.s?sessionStorage.setItem("sigcsSb",JSON.stringify(SB.s)):sessionStorage.removeItem("sigcsSb")}catch(e){}};
+async function sbTok(){if(!SB.s)return null;if(SB.s.exp-Date.now()>60000)return SB.s.at;if(SB.rf)return SB.rf;
+  SB.rf=(async()=>{try{const r=await fetch(SB.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:SB.s.rt})});if(!r.ok){sbSet(null);return null}sbSet(await r.json());return SB.s.at}catch(e){return SB.s&&SB.s.at}finally{SB.rf=null}})();return SB.rf}
+async function sbq(path,o={}){const t=await sbTok();const r=await fetch(SB.url+path,{...o,headers:{apikey:SB.key,Authorization:"Bearer "+(t||SB.key),"Content-Type":"application/json",...(o.headers||{})}});
+  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}const e=new Error(m||("HTTP "+r.status));e.status=r.status;throw e}
+  if(r.status===204)return null;return r.json().catch(()=>null)}
+async function sbFn(body){const t=await sbTok();let r;try{r=await fetch(SB.url+"/functions/v1/usuarios",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+(t||SB.key),"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("No se pudo conectar con la base de datos.")}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("Error "+r.status));return j}
+const sbSub=t=>{try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub}catch(e){return""}};
+async function sbPerfil(){const t=await sbTok();if(!t)return null;const a=await sbq("/rest/v1/perfiles?select=*&id=eq."+encodeURIComponent(sbSub(t)));const u=Array.isArray(a)&&a[0];if(!u)return null;
+  const pe=u.permisos&&Array.isArray(u.permisos.sections)?u.permisos:null;return{id:u.id,user:u.usuario,name:u.nombre,role:u.rol==="admin"?"admin":"viewer",perms:u.rol==="admin"?null:pe}}
+async function sbLogin(us,pw){let r;try{r=await fetch(SB.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:us+"@sigcs.example",password:pw})})}catch(e){throw new Error("net")}
+  if(!r.ok){if(r.status===400||r.status===401||r.status===422)throw new Error("cred");throw new Error("net")}
+  sbSet(await r.json());let p=null;try{p=await sbPerfil()}catch(e){}if(!p){sbSet(null);throw new Error("perfil")}return p}
+if(SBON){
+const _showAuth=showAuth,_authSubmit=authSubmit,_authGate=authGate,_applySession=applySession,_renderUsers=renderUsers,_uSubmit=uSubmit;
+showAuth=function(mode,done){authMode=mode;authDone=done||authDone;const A=$("auth");A.hidden=false;document.documentElement.dataset.auth="pending";
+  const setup=mode==="setup",el=mode==="elevate";
+  $("aut").textContent=setup?"Crea el administrador":el?"Acceso de administrador":"Iniciar sesión";
+  $("aus").textContent=setup?"Primera vez: define el usuario y la contraseña del administrador. Necesitas el código de inicio que te entregó el asistente; sirve una sola vez.":el?"Escribe el usuario y la contraseña de un administrador para salir de la vista de solo consulta.":"Ingresa con tu usuario y contraseña para ver la información.";
+  $("aun").parentElement.hidden=!setup;$("aup2").parentElement.hidden=!setup;$("auk").parentElement.hidden=!setup;$("auc").hidden=!el;$("auimp").hidden=true;$("aufirst").hidden=mode!=="login";$("auback").hidden=!setup;
+  $("aub").firstElementChild.textContent=setup?"Crear administrador y entrar":el?"Entrar como administrador":"Ingresar";
+  $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun","auk"].forEach(i=>$(i).value="");$("aue").textContent="";
+  setTimeout(()=>$(setup?"aun":"auu").focus(),60)};
+authSubmit=async function(ev){ev.preventDefault();const btn=$("aub"),us=$("auu").value.trim().toLowerCase(),pw=$("aup").value;
+  if(authMode!=="setup"&&Date.now()<lockUntil){authErr("Demasiados intentos. Espera "+Math.ceil((lockUntil-Date.now())/1000)+" s.");return}
+  btn.disabled=true;btn.classList.add("ld");const prev=SB.s;
+  try{
+    if(authMode==="setup"){const nm=$("aun").value.trim(),p2=$("aup2").value,code=$("auk").value.trim();
+      if(!nm||!us){authErr("Escribe tu nombre y un usuario.");return}if(!/^[a-z0-9._-]{3,30}$/.test(us)){authErr("El usuario va en minúsculas, sin espacios (3 a 30 caracteres).");return}
+      if(pw.length<6){authErr("La contraseña debe tener al menos 6 caracteres.");return}if(pw!==p2){authErr("Las contraseñas no coinciden.");return}if(!code){authErr("Escribe el código de inicio.");return}
+      try{await sbFn({accion:"inicio",codigo:code,usuario:us,nombre:nm,password:pw})}catch(e){authErr(e.message);return}
+      let p;try{p=await sbLogin(us,pw)}catch(e){authErr("El administrador se creó, pero no se pudo iniciar sesión. Vuelve e ingresa con tu usuario.");return}
+      finishLogin(p)}
+    else{if(!us||!pw){authErr("Escribe tu usuario y contraseña.");return}
+      let p;try{p=await sbLogin(us,pw)}catch(e){const m=e.message;
+        if(m==="cred"){fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0;authErr("Demasiados intentos. Espera 30 s.")}else authErr("Usuario o contraseña incorrectos.")}
+        else if(m==="perfil")authErr("Este usuario no tiene acceso. Pide al administrador que lo cree.");
+        else authErr("No se pudo conectar con la base de datos. Revisa tu internet e inténtalo de nuevo.");return}
+      if(authMode==="elevate"&&p.role!=="admin"){sbSet(prev);authErr("Ese usuario no es administrador.");return}
+      fails=0;finishLogin(p)}
+  }catch(e){authErr("No se pudo validar. Inténtalo de nuevo.")}finally{btn.disabled=false;btn.classList.remove("ld")}};
+authGate=async function(){if(SB.s){try{const p=await sbPerfil();if(p){SES=p;SB.rr();return}}catch(e){}sbSet(null)}
+  await new Promise(res=>showAuth("login",res));SB.rr()};
+$("aufirst").onclick=()=>showAuth("setup");$("auback").onclick=()=>showAuth("login");
+$("sblogout").onclick=()=>{sbSet(null);location.reload()};
+/* usuarios: viven en la base; solo el administrador los ve y los cambia */
+usersPull=async()=>{};usersPush=async()=>{};usersFile=async()=>{};usersSave=async()=>{};
+async function sbUsersLoad(){try{const j=await sbFn({accion:"listar"});USERS={list:(j.lista||[]).map(u=>({id:u.id,user:u.usuario,name:u.nombre,role:u.rol==="admin"?"admin":"viewer",perms:u.rol==="admin"?null:(u.permisos&&u.permisos.sections?u.permisos:null),created:u.creado})),at:Date.now()}}catch(e){toast("No se pudo leer la lista de usuarios")}}
+applySession=async function(){if(SES&&SES.role==="admin")await sbUsersLoad();return _applySession()};
+renderUsers=function(){_renderUsers();const x=$("uexp");if(x)x.remove()};
+uSubmit=async function(ev){ev.preventDefault();const e=uEd,isNew=!e.id,rs=$("ufr"),adm=(rs?rs.value:e.role)==="admin",er=m=>{$("uerr").textContent=m},nm=$("ufn").value.trim(),us=$("ufu").value.trim().toLowerCase(),pw=$("ufp").value;
+  if(!nm)return er("Escribe el nombre.");if(isNew){if(!/^[a-z0-9._-]{3,30}$/.test(us))return er("Usuario en minúsculas, sin espacios (3 a 30 caracteres).");if(USERS.list.some(x=>x.user===us))return er("Ese usuario ya existe.");if(pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.")}
+  else if(pw&&pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.");
+  let perms=null;if(!adm){const s=[...document.querySelectorAll('input[name=us]:checked')].map(x=>x.value),t=[...document.querySelectorAll('input[name=ut]:checked')].map(x=>x.value);
+    if(!s.length)return er("Marca al menos una sección.");if(!t.length)return er("Marca al menos un tipo de código.");perms={sections:s,types:t}}
+  const self=!!SES&&e.id===SES.id,btn=document.querySelector("#uform button[type=submit]");if(btn)btn.disabled=true;
+  try{if(isNew)await sbFn({accion:"crear",usuario:us,nombre:nm,password:pw,rol:adm?"admin":"viewer",permisos:perms||{}});
+    else{const b={accion:"actualizar",id:e.id,nombre:nm};if(!self){b.rol=adm?"admin":"viewer";b.permisos=perms||{}}else if(perms)b.permisos=perms;if(pw)b.password=pw;await sbFn(b);if(self){SES.name=nm;applyPrefs(getPrefs())}}
+  }catch(x){if(btn)btn.disabled=false;return er(x.message)}
+  await sbUsersLoad();
+  const shown=isNew||pw?`<div class="ucred">Entrega estos datos a la persona:<br><b>Usuario:</b> ${esc(isNew?us:e.user)} &nbsp; <b>Contraseña:</b> ${esc(pw)}</div>`:"";
+  uEd=null;renderUsers();if(shown)$("uacc").insertAdjacentHTML("afterbegin",shown);toast("Usuario guardado")};
+document.addEventListener("click",async e=>{const t=e.target,ur=t.closest("[data-ur]"),ud=t.closest("[data-ud2]");
+  if(ur){e.stopPropagation();const u=USERS.list.find(x=>x.id===ur.dataset.ur);if(!u||u.id===SES.id)return;const nr=u.role==="admin"?"viewer":"admin";
+    try{await sbFn({accion:"actualizar",id:u.id,rol:nr,permisos:nr==="viewer"?{sections:["buscar","tablero","prestadores"],types:[...TYPES]}:{}});await sbUsersLoad();renderUsers();toast(nr==="admin"?"Ahora es administrador":"Ahora es de solo vista")}catch(x){toast(x.message)}}
+  else if(ud){e.stopPropagation();const id=ud.dataset.ud2;try{await sbFn({accion:"borrar",id});uDel="";await sbUsersLoad();renderUsers();toast("Usuario eliminado")}catch(x){toast(x.message)}}},true);
+/* matriz */
+const _cloudPull=cloudPull;
+const sbRow=a=>idx({t:String(a[0]||""),c:String(a[1]||""),n:String(a[2]||""),d:String(a[3]||""),s:String(a[4]||"")});
+async function sbMeta(){const a=await sbq("/rest/v1/matriz_meta?select=version,actualizado,total,prestadores&id=eq.1");return Array.isArray(a)&&a[0]||null}
+async function sbRows(){const b=await sbq("/rest/v1/matriz_bloques?select=seq,filas&order=seq.asc");return(b||[]).flatMap(x=>x.filas||[])}
+function sbProvs(list){if(!Array.isArray(list))return;const pm=new Map(list.map(p=>[p.k,p]));provs.forEach(p=>{if(!pm.has(p.k))pm.set(p.k,p)});provs=[...pm.values()]}
+cloudPull=async function(){await SB.ready;if(!SB.s)return"err";
+  try{const m=await sbMeta();
+    if(!m||!Number(m.version)){SB.empty=true;if(!repo.length){try{return await _cloudPull()}catch(e){return"none"}}return"none"}
+    SB.empty=false;if(!dirty&&String(m.version)===String(cloudAt))return"igual";
+    const rows=await sbRows();sbProvs(m.prestadores);await dbPutRec({id:"provs",rows:provs});
+    const cl=rows.map(sbRow);fixTypes(cl);if(dirty){const sn=mkSeen(cl);repo.forEach(x=>{if(!sn.has(x)){sn.add(x);cl.push(x)}})}
+    repo=cl;cloudAt=String(m.version);await dbSave();await saveMeta();render();return"ok"}catch(e){return"err"}};
+let sbBusy=false,sbAgain=false;
+cloudPush=async function(){if(RO)return false;await SB.ready;if(!SB.s||!repo.length)return false;
+  if(sbBusy){sbAgain=true;return false}sbBusy=true;const M=$("cloud");
+  try{for(let k=0;k<2;k++){
+      M.textContent="Guardando en la base de datos…";
+      const m=await sbMeta(),base=m?Number(m.version)||0:0;
+      if(base>0&&String(base)!==String(cloudAt)){const rows=await sbRows(),sn=mkSeen(repo);let add=0;rows.forEach(a=>{const o=sbRow(a);if(!sn.has(o)){sn.add(o);repo.push(o);add++}});fixTypes(repo);sbProvs(m.prestadores);if(add){render();toast("Se sumaron "+add.toLocaleString("es")+" registros que otro equipo había guardado")}}
+      try{const v=await sbq("/rest/v1/rpc/matriz_reemplazar",{method:"POST",body:JSON.stringify({p_filas:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),p_prov:provs,p_base:base})});
+        cloudAt=String(v);dirty=false;SB.empty=false;await dbSave();await saveMeta();M.textContent="Guardado en la base de datos: "+repo.length.toLocaleString("es")+" registros · "+new Date().toLocaleTimeString("es");toast("Guardado en la base de datos");return true}
+      catch(e){if(/conflicto/.test(e.message)&&k===0)continue;throw e}}
+    return false}
+  catch(e){M.textContent="No se pudo guardar en la base de datos"+(e&&e.status===403?" (tu usuario no es administrador).":". Pulsa «Sincronizar con la base de datos» para reintentar.");return false}
+  finally{sbBusy=false;if(sbAgain){sbAgain=false;setTimeout(()=>cloudPush(),600)}}};
+/* apariencia compartida (se lee sin iniciar sesión para que el acceso muestre tu logo y nombre) */
+prefsPull=async function(){try{if(!pfPoll){pfPoll=1;setInterval(()=>{if(!document.hidden)prefsPull()},45000)}
+    const a=await sbq("/rest/v1/ajustes?select=datos&id=eq.apariencia"),d=Array.isArray(a)&&a[0]&&a[0].datos;
+    if(!d)return prefsApply({exists:false});return prefsApply({exists:true,data:()=>({p:d.p,at:d.at})})}catch(e){return false}};
+prefsPush=async function(){if(RO||!SB.s)return;const pf=getPrefs(),o={};Object.keys(pf).forEach(k=>{if(!LOCALK.includes(k))o[k]=pf[k]});if(JSON.stringify(o).length>600000)delete o.lg;
+  try{await sbq("/rest/v1/ajustes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"apariencia",datos:{p:JSON.stringify(o),at:pf._at||Date.now()},actualizado:new Date().toISOString()})});
+    psynSet("✓ Guardada en la base de datos · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}))}catch(e){psynSet("No se pudo guardar la apariencia. Se reintentará al próximo cambio.")}};
+ghUI=async function(){ghMode=false;const d=$("ghd");if(d)d.hidden=true;
+  $("cloudt").textContent="Base de datos";$("csync").textContent="Sincronizar con la base de datos";
+  $("cloud").textContent=SB.empty&&repo.length&&!isViewer()?"Tu matriz (" +repo.length.toLocaleString("es")+" registros) todavía está solo en este equipo. Pulsa «Sincronizar con la base de datos» para subirla; después la verán todos los equipos autorizados.":"Tu matriz se guarda en la base de datos y cada cambio se sube solo. Pulsa el botón para traer lo más reciente."};
+}
 
 (async()=>{const gate=authGate();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}loadPrefs();prefsPull();sigs=((await dbGet("sigs"))||{}).map||{};provs=((await dbGet("provs"))||{}).rows||[];{const m=await dbGet("meta");if(m){if(m.last)lastUpd=new Date(m.last);cloudAt=m.cloudAt||"";dirty=!!m.dirty}if(!m||m.tver!==TVER){sigs={};await dbPutRec({id:"sigs",map:{}});await saveMeta()}}repo=(await dbLoad()).map(idx);const fx=fixTypes(repo);if(!repo.length&&Object.keys(sigs).length){sigs={};await dbPutRec({id:"sigs",map:{}})}if(fx)touch();render();cmapR();placeInd();const cp=cloudPull().then(r=>{if(r==="ok")$("cloud").textContent="Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros."});await gate;await Promise.race([cp,new Promise(r=>setTimeout(r,6000))]);await applySession();const h0=location.hash.slice(1);go(VIEWS.includes(h0)?h0:repo.length?"buscar":"cargar");if(!isViewer())autoInit()})();
 mmLoad();
