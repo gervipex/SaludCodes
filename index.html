@@ -1867,7 +1867,10 @@ async function ensureCups(){try{for(const m of MM.list){if(m.types&&m.types.CUPS
   MM.cache.forEach(c=>c.rows.forEach(o=>{if(o.t==="CUPS")(o.ks||[]).forEach(k=>s.add(k))}));CUPSB=s}
 function detType(c,d){const k=String(c||"").trim().toUpperCase(),t=norm(d||""),med=MEDW.test(t),ins=INSW.test(t),pro=PROW.test(t);
   if(/^INS[-_ ]/.test(k))return{t:"INSUMO",a:1};
-  if(/^\d{6}-\d{1,2}$/.test(k)){if(CUPSB.size){if(CUPSB.has(ncode(k.split("-")[0])))return{t:"SUBCODIGO",a:1,alt:"CUMS"};return med&&!pro?{t:"CUMS",a:1,alt:"SUBCODIGO"}:{t:"SUBCODIGO",a:0,alt:"CUMS"}}
+  if(/^P\d{5,6}-\d{1,2}$/.test(k))return{t:"PAQUETES",a:1};
+  if(!k&&/^paquete\b/.test(t))return{t:"PAQUETES",a:1};
+  if(/^(?=[0-9A-Z]*[A-Z])[0-9A-Z]{5,8}-\d{1,4}$/.test(k))return{t:"SUBCODIGO",a:1};
+  if(/^\d{6}-\d{1,4}$/.test(k)){if(CUPSB.size){if(CUPSB.has(ncode(k.split("-")[0])))return{t:"SUBCODIGO",a:1,alt:"CUMS"};return med&&!pro?{t:"CUMS",a:1,alt:"SUBCODIGO"}:{t:"SUBCODIGO",a:0,alt:"CUMS"}}
     if(med&&!pro&&!ins)return{t:"CUMS",a:0,alt:"SUBCODIGO"};return{t:"SUBCODIGO",a:(med&&!pro)?0:1,alt:"CUMS"}}
   if(/^\d{7,9}-\d{1,2}$/.test(k))return{t:"CUMS",a:(pro&&!med)||ins?0:1,alt:"SUBCODIGO"};
   if(/^\d{5,6}$/.test(k))return med&&!pro?{t:"CUMS",a:0,alt:"CUPS"}:{t:"CUPS",a:1,alt:"CUMS"};
@@ -1875,11 +1878,12 @@ function detType(c,d){const k=String(c||"").trim().toUpperCase(),t=norm(d||""),m
   if(ins&&!med&&!pro)return{t:"INSUMO",a:0};if(med&&!pro&&!ins)return{t:"CUMS",a:0};if(pro&&!med)return{t:"CUPS",a:0};
   return{t:"",a:0}}
 function rowDet(o,r){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");return detType(cl[0]||"",n)}
-function subColFix(o){if(!o.cs||o.cs.length<2||!o.S)return;const R=o.S.rows,n=Math.min(R.length,400),SUBP=/^\d{5,6}-\d{1,2}$/;
+function subColFix(o){if(!o.cs||o.cs.length<2||!o.S)return;const R=o.S.rows,n=Math.min(R.length,400),SUBP=/^[A-Za-z0-9]{4,10}-\d{1,4}$/;
   const sh=o.cs.map(j=>{let m=0,t=0;for(let i=0;i<n;i++){const v=String(R[i][j]==null?"":R[i][j]).trim();if(!v)continue;t++;if(SUBP.test(v))m++}return t?m/t:0});
   const keep=o.cs.filter((j,k)=>sh[k]>=.5);if(keep.length&&keep.length<o.cs.length){o.subDrop=o.cs.filter(j=>!keep.includes(j)).map(j=>o.S.head[j]);o.subKeep=keep.map(j=>o.S.head[j]);o.cs=keep}}
-function suggestType(o){subColFix(o);const tl={};let n=0;const S=o.S;if(!S)return null;
-  for(let i=0;i<S.rows.length&&n<400;i++){const r=S.rows[i];if(!o.cs.length&&!o.ds.length)break;const x=rowDet(o,r);if(!x.t)continue;n++;tl[x.t]=(tl[x.t]||0)+1}
+function suggestType(o){subColFix(o);let tl={};const ts={};let n=0,ns=0;const S=o.S;if(!S)return null;
+  for(let i=0;i<S.rows.length&&n<400;i++){const r=S.rows[i];if(!o.cs.length&&!o.ds.length)break;const x=rowDet(o,r);if(!x.t)continue;n++;tl[x.t]=(tl[x.t]||0)+1;if(x.a){ns++;ts[x.t]=(ts[x.t]||0)+1}}
+  if(ns>=3){tl=ts;n=ns}
   if(!n)return null;const top=Object.entries(tl).sort((a,b)=>b[1]-a[1])[0];return{t:top[0],pct:top[1]/n,n,tl}}
 function autoDet(o){subColFix(o);const key=o.cs.join()+"|"+o.ds.join()+"|"+o.name;if(o.det&&o.detKey===key)return o.det;
   const S=o.S,t=[],dud=[],cnt={};o.dfix=o.dfix||{};
@@ -1922,7 +1926,7 @@ async function saveMaster(o){subColFix(o);const S=o.S,rows=[],seen=new Set();let
     if((!cl.length&&!n)||!typeOk(o,r))continue;
     const t=auto?((o.dfix&&o.dfix[ri]!==undefined?o.dfix[ri]:ad.t[ri])||"—"):fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cl.map(ncode).filter(Boolean),ex=o.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]);
     if(t==="SUBCODIGO"&&!cl.some(x=>/-/.test(String(x)))){skip++;continue}
-    const key=t+"|"+ks.join(",")+"|"+dkey({n,d:""});if(ks.length&&seen.has(key)){dup++;continue}seen.add(key);
+    const key=t+"|"+ks.join(",")+"|"+dkey({n,d:""});if(seen.has(key)){dup++;continue}seen.add(key);
     rows.push(ex.length?[t,cl.join(" / "),n,ks,ex]:[t,cl.join(" / "),n,ks]);
     if(++k%4000===0){$("cmsg").textContent="Leyendo "+o.name+"… "+k.toLocaleString("es");await new Promise(r=>setTimeout(r))}}
   if(!rows.length)return false;
@@ -2518,7 +2522,7 @@ function maestAddHtml(){
   const UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const mp=cmp.mp.map((o,i)=>{const sg=suggestType(o),au=o.mtype==="__auto"?autoDet(o):null;
     const opts=`<option value=""${o.mtype?"":" selected"}>Elige el tipo…</option>`+(sg&&sg.pct>=.8?`<option value="${esc(sg.t)}"${o.mtype===sg.t?" selected":""}>${esc(sg.t)} (sugerido · ${Math.round(sg.pct*100)} %)</option>`:"")+`<option value="__auto"${au?" selected":""}>Detectar por fila (el archivo mezcla tipos)</option>`+(o.ti>=0?`<option value="__col"${o.mtype==="__col"?" selected":""}>Usar la columna de tipo del archivo</option>`:"")+TYPES.filter(t=>!(sg&&sg.pct>=.8&&sg.t===t)).map(t=>`<option${o.mtype===t?" selected":""}>${esc(t)}</option>`).join("");
-    const sdn=o.subDrop&&o.subDrop.length?`<div class="meta" style="margin-top:6px">Esta maestra trae código base y subcódigo. Guardo solo el subcódigo (columna «${esc((o.subKeep||[]).join(", "))}»); el código base («${esc(o.subDrop.join(", "))}») se ignora, y las filas sin subcódigo se omiten.</div>`:"";
+    const sdn=o.subDrop&&o.subDrop.length?`<div class="meta" style="margin-top:6px">Esta maestra trae más de una columna de código. Guardo solo «${esc((o.subKeep||[]).join(", "))}» y dejo por fuera «${esc(o.subDrop.join(", "))}» (el código base). En las maestras de subcódigos, las filas sin subcódigo se omiten.</div>`:"";
     const sgl=sdn+(sg?`<div class="meta" style="margin-top:6px">${sg.pct>=.8?"Por los códigos y los nombres, parece "+esc(sg.t)+" ("+Math.round(sg.pct*100)+" % de las filas revisadas).":"El archivo parece mezclar tipos: "+Object.entries(sg.tl).map(([k,v])=>esc(k)+" "+Math.round(v/sg.n*100)+" %").join(", ")+"."}</div>`:"");
     let rv="";if(au){const cn=Object.entries(au.cnt).map(([k,v])=>`<b>${v.toLocaleString("es")}</b> ${esc(k)}`).join(" · ");
       rv=`<div class="note" style="margin:8px 0 0">Detecté: ${cn||"nada"}${au.dud.length?` · <b>${au.dud.length.toLocaleString("es")}</b> dudosas`:""}.${au.dud.length?" Revisa las primeras; las demás toman el tipo más probable.":""}</div>`
