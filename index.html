@@ -1808,7 +1808,7 @@ $("cmap").onclick=async e=>{
   else if(b.dataset.msave!=null){const o=cmp.mp[+b.dataset.msave];if(!o)return;if(!okf(o)){$("cmsg").textContent="Marca al menos una columna de código o de descripción.";return}
     if(!o.mtype){$("cmsg").textContent="Elige el tipo de esta maestra (CUMS, CUPS, INSUMO…) antes de guardarla.";return}
     b.disabled=true;$("cmsg").textContent="Guardando "+o.name+"…";const r=await saveMaster(o);b.disabled=false;
-    if(r){cmp.mp.splice(+b.dataset.msave,1);$("cmsg").textContent="";toast("Maestra guardada: "+r.n.toLocaleString("es")+" códigos"+(r.dup?" · "+r.dup.toLocaleString("es")+" repetidos unidos":""));cmapR();autoCross()}else if(!$("cmsg").textContent||/^Guardando/.test($("cmsg").textContent))$("cmsg").textContent="El archivo no tiene filas con datos."}
+    if(r){cmp.mp.splice(+b.dataset.msave,1);$("cmsg").textContent="";toast("Maestra guardada: "+r.n.toLocaleString("es")+" códigos"+(r.dup?" · "+r.dup.toLocaleString("es")+" repetidos unidos":"")+(r.skip?" · "+r.skip.toLocaleString("es")+" filas sin subcódigo omitidas":""));cmapR();autoCross()}else if(!$("cmsg").textContent||/^Guardando/.test($("cmsg").textContent))$("cmsg").textContent="El archivo no tiene filas con datos."}
   else if(b.dataset.del){cmp[b.dataset.s].splice(+b.dataset.i,1);cmapR();autoCross()}
   else if(b.dataset.act==="run")runCmp()};
 /* ---- el cruce se actualiza solo ---- */
@@ -1875,10 +1875,13 @@ function detType(c,d){const k=String(c||"").trim().toUpperCase(),t=norm(d||""),m
   if(ins&&!med&&!pro)return{t:"INSUMO",a:0};if(med&&!pro&&!ins)return{t:"CUMS",a:0};if(pro&&!med)return{t:"CUPS",a:0};
   return{t:"",a:0}}
 function rowDet(o,r){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");return detType(cl[0]||"",n)}
-function suggestType(o){const tl={};let n=0;const S=o.S;if(!S)return null;
+function subColFix(o){if(!o.cs||o.cs.length<2||!o.S)return;const R=o.S.rows,n=Math.min(R.length,400),SUBP=/^\d{5,6}-\d{1,2}$/;
+  const sh=o.cs.map(j=>{let m=0,t=0;for(let i=0;i<n;i++){const v=String(R[i][j]==null?"":R[i][j]).trim();if(!v)continue;t++;if(SUBP.test(v))m++}return t?m/t:0});
+  const keep=o.cs.filter((j,k)=>sh[k]>=.5);if(keep.length&&keep.length<o.cs.length){o.subDrop=o.cs.filter(j=>!keep.includes(j)).map(j=>o.S.head[j]);o.subKeep=keep.map(j=>o.S.head[j]);o.cs=keep}}
+function suggestType(o){subColFix(o);const tl={};let n=0;const S=o.S;if(!S)return null;
   for(let i=0;i<S.rows.length&&n<400;i++){const r=S.rows[i];if(!o.cs.length&&!o.ds.length)break;const x=rowDet(o,r);if(!x.t)continue;n++;tl[x.t]=(tl[x.t]||0)+1}
   if(!n)return null;const top=Object.entries(tl).sort((a,b)=>b[1]-a[1])[0];return{t:top[0],pct:top[1]/n,n,tl}}
-function autoDet(o){const key=o.cs.join()+"|"+o.ds.join()+"|"+o.name;if(o.det&&o.detKey===key)return o.det;
+function autoDet(o){subColFix(o);const key=o.cs.join()+"|"+o.ds.join()+"|"+o.name;if(o.det&&o.detKey===key)return o.det;
   const S=o.S,t=[],dud=[],cnt={};o.dfix=o.dfix||{};
   S.rows.forEach((r,i)=>{const x=rowDet(o,r);t[i]=x.t;if(x.t)cnt[x.t]=(cnt[x.t]||0)+1;if(!x.a&&(o.cs.length||o.ds.length)){const cl=o.cs.map(j=>r[j]).filter(Boolean);dud.push({i,c:cl.join(" / "),d:o.ds.map(j=>r[j]).filter(Boolean).join(" "),t:x.t,alt:x.alt})}});
   o.detKey=key;o.det={t,dud,cnt};return o.det}
@@ -1913,17 +1916,18 @@ async function mmStore(rows,nm,prog){const old=MM.list.find(m=>m.name===nm),id=o
   else if(RO)MM.mem[id]=rows;else await dbPutRec({id:"mm:"+id,rows});
   const meta={id,name:nm,n:rows.length,at,types},i=MM.list.findIndex(m=>m.id===id);if(i>=0)MM.list[i]=meta;else MM.list.push(meta);
   MM.cache.delete(id);delete MM.ixs[id];MM.ix=null;MM.sel.add(id);await mmSaveList();return meta}
-async function saveMaster(o){const S=o.S,rows=[],seen=new Set();let k=0,dup=0;
+async function saveMaster(o){subColFix(o);const S=o.S,rows=[],seen=new Set();let k=0,dup=0,skip=0;
   const auto=o.mtype==="__auto",ad=auto?autoDet(o):null,fixed=o.mtype&&o.mtype!=="__col"&&!auto?o.mtype:"";
   for(let ri=0;ri<S.rows.length;ri++){const r=S.rows[ri],cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");
     if((!cl.length&&!n)||!typeOk(o,r))continue;
     const t=auto?((o.dfix&&o.dfix[ri]!==undefined?o.dfix[ri]:ad.t[ri])||"—"):fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cl.map(ncode).filter(Boolean),ex=o.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]);
+    if(t==="SUBCODIGO"&&!cl.some(x=>/-/.test(String(x)))){skip++;continue}
     const key=t+"|"+ks.join(",")+"|"+dkey({n,d:""});if(ks.length&&seen.has(key)){dup++;continue}seen.add(key);
     rows.push(ex.length?[t,cl.join(" / "),n,ks,ex]:[t,cl.join(" / "),n,ks]);
     if(++k%4000===0){$("cmsg").textContent="Leyendo "+o.name+"… "+k.toLocaleString("es");await new Promise(r=>setTimeout(r))}}
   if(!rows.length)return false;
   const nm=o.name.replace(/\.[^.]+$/,"");
-  try{const m=await mmStore(rows,nm,p=>{$("cmsg").textContent="Subiendo "+nm+" a la base de datos… "+p+" %"});return{n:m.n,dup}}
+  try{const m=await mmStore(rows,nm,p=>{$("cmsg").textContent="Subiendo "+nm+" a la base de datos… "+p+" %"});return{n:m.n,dup,skip}}
   catch(e){$("cmsg").textContent="No se pudo guardar la maestra"+(e&&e.status===403?" (solo un administrador puede hacerlo).":": "+(e&&e.message||"revisa tu conexión")+".");return false}}
 async function mmLegacyUp(){const L=MM.legacy.slice();let ok=0;
   for(const m of L){const rec=await dbGetRec("mm:"+m.id);if(!rec||!rec.rows||!rec.rows.length)continue;
@@ -2514,7 +2518,8 @@ function maestAddHtml(){
   const UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const mp=cmp.mp.map((o,i)=>{const sg=suggestType(o),au=o.mtype==="__auto"?autoDet(o):null;
     const opts=`<option value=""${o.mtype?"":" selected"}>Elige el tipo…</option>`+(sg&&sg.pct>=.8?`<option value="${esc(sg.t)}"${o.mtype===sg.t?" selected":""}>${esc(sg.t)} (sugerido · ${Math.round(sg.pct*100)} %)</option>`:"")+`<option value="__auto"${au?" selected":""}>Detectar por fila (el archivo mezcla tipos)</option>`+(o.ti>=0?`<option value="__col"${o.mtype==="__col"?" selected":""}>Usar la columna de tipo del archivo</option>`:"")+TYPES.filter(t=>!(sg&&sg.pct>=.8&&sg.t===t)).map(t=>`<option${o.mtype===t?" selected":""}>${esc(t)}</option>`).join("");
-    const sgl=sg?`<div class="meta" style="margin-top:6px">${sg.pct>=.8?"Por los códigos y los nombres, parece "+esc(sg.t)+" ("+Math.round(sg.pct*100)+" % de las filas revisadas).":"El archivo parece mezclar tipos: "+Object.entries(sg.tl).map(([k,v])=>esc(k)+" "+Math.round(v/sg.n*100)+" %").join(", ")+"."}</div>`:"";
+    const sdn=o.subDrop&&o.subDrop.length?`<div class="meta" style="margin-top:6px">Esta maestra trae código base y subcódigo. Guardo solo el subcódigo (columna «${esc((o.subKeep||[]).join(", "))}»); el código base («${esc(o.subDrop.join(", "))}») se ignora, y las filas sin subcódigo se omiten.</div>`:"";
+    const sgl=sdn+(sg?`<div class="meta" style="margin-top:6px">${sg.pct>=.8?"Por los códigos y los nombres, parece "+esc(sg.t)+" ("+Math.round(sg.pct*100)+" % de las filas revisadas).":"El archivo parece mezclar tipos: "+Object.entries(sg.tl).map(([k,v])=>esc(k)+" "+Math.round(v/sg.n*100)+" %").join(", ")+"."}</div>`:"");
     let rv="";if(au){const cn=Object.entries(au.cnt).map(([k,v])=>`<b>${v.toLocaleString("es")}</b> ${esc(k)}`).join(" · ");
       rv=`<div class="note" style="margin:8px 0 0">Detecté: ${cn||"nada"}${au.dud.length?` · <b>${au.dud.length.toLocaleString("es")}</b> dudosas`:""}.${au.dud.length?" Revisa las primeras; las demás toman el tipo más probable.":""}</div>`
       +(au.dud.length?`<div class="dudl">${au.dud.slice(0,25).map(x=>`<div class="dudr"><span class="xcode">${esc(x.c||"—")}</span><span class="dudd">${esc(x.d)}</span><select class="in" data-dfix="${i},${x.i}">${["CUPS","CUMS","SUBCODIGO","INSUMO","PAQUETES","APOYO LOGISTICO"].map(t=>`<option${((o.dfix[x.i]||x.t)===t)?" selected":""}>${t}</option>`).join("")}<option value=""${(o.dfix[x.i]===""||(!o.dfix[x.i]&&!x.t))?" selected":""}>No sé</option></select></div>`).join("")}</div>`:"")}
