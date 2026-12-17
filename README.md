@@ -54,12 +54,11 @@ La página nació como un artefacto de Claude. Funciona por sí sola, con estas 
 - [SheetJS](https://sheetjs.com/) 0.18.5 para leer y escribir Excel, cargada desde cdnjs.
 - Tipografía *Public Sans* desde Google Fonts (con alternativa del sistema si no carga).
 
-## Privacidad
+## Privacidad y datos
 
-Los archivos se leen en el navegador. Nada se sube a servidores. No guardes en el repositorio archivos con datos reales de pacientes o contratos.
+La página (este repositorio) solo contiene el código. Los datos no están aquí: viven en una base de datos privada (Supabase) a la que solo se entra con usuario y contraseña.
 
-## Usuarios en cualquier equipo
-La lista de usuarios (con contraseñas cifradas) vive en `usuarios.json` en la raíz del repositorio. La app lo lee al abrir el login, así que cualquier equipo puede iniciar sesión. Para agregar usuarios nuevos: en la app, **Usuario → Exportar usuarios**, y sube el archivo `usuarios.json` descargado al repositorio (Add file → Upload files), reemplazando el anterior.
-
-## Datos visibles en cualquier equipo
-La matriz cargada se publica en `datos.json`. La app lo lee al abrir (después del inicio de sesión), así los usuarios de solo vista ven la información sin cargar nada. Para actualizarlo: en la app, **Datos y respaldo → Exportar para GitHub**, y sube el `datos.json` descargado al repositorio reemplazando el anterior.
+- **Usuarios:** se crean desde la app (Usuario → Crear usuario). Los administra un administrador.
+- **Matriz y maestras:** se guardan en la base de datos, en tablas separadas. La matriz se sube desde Datos y respaldo; las maestras, desde Homologación → Agregar matriz maestra.
+- Los archivos Excel se leen en el navegador; solo se guardan los códigos y las descripciones.
+- No guardes en el repositorio archivos con datos reales de pacientes o contratos.
