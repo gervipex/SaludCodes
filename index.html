@@ -860,7 +860,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .mmi b{display:block;word-break:break-word}.mmi small{display:block;color:var(--muted);font-size:.78rem}
 .mmi input{width:18px;height:18px;accent-color:var(--green);flex:none}
 .mmq{font-size:.82rem;display:flex;gap:6px;align-items:center;flex:none}
-.mpa{margin:8px 0 2px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.mty{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}.mmo{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}.mmm{display:flex;gap:4px;flex:none}.mmm .btn{padding:2px 8px;min-width:0}
+.mpa{margin:8px 0 2px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.mty{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}.dudl{display:grid;gap:6px;margin:8px 0}.dudr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.dudd{flex:1;min-width:0;font-size:.85rem}.dudr select{width:auto;flex:none}.mrow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 2px}.mrow .xcode{flex:none;min-width:110px}.mrow span.md{flex:1;min-width:0}.mmo{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}.mmm{display:flex;gap:4px;flex:none}.mmm .btn{padding:2px 8px;min-width:0}
 .xtabs{margin:12px 0 4px}
 .xa{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px 22px}
 </style>
@@ -898,7 +898,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
     <div class="sb-cfg">
     <div class="sb-sep" aria-hidden="true"></div>
     <div class="sb-lab"><span>Configuración</span></div>
-    <button class="sbi " data-v="cargar" title="Cargar archivos" style="--i:5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4 4 4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span>Cargar archivos</span></button><button class="sbi " data-v="matriz" title="Datos y respaldo" style="--i:6"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Datos y respaldo</span></button><button class="sbi " data-v="usuario" title="Usuario" style="--i:7"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Usuario</span></button><button class="sbi " data-v="params" title="Parámetros" style="--i:8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg><span>Parámetros</span></button>
+    <button class="sbi " data-v="cargar" title="Cargar archivos" style="--i:5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4 4 4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span>Cargar archivos</span></button><button class="sbi " data-v="matriz" title="Datos y respaldo" style="--i:6"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Datos y respaldo</span></button><button class="sbi " data-v="maestras" title="Maestras" style="--i:6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h3v18H6a2 2 0 0 1-2-2zM9 3h4v18H9zM13 5l4-1.5 3.5 15L16.5 20z"/></svg><span>Maestras</span></button><button class="sbi " data-v="usuario" title="Usuario" style="--i:7"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Usuario</span></button><button class="sbi " data-v="params" title="Parámetros" style="--i:8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg><span>Parámetros</span></button>
     </div>
   </nav>
   <div class="sb-foot">
@@ -1034,6 +1034,12 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Accesos de la plataforma y logo que se muestra en el menú.</p>
   <div class="pcard" id="uacc"></div>
   <div class="pcard" id="usr" style="max-width:720px"></div>
+</section>
+<section id="v-maestras" hidden>
+  <h1>Maestras</h1>
+  <p class="sub">Los Excel de referencia guardados en la base de datos. Están separados de tu matriz y solo los usa la homologación.</p>
+  <div id="mvm" class="note" hidden></div>
+  <div id="mvl"></div><div id="mvd"></div>
 </section>
 <section id="v-params" hidden>
   <h1>Parámetros</h1>
@@ -1664,7 +1670,7 @@ $("csum").onclick=e=>{if(e.target.closest("[data-csum]")){cmp.col=!$("v-comparar
 function labelCells(){const ths=[...document.querySelectorAll("#cres thead tr:last-child th")].map(t=>t.textContent.trim());document.querySelectorAll("#cres tbody tr").forEach(tr=>[...tr.children].forEach((td,i)=>{if(ths[i])td.dataset.l=ths[i]}))}
 new MutationObserver(()=>{labelCells();applyCol()}).observe($("cres"),{childList:true});
 $("reset").onclick=async()=>{sigs={};await dbPutRec({id:"sigs",map:{}});$("bst").textContent="Estado de carga reiniciado. La próxima carga leerá todos los anexos de nuevo."};
-const VIEWS=["buscar","comparar","tablero","prestadores","cargar","matriz","usuario","params"],PRODUCT="SIGCS — Sistema Integral de Gestión de Códigos en Salud",CFG=["cargar","matriz","usuario","params"],NAVMAP={buscar:["Consulta y análisis","Consulta"],comparar:["Consulta y análisis","Homologación"],tablero:["Consulta y análisis","Tablero"],prestadores:["Consulta y análisis","Prestadores"],cargar:["Configuración","Cargar archivos"],matriz:["Configuración","Datos y respaldo"],usuario:["Configuración","Usuario"],params:["Configuración","Parámetros"]};
+const VIEWS=["buscar","comparar","tablero","prestadores","cargar","matriz","maestras","usuario","params"],PRODUCT="SIGCS — Sistema Integral de Gestión de Códigos en Salud",CFG=["cargar","matriz","maestras","usuario","params"],NAVMAP={buscar:["Consulta y análisis","Consulta"],comparar:["Consulta y análisis","Homologación"],tablero:["Consulta y análisis","Tablero"],prestadores:["Consulta y análisis","Prestadores"],cargar:["Configuración","Cargar archivos"],matriz:["Configuración","Datos y respaldo"],maestras:["Configuración","Maestras"],usuario:["Configuración","Usuario"],params:["Configuración","Parámetros"]};
 function go(v){if(typeof viewAllowed==="function"&&!viewAllowed(v))v=firstAllowed();document.querySelectorAll(".ucred").forEach(e=>e.remove());
   document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#sbnav .sbi").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
@@ -1764,7 +1770,13 @@ function cmapR(){
   const mlist=`<div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label><span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span>${x.mx||!canAdd?"":MM.delAsk===x.id?`<span class="mmq">¿Eliminar? <button class="btn sm" data-mdelok="${x.id}">Sí</button> <button class="btn alt sm" data-mno="1">No</button></span>`:`<button class="btn alt sm" data-mdel="${x.id}" aria-label="Eliminar maestra">✕</button>`}</div>`).join("")}</div>`
    +(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")
    +(MM.legacy&&MM.legacy.length&&canAdd&&SBON?`<div class="note" style="margin:0 0 10px">Tienes ${MM.legacy.length} maestra(s) guardadas solo en este equipo (${MM.legacy.map(x=>esc(x.name)).join(", ")}). <button class="btn sm" data-mleg="1">Subirlas a la base de datos</button></div>`:"");
-  const mp=cmp.mp.map((o,i)=>`<div class="fb" id="c_mp_${i}">${cardIn(o,"mp",i)}</div><div class="mpa"><label class="mty">Tipo de esta maestra <select class="in" data-mtype="${i}"><option value=""${o.mtype?"":" selected"}>Elige el tipo…</option>${o.ti>=0?`<option value="__col"${o.mtype==="__col"?" selected":""}>Usar la columna de tipo del archivo</option>`:""}${TYPES.map(t=>`<option${o.mtype===t?" selected":""}>${esc(t)}</option>`).join("")}</select></label> <button class="btn sm" data-msave="${i}">${SBON?"Guardar en la base de datos":"Guardar en la biblioteca"}</button></div>`).join("");
+  const mp=cmp.mp.map((o,i)=>{const sg=suggestType(o),au=o.mtype==="__auto"?autoDet(o):null;
+    const opts=`<option value=""${o.mtype?"":" selected"}>Elige el tipo…</option>`+(sg&&sg.pct>=.8?`<option value="${esc(sg.t)}"${o.mtype===sg.t?" selected":""}>${esc(sg.t)} (sugerido · ${Math.round(sg.pct*100)} %)</option>`:"")+`<option value="__auto"${au?" selected":""}>Detectar por fila (el archivo mezcla tipos)</option>`+(o.ti>=0?`<option value="__col"${o.mtype==="__col"?" selected":""}>Usar la columna de tipo del archivo</option>`:"")+TYPES.filter(t=>!(sg&&sg.pct>=.8&&sg.t===t)).map(t=>`<option${o.mtype===t?" selected":""}>${esc(t)}</option>`).join("");
+    const sgl=sg?`<div class="meta" style="margin-top:6px">${sg.pct>=.8?"Por los códigos y los nombres, parece "+esc(sg.t)+" ("+Math.round(sg.pct*100)+" % de las filas revisadas).":"El archivo parece mezclar tipos: "+Object.entries(sg.tl).map(([k,v])=>esc(k)+" "+Math.round(v/sg.n*100)+" %").join(", ")+"."}</div>`:"";
+    let rv="";if(au){const cn=Object.entries(au.cnt).map(([k,v])=>`<b>${v.toLocaleString("es")}</b> ${esc(k)}`).join(" · ");
+      rv=`<div class="note" style="margin:8px 0 0">Detecté: ${cn||"nada"}${au.dud.length?` · <b>${au.dud.length.toLocaleString("es")}</b> dudosas`:""}.${au.dud.length?" Revisa las primeras; las demás toman el tipo más probable.":""}</div>`
+      +(au.dud.length?`<div class="dudl">${au.dud.slice(0,25).map(x=>`<div class="dudr"><span class="xcode">${esc(x.c||"—")}</span><span class="dudd">${esc(x.d)}</span><select class="in" data-dfix="${i},${x.i}">${["CUPS","CUMS","SUBCODIGO","INSUMO","PAQUETES","APOYO LOGISTICO"].map(t=>`<option${((o.dfix[x.i]||x.t)===t)?" selected":""}>${t}</option>`).join("")}<option value=""${(o.dfix[x.i]===""||(!o.dfix[x.i]&&!x.t))?" selected":""}>No sé</option></select></div>`).join("")}</div>`:"")}
+    return `<div class="fb" id="c_mp_${i}">${cardIn(o,"mp",i)}</div>${sgl}<div class="mpa"><label class="mty">Tipo de esta maestra <select class="in" data-mtype="${i}">${opts}</select></label> <button class="btn sm" data-msave="${i}">${SBON?"Guardar en la base de datos":"Guardar en la biblioteca"}</button></div>${rv}`}).join("");
   const where=panel("xrep","Dónde busco","Tu matriz y las maestras",SBON?"Busca en este orden. Si en la primera hay una coincidencia segura, no sigue. Las maestras quedan en la base de datos, separadas de tu matriz.":"Busca en este orden. Las maestras quedan guardadas en este navegador, separadas de tu matriz.",mlist+(canAdd?up("mf","Agregar matriz maestra","Cada Excel es de un solo tipo: lo eliges al guardar"):"")+mp);
   const rd2=isReady();
   $("cmap").innerHTML=`<div class="xgrid two">${src+where}</div>`
@@ -1772,14 +1784,15 @@ function cmapR(){
    +onlyHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
    +(rd2?`<div style="margin-top:12px"><button class="btn alt sm" data-act="run">Volver a cruzar</button></div>`:"");updReady()}
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
-$("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o)o.mtype=t.value;return}
+$("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o){o.mtype=t.value;if(t.value==="__auto")cmapR()}return}
+  if(t.dataset.dfix!=null){const[a,b]=t.dataset.dfix.split(","),o=cmp.mp[+a];if(o){o.dfix=o.dfix||{};o.dfix[+b]=t.value}return}
   if(t.dataset.msel){if(t.checked)MM.sel.add(t.dataset.msel);else MM.sel.delete(t.dataset.msel);mmSel();cmapR();autoCross();return}
   if(t.id==="same"){cmp.same=t.checked;autoCross();return}
   if(t.type==="file"){const fs=[...t.files],key=t.id==="rf"?"rfs":t.id==="mf"?"mp":"srcs";t.value="";if(!fs.length)return;
     if(typeof XLSX==="undefined"){$("cmsg").textContent="No se pudo cargar el lector de Excel. Revisa tu conexión.";return}
     let bad=0;
     for(const f of fs){$("cmsg").textContent="Leyendo "+f.name+"…";try{const o=await loadBook(f);if(o)cmp[key].push(o);else bad++}catch(err){bad++}}
-    if(key==="mp"){cmp.mp.forEach(o=>{if(o.mtype===undefined)o.mtype=o.ti>=0?"__col":typeFromName(o.name)});$("cmsg").textContent=bad?bad+" archivo(s) no se pudieron leer.":"Elige el tipo de la maestra y pulsa Guardar.";cmapR();return}
+    if(key==="mp"){await ensureCups();cmp.mp.forEach(o=>{if(o.mtype===undefined){const sg=suggestType(o);o.mtype=o.ti>=0?"__col":(sg&&sg.pct>=.8?sg.t:(sg&&sg.n?"__auto":typeFromName(o.name)))}});$("cmsg").textContent=bad?bad+" archivo(s) no se pudieron leer.":"Elige el tipo de la maestra y pulsa Guardar.";cmapR();return}
     $("cmsg").textContent=bad?bad+(bad===1?" archivo no se pudo leer o no tenía datos.":" archivos no se pudieron leer o no tenían datos."):"";cmapR();autoCross();return}
   if(t.dataset.tk!=null){const o=cmp[t.dataset.s][+t.dataset.i];if(!o.tsel)o.tsel=new Set(tcounts(o).keys());if(t.checked)o.tsel.add(t.dataset.tk);else o.tsel.delete(t.dataset.tk);renderCard(t.dataset.s,+t.dataset.i);autoCross();return}
   const s=t.dataset.s,k=t.dataset.k;if(!s||!k)return;const o=cmp[s][+t.dataset.i];if(!o)return;
@@ -1849,6 +1862,32 @@ const dbGetRec=async id=>{try{const d=await DB();return await new Promise(ok=>{c
 const dbDelRec=async id=>{if(RO)return;try{const d=await DB();await new Promise(ok=>{const t=d.transaction("r","readwrite");t.objectStore("r").delete(id);t.oncomplete=ok;t.onerror=ok})}catch(e){}};
 const mmSel=()=>{try{localStorage.setItem("sigcsMsel",JSON.stringify([...MM.sel]))}catch(e){}};
 const mmSaveList=async()=>{if(!SBON)await dbPutRec({id:"mmlist",list:MM.list});mmSel()};
+
+/* ---- detección automática del tipo de código (por código y por nombre) ---- */
+const MEDW=/\b(tableta|tabletas|tab|capsula|capsulas|caps|mg|mcg|ml|solucion|ampolla|jarabe|suspension|inyectable|crema|unguento|gotas|comprimido|ovulo|supositorio|gel|polvo|frasco|sobre|parche|inhalador|ui|iu|emulsion|locion|shampoo|spray|granulado)\b/,
+ INSW=/\b(jeringa|gasa|guante|guantes|sonda|aguja|venda|esparadrapo|cateter|equipo|bolsa|tapabocas|mascarilla|apositos?|compresa|algodon|sutura|canula|electrodo|bisturi|lanceta|lancetas|tira|tiras|termometro|oximetro|dispositivo|protesis|tubo|filtro|mascara|campo|bata|gorro)\b/,
+ PROW=/\b(consulta|ecografia|radiografia|resonancia|tomografia|biopsia|reseccion|cirugia|procedimiento|terapia|valoracion|electrocardiograma|endoscopia|colonoscopia|cesarea|extraccion|escision|reduccion|drenaje|artroscopia|hemograma|glicemia|cultivo|examen|toma|control|atencion|junta|interconsulta|aplicacion|infiltracion|curacion|lavado)\w*/;
+let CUPSB=new Set();
+async function ensureCups(){try{for(const m of MM.list){if(m.types&&m.types.CUPS)await masterRowsOf(m)}}catch(e){}
+  const s=new Set();repo.forEach(r=>{if(tv(r)==="CUPS"){const k=ncode(r.c);if(k)s.add(k)}});
+  MM.cache.forEach(c=>c.rows.forEach(o=>{if(o.t==="CUPS")(o.ks||[]).forEach(k=>s.add(k))}));CUPSB=s}
+function detType(c,d){const k=String(c||"").trim().toUpperCase(),t=norm(d||""),med=MEDW.test(t),ins=INSW.test(t),pro=PROW.test(t);
+  if(/^INS[-_ ]/.test(k))return{t:"INSUMO",a:1};
+  if(/^\d{6}-\d{1,2}$/.test(k)){if(CUPSB.size){if(CUPSB.has(ncode(k.split("-")[0])))return{t:"SUBCODIGO",a:1,alt:"CUMS"};return med&&!pro?{t:"CUMS",a:1,alt:"SUBCODIGO"}:{t:"SUBCODIGO",a:0,alt:"CUMS"}}
+    if(med&&!pro&&!ins)return{t:"CUMS",a:0,alt:"SUBCODIGO"};return{t:"SUBCODIGO",a:(med&&!pro)?0:1,alt:"CUMS"}}
+  if(/^\d{7,9}-\d{1,2}$/.test(k))return{t:"CUMS",a:(pro&&!med)||ins?0:1,alt:"SUBCODIGO"};
+  if(/^\d{5,6}$/.test(k))return med&&!pro?{t:"CUMS",a:0,alt:"CUPS"}:{t:"CUPS",a:1,alt:"CUMS"};
+  if(/^\d{7,9}$/.test(k))return{t:"CUMS",a:med?1:0,alt:"INSUMO"};
+  if(ins&&!med&&!pro)return{t:"INSUMO",a:0};if(med&&!pro&&!ins)return{t:"CUMS",a:0};if(pro&&!med)return{t:"CUPS",a:0};
+  return{t:"",a:0}}
+function rowDet(o,r){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");return detType(cl[0]||"",n)}
+function suggestType(o){const tl={};let n=0;const S=o.S;if(!S)return null;
+  for(let i=0;i<S.rows.length&&n<400;i++){const r=S.rows[i];if(!o.cs.length&&!o.ds.length)break;const x=rowDet(o,r);if(!x.t)continue;n++;tl[x.t]=(tl[x.t]||0)+1}
+  if(!n)return null;const top=Object.entries(tl).sort((a,b)=>b[1]-a[1])[0];return{t:top[0],pct:top[1]/n,n,tl}}
+function autoDet(o){const key=o.cs.join()+"|"+o.ds.join()+"|"+o.name;if(o.det&&o.detKey===key)return o.det;
+  const S=o.S,t=[],dud=[],cnt={};o.dfix=o.dfix||{};
+  S.rows.forEach((r,i)=>{const x=rowDet(o,r);t[i]=x.t;if(x.t)cnt[x.t]=(cnt[x.t]||0)+1;if(!x.a&&(o.cs.length||o.ds.length)){const cl=o.cs.map(j=>r[j]).filter(Boolean);dud.push({i,c:cl.join(" / "),d:o.ds.map(j=>r[j]).filter(Boolean).join(" "),t:x.t,alt:x.alt})}});
+  o.detKey=key;o.det={t,dud,cnt};return o.det}
 const typeFromName=n=>{const s=norm(n);return /cups|procedim/.test(s)?"CUPS":/cums|medicament/.test(s)?"CUMS":/subcod/.test(s)?"SUBCODIGO":/insumo|dispositiv/.test(s)?"INSUMO":/paquete/.test(s)?"PAQUETES":/apoyo/.test(s)?"APOYO LOGISTICO":""};
 async function mmLoad(){
   let sv=null;try{sv=JSON.parse(localStorage.getItem("sigcsMsel")||"null")}catch(e){}
@@ -1881,10 +1920,10 @@ async function mmStore(rows,nm,prog){const old=MM.list.find(m=>m.name===nm),id=o
   const meta={id,name:nm,n:rows.length,at,types},i=MM.list.findIndex(m=>m.id===id);if(i>=0)MM.list[i]=meta;else MM.list.push(meta);
   MM.cache.delete(id);delete MM.ixs[id];MM.ix=null;MM.sel.add(id);await mmSaveList();return meta}
 async function saveMaster(o){const S=o.S,rows=[],seen=new Set();let k=0,dup=0;
-  const fixed=o.mtype&&o.mtype!=="__col"?o.mtype:"";
-  for(const r of S.rows){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");
+  const auto=o.mtype==="__auto",ad=auto?autoDet(o):null,fixed=o.mtype&&o.mtype!=="__col"&&!auto?o.mtype:"";
+  for(let ri=0;ri<S.rows.length;ri++){const r=S.rows[ri],cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");
     if((!cl.length&&!n)||!typeOk(o,r))continue;
-    const t=fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cl.map(ncode).filter(Boolean),ex=o.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]);
+    const t=auto?((o.dfix&&o.dfix[ri]!==undefined?o.dfix[ri]:ad.t[ri])||"—"):fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cl.map(ncode).filter(Boolean),ex=o.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]);
     const key=t+"|"+ks.join(",")+"|"+dkey({n,d:""});if(ks.length&&seen.has(key)){dup++;continue}seen.add(key);
     rows.push(ex.length?[t,cl.join(" / "),n,ks,ex]:[t,cl.join(" / "),n,ks]);
     if(++k%4000===0){$("cmsg").textContent="Leyendo "+o.name+"… "+k.toLocaleString("es");await new Promise(r=>setTimeout(r))}}
@@ -2252,7 +2291,7 @@ function renderPrest(){
   $("pt").innerHTML=provs.length?provTable(L.slice((ppg-1)*10,ppg*10),true):`<div class="pcard emp"><h2 style="margin-top:0">Todavía no hay prestadores</h2><p class="meta">Se registran al cargar la carpeta de prestadores. Si ya habías cargado tus anexos, vuelve a elegir la carpeta para que aparezcan aquí.</p><button class="btn" data-go="cargar">Ir a Cargar archivos</button></div>`;
   $("pgr").innerHTML=pagerHtml(L.length,ppg,"data-pp");animCounts()}
 function refreshViews(){const v=document.querySelector("main>section:not([hidden])");if(!v)return;
-  if(v.id==="v-tablero")renderTablero();else if(v.id==="v-matriz")renderDatos();else if(v.id==="v-prestadores")renderPrest();else if(v.id==="v-params"){renderTipos();if(!$("pal").innerHTML)palR()}else if(v.id==="v-usuario"&&!$("usr").innerHTML)palR()}
+  if(v.id==="v-tablero")renderTablero();else if(v.id==="v-matriz")renderDatos();else if(v.id==="v-prestadores")renderPrest();else if(v.id==="v-maestras")renderMaest();else if(v.id==="v-params"){renderTipos();if(!$("pal").innerHTML)palR()}else if(v.id==="v-usuario"&&!$("usr").innerHTML)palR()}
 $("pq").addEventListener("input",()=>{ppg=1;renderPrest()});$("ps").addEventListener("change",()=>{ppg=1;renderPrest()});
 $("pgr").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.pp&&!b.disabled){ppg=+b.dataset.pp;renderPrest()}};
 $("pdl").onclick=async()=>{const aoa=[["NIT","RAZON_SOCIAL","ARCHIVO","FILAS_LEIDAS","CODIGOS_APORTADOS","FECHA_CARGA"],...provs.map(p=>[p.nit,p.nombre,p.file,p.leidas,p.nuevas,p.at.slice(0,10)])];const m=await saveX("Prestadores_"+new Date().toISOString().slice(0,10)+".xlsx",aoa,"Prestadores");if(m)toast(m)};
@@ -2475,6 +2514,34 @@ ghUI=async function(){ghMode=false;const d=$("ghd");if(d)d.hidden=true;
 
 (async()=>{const gate=authGate();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}loadPrefs();prefsPull();sigs=((await dbGet("sigs"))||{}).map||{};provs=((await dbGet("provs"))||{}).rows||[];{const m=await dbGet("meta");if(m){if(m.last)lastUpd=new Date(m.last);cloudAt=m.cloudAt||"";dirty=!!m.dirty}if(!m||m.tver!==TVER){sigs={};await dbPutRec({id:"sigs",map:{}});await saveMeta()}}repo=(await dbLoad()).map(idx);const fx=fixTypes(repo);if(!repo.length&&Object.keys(sigs).length){sigs={};await dbPutRec({id:"sigs",map:{}})}if(fx)touch();render();cmapR();placeInd();const cp=cloudPull().then(r=>{if(r==="ok")$("cloud").textContent="Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros."});await gate;await Promise.race([cp,new Promise(r=>setTimeout(r,6000))]);await applySession();const h0=location.hash.slice(1);go(VIEWS.includes(h0)?h0:repo.length?"buscar":"cargar");if(!isViewer())autoInit()})();
 mmLoad();
+
+/* ---- vista Maestras: lista y registros ---- */
+const MV={id:null,q:"",p:1,rows:null,del:"",busy:false};
+function mvMsg(t){const e=$("mvm");e.hidden=!t;e.textContent=t||""}
+function renderMaest(){if(!$("mvl"))return;
+  if(MV.id){const m=MM.list.find(x=>x.id===MV.id);if(m)return renderMV(m);MV.id=null}
+  $("mvd").innerHTML="";
+  const fd=t=>t?new Date(t).toLocaleDateString("es",{day:"2-digit",month:"short",year:"numeric"}):"";
+  $("mvl").innerHTML=(MM.list.length?`<div class="fcard">`+MM.list.map(m=>`<div class="mrow" style="align-items:center"><span class="md"><b>${esc(m.name)}</b><br><small class="meta">${m.n.toLocaleString("es")} códigos · ${Object.keys(m.types||{}).map(esc).join(", ")||"sin tipo"} · subida ${fd(m.at)}</small></span><button class="btn alt sm" data-mvo="${m.id}">Ver registros</button>${RO?"":MV.del===m.id?`<span>¿Eliminar? <button class="btn sm" data-mvdok="${m.id}">Sí</button> <button class="btn alt sm" data-mvno="1">No</button></span>`:`<button class="btn alt sm" data-mvd="${m.id}" aria-label="Eliminar maestra">✕</button>`}</div>`).join("")+`</div>`
+    :`<div class="note">Todavía no hay maestras. Agrégalas en Homologación, con «Agregar matriz maestra».</div>`)
+   +`<div style="margin-top:12px"><button class="btn" data-mvadd="1">Agregar maestra</button></div>`}
+async function renderMV(m){
+  $("mvl").innerHTML=`<div style="margin-bottom:10px"><button class="btn alt sm" data-mvback="1">← Volver a las maestras</button></div><h2 style="margin:0 0 4px">${esc(m.name)}</h2><p class="meta" style="margin:0 0 10px">${m.n.toLocaleString("es")} códigos · ${Object.keys(m.types||{}).map(esc).join(", ")}</p><input class="in" id="mvq" type="search" placeholder="Buscar por código o descripción" value="${esc(MV.q)}" autocomplete="off">`;
+  if(!MV.rows||MV.rows.id!==m.id+":"+m.at){mvMsg("Cargando "+m.name+"…");MV.rows=null;
+    try{const r=await masterRowsOf(m);if(MV.id!==m.id)return;MV.rows={id:m.id+":"+m.at,rows:r.map(o=>({o,q:norm(o.c+" "+o.n)}))}}catch(e){mvMsg("No se pudo leer la maestra: "+(e&&e.message||"revisa tu conexión"));return}mvMsg("")}
+  mvList(m)}
+function mvList(m){const q=norm(MV.q).split(/\s+/).filter(Boolean),all=MV.rows.rows,fl=q.length?all.filter(x=>q.every(w=>x.q.includes(w))):all;
+  MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/10)||1));
+  $("mvd").innerHTML=`<div class="meta" style="margin:10px 0 4px">${fl.length.toLocaleString("es")} registro${fl.length===1?"":"s"}${q.length?" encontrados":""}</div><div class="fcard">`+(fl.slice((MV.p-1)*10,MV.p*10).map(x=>`<div class="mrow"><span class="xcode">${esc(x.o.c||"—")}</span>${tgs(x.o.t)}<span class="md">${esc(x.o.n)}</span></div>`).join("")||`<div class="note">Sin resultados.</div>`)+`</div>`+pagerHtml(fl.length,MV.p,"data-mvp")}
+document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvadd],[data-mvp]");if(!b)return;
+  if(b.dataset.mvo){MV.id=b.dataset.mvo;MV.q="";MV.p=1;renderMaest()}
+  else if(b.dataset.mvback){MV.id=null;MV.rows=null;mvMsg("");renderMaest()}
+  else if(b.dataset.mvd){MV.del=b.dataset.mvd;renderMaest()}
+  else if(b.dataset.mvno){MV.del="";renderMaest()}
+  else if(b.dataset.mvdok){const id=b.dataset.mvdok;MV.del="";await mmDel(id);renderMaest();toast("Maestra eliminada")}
+  else if(b.dataset.mvadd){go("comparar");setTimeout(()=>{const d=document.querySelector(".xrep");d&&d.scrollIntoView({behavior:"smooth"})},150)}
+  else if(b.dataset.mvp&&!b.disabled){MV.p=+b.dataset.mvp;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
 if(SBON&&typeof go==="function"){const _g0=go;go=function(v){const r=_g0(v);if(v==="comparar"&&MM.loaded)mmLoad();return r}}
 </script>
 </body>
