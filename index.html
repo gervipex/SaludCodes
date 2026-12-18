@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (16:55)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (17:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2030,10 +2030,22 @@ function setMode(m){if(m===cmp.mode)return;cmp.bag=cmp.bag||{};const sv={};BAGK.
   const ld=cmp.bag[m]||{srcs:[],rfs:[],out:[],dups:[],fl:[],ran:false,col:false,rv:false,f:"Todos",ft:"Todos",ht:"Todos",cf:"Todos",p:1,msg:"",multi:false,cx:null,only:null};
   BAGK.forEach(k=>cmp[k]=ld[k]);cmp.mode=m;clearTimeout(acT);$("cpg").hidden=true;$("cmsg").textContent="";
   cmapR();if(cmp.out.length)cres();else{$("cres").innerHTML="";applyCol()}}
-const SHK="sigcsCols",SHD={c:1,d:1,ft:1,ht:1,hc:1,hd:1,o:1,nc:1};
+const SHK="sigcsCols",SHD={c:1,d:1,ft:1,ht:1,hc:1,hd:1,o:1,nc:1,rp:1};
 const SH=(()=>{try{return{...SHD,...JSON.parse(localStorage.getItem(SHK)||"{}")}}catch(e){return{...SHD}}})();
-const SHL=[["c","Código del archivo"],["d","Descripción del archivo"],["ft","Tipo del archivo"],["ht","Tipo en la matriz"],["hc","Código homólogo"],["hd","Descripción homólogo"],["o","Origen"],["nc","Quitar el código de las descripciones"]];
-const dsc=(d,c)=>SH.nc?noCode(d,c):String(d==null?"":d);
+const SHL=[["c","Código del archivo"],["d","Descripción del archivo"],["ft","Tipo del archivo"],["ht","Tipo en la matriz"],["hc","Código homólogo"],["hd","Descripción homólogo"],["o","Origen"],["nc","Quitar el código de las descripciones"],["rp","Descripción sin texto repetido"]];
+const nw1=w=>norm(w).replace(/[^a-z0-9]/g,"");
+function ddup(s){let w=String(s||"").trim().split(/\s+/);if(w.length<4)return String(s||"");
+  for(let it=0;it<4;it++){let done=false;const nw=w.map(nw1);
+    for(let st=0;st<=2&&!done;st++){const K=3;if(nw.length<st+2*K)break;
+      for(let p=st+K;p+K<=nw.length&&!done;p++){let eq=true;for(let k=0;k<K;k++)if(!nw[st+k]||nw[st+k]!==nw[p+k]){eq=false;break}
+        if(!eq)continue;const L=p-st,A=nw.slice(st,p),SA=new Set(A),last=A[A.length-1];let bl=0;
+        for(let d=0;d<=3&&!bl;d++)for(const q of d?[L-d,L+d]:[L]){if(q>=K&&p+q<=nw.length&&nw[p+q-1]===last){bl=q;break}}
+        if(!bl)continue;const B=nw.slice(p,p+bl);let c=0;B.forEach(x=>{if(SA.has(x))c++});
+        const exact=B.length===A.length&&B.every((x,i)=>x===A[i]),NA=new Set(A.filter(x=>/\d/.test(x)));
+        if(B.every(x=>!/\d/.test(x)||NA.has(x))&&(exact&&L>=2||L>=5&&c/B.length>=.6)){w=[...w.slice(0,p),...w.slice(p+bl)];done=true}}}
+    if(!done)break}
+  return w.join(" ")}
+const dsc=(d,c)=>{const t=SH.nc?noCode(d,c):String(d==null?"":d);return SH.rp?ddup(t):t};
 const dd=(d,c,ex)=>{let t=dsc(d,c),e=ex||[];if(!t&&e.length){const i=e.findIndex(([h,v])=>/descrip|nombre/i.test(h)&&String(v||"").trim());if(i>=0){t=dsc(e[i][1],c);e=e.filter((_,k)=>k!==i)}}{const w=t.trim().split(/\s+/);if(w.length>=2&&w.length%2===0){const a=w.slice(0,w.length/2).join(" "),b=w.slice(w.length/2).join(" ");if(norm(a)===norm(b))t=a}}const nt=norm(t);e=e.filter(([hh,v])=>{const a=norm(String(v||""));return !(a&&nt&&(a===nt||(/descrip|nombre|tecnolog|producto/i.test(hh)&&nt.includes(a))))});return{t,e}};
 const noCode=(d,c)=>{let t=String(d==null?"":d).replace(/\s+/g," ").trim();if(!t)return t;
   const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,""),SEP=/^[\s\-–—:|.,;\/]+|[\s\-–—:|.,;\/]+$/g,BR=/^[\(\[\{]+|[\)\]\}]+$/g;
