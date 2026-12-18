@@ -1053,7 +1053,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 17 dic 2026 (19:35)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (08:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2436,7 +2436,7 @@ showAuth=function(mode,done){authMode=mode;authDone=done||authDone;const A=$("au
   const setup=mode==="setup",el=mode==="elevate";
   $("aut").textContent=setup?"Crea el administrador":el?"Acceso de administrador":"Iniciar sesión";
   $("aus").textContent=setup?"Primera vez: define el usuario y la contraseña del administrador. Necesitas el código de inicio que te entregó el asistente; sirve una sola vez.":el?"Escribe el usuario y la contraseña de un administrador para salir de la vista de solo consulta.":"Ingresa con tu usuario y contraseña para ver la información.";
-  $("aun").parentElement.hidden=!setup;$("aup2").parentElement.hidden=!setup;$("auk").parentElement.hidden=!setup;$("auc").hidden=!el;$("auimp").hidden=true;$("aufirst").hidden=mode!=="login";$("auback").hidden=!setup;
+  $("aun").parentElement.hidden=!setup;$("aup2").parentElement.hidden=!setup;$("auk").parentElement.hidden=!setup;$("auc").hidden=!el;$("auimp").hidden=true;$("aufirst").hidden=mode!=="login"||(typeof SBON!=="undefined"&&SBON);$("auback").hidden=!setup;
   $("aub").firstElementChild.textContent=setup?"Crear administrador y entrar":el?"Entrar como administrador":"Ingresar";
   $("aup").autocomplete=setup?"new-password":"current-password";["auu","aup","aup2","aun","auk"].forEach(i=>$(i).value="");$("aue").textContent="";
   setTimeout(()=>$(setup?"aun":"auu").focus(),60)};
