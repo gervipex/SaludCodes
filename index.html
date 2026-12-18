@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (13:15)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (13:55)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1378,7 +1378,7 @@ $("bkj").onclick=async()=>{try{const txt=JSON.stringify({sigcs:"datos",at:Date.n
     const d=await cap("downloads");if(d)await d.save({filename:"datos.json",data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="datos.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
     toast("Descargado datos.json. Súbelo a tu repositorio de GitHub para que todos los equipos vean estos datos.")}catch(e){if(!e||e.code!=="declined")$("bst").textContent="No se pudo exportar."}};
 $("bk").onclick=async()=>{
-  try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["TIPO","CODIGO_HAM","DESCRIPCION_HAM"],...repo.map(r=>[r.t,r.c,r.n+(r.d?" "+r.d:"")])]),"Tecnologías_");
+  try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet((hd=>[hd?["TIPO","CODIGO_HAM","DESCRIPCION_HAM","DETALLE_HAM"]:["TIPO","CODIGO_HAM","DESCRIPCION_HAM"],...repo.map(r=>hd?[r.t,r.c,r.n,r.d||""]:[r.t,r.c,r.n])])(repo.some(r=>r.d))),"Tecnologías_");
     await saveBlob("Matriz_HAM_copia_"+new Date().toISOString().slice(0,10)+".xlsx",XLSX.write(wb,{type:"array",bookType:"xlsx"}))}
   catch(e){if(!e||e.code!=="declined")$("bst").textContent="No se pudo descargar la copia."}
 };
@@ -2101,7 +2101,17 @@ $("cres").onclick=async e=>{const b=e.target.closest("button");if(!b)return;cons
   else if(a==="rv")openRv();
   else if(a==="ai"){b.disabled=true;await aiCmp()}
   else if(a==="dl"||a==="dlok"||a==="dlv"){const o=a==="dlok"?cmp.out.filter(isOk):a==="dlv"?(cmp.fl||cmp.out):cmp.out;if(!o.length){cmp.msg="No hay líneas para descargar con ese filtro.";cres();return}const hasT=o.some(x=>x.hr&&x.hr.t&&x.hr.t!=="—"),hasO=new Set(o.filter(x=>x.hr).map(x=>x.hr.s)).size>1,hasXA=o.some(x=>x.ex&&x.ex.length),hasXR=o.some(x=>x.hr&&x.hr.ex&&x.hr.ex.length);
-    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["DATOS_BUSCADO",x=>exT(dd(x.d,x.c,x.ex).e),hasXA],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["DATOS_HOMOLOGO",x=>x.hr?exT(dd(x.hr.n,x.hr.c,x.hr.ex).e):"",hasXR],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?"Automática (confianza alta)":"Pendiente de revisar",1],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["VALIDACION",x=>flagList(x,x.hr||x.ref).join(" | "),o.some(x=>x.fl)],["MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?(x.ref.c||"")+" — "+x.ref.n:"",o.some(x=>x.ref&&x.st==="conc")],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
+    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?"Automática (confianza alta)":"Pendiente de revisar",1],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["CODIGO_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.c||"":"",o.some(x=>x.ref&&x.st==="conc")],["DESCRIPCION_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.n||"":"",o.some(x=>x.ref&&x.st==="conc")],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
+    const hdrs=(g)=>{const s=[];o.forEach(x=>g(x).forEach(([k])=>{if(!s.includes(k))s.push(k)}));return s},
+      xa=hasXA?hdrs(x=>dd(x.d,x.c,x.ex).e):[],xr=hasXR?hdrs(x=>x.hr?dd(x.hr.n,x.hr.c,x.hr.ex).e:[]):[],
+      ex1=(e,k)=>{const f=(e||[]).find(a=>a[0]===k);return f?String(f[1]):""};
+    const ia=C.findIndex(c=>c[0]==="DESCRIPCION_BUSCADO"),ih=C.findIndex(c=>c[0]==="DESCRIPCION_HOMOLOGO");
+    if(xr.length)C.splice(ih>=0?ih+1:C.length,0,...xr.map(k=>["HOMOLOGO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>x.hr?ex1(dd(x.hr.n,x.hr.c,x.hr.ex).e,k):"",1]));
+    if(xa.length)C.splice(ia>=0?ia+1:C.length,0,...xa.map(k=>["BUSCADO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>ex1(dd(x.d,x.c,x.ex).e,k),1]));
+    const fN=Math.max(0,...o.map(x=>flagList(x,x.hr||x.ref).length));
+    if(fN){const at=C.findIndex(c=>c[0]==="NOTA");C.splice(at<0?C.length:at,0,...Array.from({length:fN},(_,i)=>["VALIDACION"+(fN>1?"_"+(i+1):""),x=>flagList(x,x.hr||x.ref)[i]||"",1]))}
+    const cN=Math.max(1,...o.map(x=>String(x.c||"").split(" / ").length));
+    if(cN>1){const at=C.findIndex(c=>c[0]==="CODIGO_BUSCADO");if(at>=0)C.splice(at,1,...Array.from({length:cN},(_,i)=>["CODIGO_BUSCADO_"+(i+1),x=>String(x.c||"").split(" / ")[i]||"",1]))}
     const m=await saveX("Cruce_HAM_"+(a==="dlok"?"confirmadas_":a==="dlv"?"vista_":"")+new Date().toISOString().slice(0,10)+".xlsx",[C.map(c=>c[0]),...o.map(x=>C.map(c=>c[1](x)))],"Cruce");if(m){cmp.msg=m;cres()}}};
 /* ---------- personalización y animaciones ---------- */
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),3600)}
