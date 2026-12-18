@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (11:55)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (12:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1809,7 +1809,7 @@ function cmapR(){
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
 $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o){o.mtype=t.value;if(t.value==="__auto")cmapR()}return}
   if(t.dataset.dfix!=null){const[a,b]=t.dataset.dfix.split(","),o=cmp.mp[+a];if(o){o.dfix=o.dfix||{};o.dfix[+b]=t.value}return}
-  if(t.dataset.msel){if(t.checked)MM.sel.add(t.dataset.msel);else MM.sel.delete(t.dataset.msel);mmSel();cmapR();autoCross();return}
+  if(t.dataset.msel){if(t.checked)MM.sel.add(t.dataset.msel);else MM.sel.delete(t.dataset.msel);mmSel();cmapR();autoCross(true);return}
   if(t.id==="same"){cmp.same=t.checked;autoCross();return}
   if(t.type==="file"){const fs=[...t.files],key=t.id==="rf"?"rfs":t.id==="mf"?"mp":"srcs";t.value="";if(!fs.length)return;
     if(typeof XLSX==="undefined"){$("cmsg").textContent="No se pudo cargar el lector de Excel. Revisa tu conexión.";return}
@@ -1850,13 +1850,14 @@ function applyReview(m){if(!m.size)return;cmp.out.forEach(x=>{const p=m.get(x.f+
   if(x.hr&&x.hr.c+"|"+x.hr.s===p.h){x.ok=true;if(p.st==="man")x.st="man";return}
   const k=(x.cs||[]).findIndex(c=>c.r.c+"|"+c.r.s===p.h);if(k>=0)useCand(x,k)})}
 function clearCross(){cmp.go=false;cmp.out=[];cmp.dups=[];cmp.fl=[];cmp.ran=false;cmp.rv=false;if(typeof closeDr==="function")closeDr();$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;$("cres").innerHTML="";$("cmsg").textContent="";refreshStepper()}
-function autoCross(){clearTimeout(acT);
+function autoCross(keep){clearTimeout(acT);cmp.keep=!!keep;
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);
   if(!SR.length||(!RR.length&&!selSrc().length)){clearCross();return}
   const first=!cmp.out.length;if(first&&!cmp.go){$("cmsg").textContent="";cmapR();return}
   $("cmsg").textContent=first?"Detectando columnas y cruzando…":"Actualizando el cruce…";acT=setTimeout(()=>{runCmp(true,first)},350)}
 async function runCmp(quiet,first){
-  const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);if(!SR.length)return;let cx;const snap=snapReview();
+  const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);if(!SR.length)return;let cx;const snap=snapReview(),prevOut=(cmp.out||[]).slice(),keep=!!cmp.keep&&prevOut.length>0&&!first;cmp.keep=false;if(keep)[...snap].forEach(([k,v])=>{if(v.h===null)snap.delete(k)});
+  const kmap=keep?new Map(prevOut.map(x=>[x.f+"|"+ncode(String(x.c).split(" / ").join(""))+"|"+dkey({n:x.d,d:""}),x])):null;let nKeep=0,nNew=0;
   const extra=[];
   RR.forEach(R=>R.S.rows.forEach(r=>{const cl=R.cs.map(j=>r[j]).filter(Boolean),n=R.ds.map(j=>r[j]).filter(Boolean).join(" ");if(!cl.length&&!n||!typeOk(R,r))return;
     const o=idx({t:normTypeX(rd(r,R.ti))||rd(r,R.ti)||"—",c:cl.join(" / "),n,d:"",s:R.name});o.ks=cl.map(ncode).filter(Boolean);o.ex=R.xs.map(j=>[R.S.head[j],r[j]]).filter(a=>a[1]);extra.push(o)}));
@@ -1875,12 +1876,15 @@ async function runCmp(quiet,first){
       const r=S.rows[i],cl=sc.cs.map(j=>r[j]).filter(Boolean),d=sc.ds.map(j=>r[j]).filter(Boolean).join(" ");
       if((cl.length||d)&&typeOk(sc,r)){const ft=sc.ti>=0?(normTypeX(rd(r,sc.ti))||rd(r,sc.ti)||"(vacío)"):"",key=ncode(cl.join(""))+"|"+dkey({n:d,d:""});
         if(seenS.has(key))cmp.dups.push({c:cl.join(" / "),d,f:sc.name});
-        else{seenS.set(key,1);const o=Object.assign({ft,c:cl.join(" / "),d,ex:sc.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]),f:sc.name,i:cmp.out.length},matchTry(cl,d,ft));o.conf=confOf(o);cmp.out.push(o)}}
+        else{seenS.set(key,1);const o0=kmap&&kmap.get(sc.name+"|"+key);
+          if(o0&&o0.hr){o0.i=cmp.out.length;cmp.out.push(o0);nKeep++}
+          else{const o=Object.assign({ft,c:cl.join(" / "),d,ex:sc.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]),f:sc.name,i:cmp.out.length},matchTry(cl,d,ft));o.conf=confOf(o);cmp.out.push(o);nNew++}}}
       if(k%150===0){pg.value=k;$("cmsg").textContent="Cruzando "+k.toLocaleString("es")+" de "+total.toLocaleString("es")+"…";await new Promise(r=>setTimeout(r,0))}
     }}
   guardDup(cmp.out);if(!quiet||first)cmp.col=true;applyReview(snap);cmp.ran=true;cmp.cf=pcf||(cmp.out.some(x=>!isOk(x))?"pend":"Todos");
   pg.hidden=true;const ok=cmp.out.filter(x=>x.hr).length;$("cmsg").textContent="";cres();
-  if(!quiet||first)toast("🔗 Cruce listo: "+cmp.out.filter(isOk).length.toLocaleString("es")+" confirmadas, "+cmp.out.filter(x=>!isOk(x)).length.toLocaleString("es")+" por revisar"+(cmp.dups.length?" · "+cmp.dups.length+" repetidas omitidas":""));if(ok&&!quiet&&!first)confetti();
+  if(kmap){toast("Se conservaron "+nKeep.toLocaleString("es")+" líneas que ya tenían homólogo. Se buscaron "+nNew.toLocaleString("es")+" sin homólogo en las fuentes elegidas.")}
+  else if(!quiet||first)toast("🔗 Cruce listo: "+cmp.out.filter(isOk).length.toLocaleString("es")+" confirmadas, "+cmp.out.filter(x=>!isOk(x)).length.toLocaleString("es")+" por revisar"+(cmp.dups.length?" · "+cmp.dups.length+" repetidas omitidas":""));if(ok&&!quiet&&!first)confetti();
 }
 cmp.mp=[];
 const MM={list:[],sel:new Set(["__mx"]),cache:new Map(),mem:{},ix:null,ixs:{},mx:null,delAsk:"",loaded:false,msg:"",legacy:[]};
@@ -1938,7 +1942,7 @@ function srcItems(){const t={};repo.forEach(r=>{const k=tv(r);t[k]=(t[k]||0)+1})
   return all.map((x,i)=>[x,i]).sort((a,b)=>{const i=ord.indexOf(a[0].id),j=ord.indexOf(b[0].id);return((i<0?999:i)-(j<0?999:j))||a[1]-b[1]}).map(a=>a[0])}
 const selSrc=()=>srcItems().filter(s=>MM.sel.has(s.id)&&(s.id!=="__mx"||repo.length));
 const selMasters=()=>MM.list.filter(m=>MM.sel.has(m.id));
-function mmMove(id,dr){const ids=srcItems().map(x=>x.id),i=ids.indexOf(id),j=i+dr;if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];try{localStorage.setItem("sigcsMord",JSON.stringify(ids))}catch(e){}autoCross()}
+function mmMove(id,dr){const ids=srcItems().map(x=>x.id),i=ids.indexOf(id),j=i+dr;if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];try{localStorage.setItem("sigcsMord",JSON.stringify(ids))}catch(e){}autoCross(true)}
 async function sbSaveMaster(id,nm,rows,types,prog){const iso=new Date().toISOString(),q=encodeURIComponent(id);
   await sbq("/rest/v1/maestras?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,nombre:nm,filas:0,tipos:types,actualizado:iso})});
   await sbq("/rest/v1/maestras_bloques?maestra_id=eq."+q,{method:"DELETE",headers:{Prefer:"return=minimal"}});
@@ -2534,7 +2538,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-rcge
 /* usuarios: viven en la base; solo el administrador los ve y los cambia */
 usersPull=async()=>{};usersPush=async()=>{};usersFile=async()=>{};usersSave=async()=>{};
 async function sbUsersLoad(){try{const j=await sbFn({accion:"listar"});USERS={list:(j.lista||[]).map(u=>({id:u.id,user:u.usuario,name:u.nombre,role:u.rol==="admin"?"admin":"viewer",perms:u.rol==="admin"?null:(u.permisos&&u.permisos.sections?u.permisos:null),created:u.creado})),at:Date.now()}}catch(e){toast("No se pudo leer la lista de usuarios")}}
-applySession=async function(){if(SES&&SES.role==="admin"){await sbUsersLoad();sbRecLoad().then(()=>{if(SBREC&&!SBREC.tiene&&!SBREC.err)toast("Genera tu código de recuperación en Usuario")})}return _applySession()};
+applySession=async function(){if(SES&&SES.role==="admin"){sbUsersLoad().then(()=>renderUsers());if(SBREC===undefined){SBREC=null;sbRecLoad().then(()=>{if(SBREC&&!SBREC.tiene&&!SBREC.err)toast("Genera tu código de recuperación en Usuario")})}}return _applySession()};
 renderUsers=function(){_renderUsers();const x=$("uexp");if(x)x.remove();sbRecCard()};
 uSubmit=async function(ev){ev.preventDefault();const e=uEd,isNew=!e.id,rs=$("ufr"),adm=(rs?rs.value:e.role)==="admin",er=m=>{$("uerr").textContent=m},nm=$("ufn").value.trim(),us=$("ufu").value.trim().toLowerCase(),pw=$("ufp").value;
   if(!nm)return er("Escribe el nombre.");if(isNew){if(!/^[a-z0-9._-]{3,30}$/.test(us))return er("Usuario en minúsculas, sin espacios (3 a 30 caracteres).");if(USERS.list.some(x=>x.user===us))return er("Ese usuario ya existe.");if(pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.")}
@@ -2590,7 +2594,7 @@ ghUI=async function(){ghMode=false;const d=$("ghd");if(d)d.hidden=true;
   $("cloud").textContent=SB.empty&&repo.length&&!isViewer()?"Tu matriz (" +repo.length.toLocaleString("es")+" registros) todavía está solo en este equipo. Pulsa «Sincronizar con la base de datos» para subirla; después la verán todos los equipos autorizados.":"Tu matriz se guarda en la base de datos y cada cambio se sube solo. Pulsa el botón para traer lo más reciente."};
 }
 
-(async()=>{const gate=authGate();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}loadPrefs();prefsPull();sigs=((await dbGet("sigs"))||{}).map||{};provs=((await dbGet("provs"))||{}).rows||[];{const m=await dbGet("meta");if(m){if(m.last)lastUpd=new Date(m.last);cloudAt=m.cloudAt||"";dirty=!!m.dirty}if(!m||m.tver!==TVER){sigs={};await dbPutRec({id:"sigs",map:{}});await saveMeta()}}repo=(await dbLoad()).map(idx);const fx=fixTypes(repo);if(!repo.length&&Object.keys(sigs).length){sigs={};await dbPutRec({id:"sigs",map:{}})}if(fx)touch();render();cmapR();placeInd();const cp=cloudPull().then(r=>{if(r==="ok")$("cloud").textContent="Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros."});await gate;await Promise.race([cp,new Promise(r=>setTimeout(r,6000))]);await applySession();const h0=location.hash.slice(1);go(VIEWS.includes(h0)?h0:repo.length?"buscar":"cargar");if(!isViewer())autoInit()})();
+(async()=>{const gate=authGate();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}loadPrefs();prefsPull();sigs=((await dbGet("sigs"))||{}).map||{};provs=((await dbGet("provs"))||{}).rows||[];{const m=await dbGet("meta");if(m){if(m.last)lastUpd=new Date(m.last);cloudAt=m.cloudAt||"";dirty=!!m.dirty}if(!m||m.tver!==TVER){sigs={};await dbPutRec({id:"sigs",map:{}});await saveMeta()}}repo=(await dbLoad()).map(idx);const fx=fixTypes(repo);if(!repo.length&&Object.keys(sigs).length){sigs={};await dbPutRec({id:"sigs",map:{}})}if(fx)touch();render();cmapR();placeInd();const cp=cloudPull().then(r=>{if(r==="ok")$("cloud").textContent="Actualizado desde la nube: "+repo.length.toLocaleString("es")+" registros."});await gate;if(!repo.length)await Promise.race([cp,new Promise(r=>setTimeout(r,6000))]);await applySession();const h0=location.hash.slice(1);go(VIEWS.includes(h0)?h0:repo.length?"buscar":"cargar");if(!isViewer())autoInit()})();
 mmLoad();
 
 
@@ -2654,13 +2658,17 @@ document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList
 let mvTok=0;
 async function mvAll(){const tok=++mvTok,L=MM.list,key=L.map(m=>m.id+":"+m.at).join("|");
   if(!MV.all||MV.all.key!==key){$("mvd").innerHTML=`<div class="note">Cargando los registros de tus maestras…</div>`;
-    try{const rows=[];for(const m of L){const r=await masterRowsOf(m);if(tok!==mvTok)return;r.forEach(o=>rows.push({o,q:norm(o.c+" "+o.n+" "+m.name),m:m.name,mid:m.id}))}MV.all={key,rows}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
+    try{const rows=[];let k=0;for(const m of L){const r=await masterRowsOf(m);if(tok!==mvTok)return;r.forEach(o=>rows.push({o,q:norm(o.c+" "+o.n+" "+m.name),m:m.name,mid:m.id}));k++;
+        if(k<L.length&&!MV.id){MV.all={key:"~",rows:rows.slice(),prog:k+" de "+L.length};mvDraw()}}
+      MV.all={key,rows}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
   if(tok!==mvTok||MV.id)return;
+  mvDraw()}
+function mvDraw(){const L=MM.list;if(MV.id||!MV.all)return;
   if(MV.m&&!L.some(m=>m.id===MV.m))MV.m="";
-  const base=MV.m?MV.all.rows.filter(x=>x.mid===MV.m):MV.all.rows,cnt={};base.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
+  const prog=MV.all.prog?`<div class="note" style="margin:0 0 10px">Cargando las maestras: ${MV.all.prog}. Ya puedes buscar en las primeras mientras terminan.</div>`:"",base=MV.m?MV.all.rows.filter(x=>x.mid===MV.m):MV.all.rows,cnt={};base.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
   const fl=mvFilt(),per=10;MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/per)||1));
   const ts=Object.keys(cnt),ar=k=>MV.s===k?(MV.d>0?" ↑":" ↓"):"",a=(MV.p-1)*per;
-  $("mvd").innerHTML=`<div class="mvt"><div class="mvf"><input class="in" id="mvq" type="search" placeholder="Buscar por código, descripción o maestra" value="${esc(MV.q)}" autocomplete="off">${L.length>1?`<select class="in" id="mvm_sel" style="flex:none;width:auto;max-width:220px" aria-label="Maestra"><option value="">Todas las maestras</option>${L.map(m=>`<option value="${esc(m.id)}"${MV.m===m.id?" selected":""}>${esc(m.name)}</option>`).join("")}</select>`:""}<button class="btn alt sm" data-mvx="1">Descargar Excel</button></div>
+  $("mvd").innerHTML=prog+`<div class="mvt"><div class="mvf"><input class="in" id="mvq" type="search" placeholder="Buscar por código, descripción o maestra" value="${esc(MV.q)}" autocomplete="off">${L.length>1?`<select class="in" id="mvm_sel" style="flex:none;width:auto;max-width:220px" aria-label="Maestra"><option value="">Todas las maestras</option>${L.map(m=>`<option value="${esc(m.id)}"${MV.m===m.id?" selected":""}>${esc(m.name)}</option>`).join("")}</select>`:""}<button class="btn alt sm" data-mvx="1">Descargar Excel</button></div>
   <div class="mvf" style="padding-top:0">${ts.length>1?`<button class="mvp" data-mvt="" aria-pressed="${!MV.t}">Todos · ${base.length.toLocaleString("es")}</button>`+ts.map(t=>`<button class="mvp" data-mvt="${esc(t)}" aria-pressed="${MV.t===t}">${esc(t)} · ${cnt[t].toLocaleString("es")}</button>`).join(""):""}</div>
   <div class="mvw"><table><thead><tr><th><button data-mvs="c">Código${ar("c")}</button></th><th>Tipo</th><th><button data-mvs="n">Descripción${ar("n")}</button></th><th><button data-mvs="m">Maestra${ar("m")}</button></th></tr></thead><tbody>`
   +(fl.slice(a,a+per).map(x=>`<tr><td class="c">${esc(x.o.c||"—")}</td><td class="t">${tgs(x.o.t)}</td><td>${esc(x.o.n)}</td><td class="mn">${esc(x.m)}</td></tr>`).join("")||`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:22px">Sin resultados.</td></tr>`)
