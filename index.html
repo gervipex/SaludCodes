@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (15:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (16:55)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1510,13 +1510,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-tvie
 const FORMS={tubo:"tubo",sobre:"sobre",tab:"tableta",tabs:"tableta",tableta:"tableta",tabletas:"tableta",comprimido:"tableta",comprimidos:"tableta",comp:"tableta",cap:"capsula",caps:"capsula",capsula:"capsula",capsulas:"capsula",jbe:"jarabe",jarabe:"jarabe",amp:"ampolla",ampolla:"ampolla",ampollas:"ampolla",sol:"solucion",solucion:"solucion",soluciones:"solucion",iny:"inyectable",inyectable:"inyectable",inyectables:"inyectable",inyeccion:"inyectable",susp:"suspension",suspension:"suspension",crema:"crema",gel:"gel",ung:"unguento",unguento:"unguento",pomada:"unguento",gotas:"gotas",gts:"gotas",parche:"parche",supositorio:"supositorio",polvo:"polvo",ovulo:"ovulo",inhalador:"inhalador",spray:"spray"};
 const UN={mg:["mg",1],mcg:["mg",.001],ug:["mg",.001],g:["mg",1000],gr:["mg",1000],gm:["mg",1000],ml:["ml",1],cc:["ml",1],l:["ml",1000],lt:["ml",1000],ui:["ui",1],iu:["ui",1],meq:["meq",1],mmol:["mmol",1],"%":["%",1],mm:["mm",1],cm:["mm",10],fr:["fr",1],french:["fr",1],ga:["ga",1]};
 const pnum=x=>/^\d{1,3}([.,]\d{3})+$/.test(x)?parseFloat(x.replace(/[.,]/g,"")):parseFloat(x.replace(",","."));
+const LIQ=/\b(sol|solucion|sln|jarabe|suspension|susp|gotas|inyectable|iny|amp|ampolla|elixir|colirio|oftalmic[oa]|spray|emulsion|oral)\b/,SOL=/\b(tableta|tab|capsula|cap|comprimido|gragea|polvo|supositorio|ovulo|crema|ungüento|unguento|gel|pomada)\b/;
 function strengths(text){let t=norm(text).replace(/\bmiligramos?\b/g,"mg").replace(/\bmicrogramos?\b/g,"mcg").replace(/\bgramos?\b/g,"g").replace(/\bmililitros?\b/g,"ml").replace(/(\d)\s*([a-z%]+)/g,"$1 $2");if(/aguja|cateter|angiocat|jelco|calibre/.test(t))t=t.replace(/(\d+)\s+g(?![a-z])/g,"$1 ga");const S=new Set(),re=/(\d+(?:[.,]\d+)*)\s*(mg|mcg|ug|gr|gm|ga|g|ui|iu|meq|mmol|%|mm|cm|french|fr)(?![a-z])\s*(?:\/\s*(\d+(?:[.,]\d+)*)?\s*(ml|cc|lt|l)(?![a-z]))?|(\d+(?:[.,]\d+)*)\s*(ml|cc|lt|l)(?![a-z])/g;let m;
   while((m=re.exec(t))){
-    if(m[1]){const u=UN[m[2]],v=pnum(m[1])*u[1];if(m[4]){const d=(m[3]?pnum(m[3]):1)*UN[m[4]][1];S.add("c:"+u[0]+"/ml:"+(+(v/d).toPrecision(6)))}else S.add(u[0]+":"+(+v.toPrecision(6)))}
+    if(m[1]){const u=UN[m[2]],v=pnum(m[1])*u[1];if(m[4]){const d=(m[3]?pnum(m[3]):1)*UN[m[4]][1];S.add("c:"+u[0]+"/ml:"+(+(v/d).toPrecision(6)))}else{S.add(u[0]+":"+(+v.toPrecision(6)));if(m[2]==="%"&&LIQ.test(t)&&!SOL.test(t))S.add("c:mg/ml:"+(+(pnum(m[1])*10).toPrecision(6)))}}
     else if(m[5])S.add("ml:"+(+(pnum(m[5])*UN[m[6]][1]).toPrecision(6)))}
   return S}
+const sameV=(d,P,Q)=>{if(P.size!==Q.size)return false;if(d.slice(0,2)!=="c:")return[...P].every(v=>Q.has(v));const qa=[...Q].map(Number);return[...P].every(v=>{const x=+v;return Q.has(v)||qa.some(y=>Math.abs(x-y)<=0.015*Math.max(Math.abs(x),Math.abs(y)))})};
 function cmpSet(a,b){const g=S=>{const m={};S.forEach(k=>{const i=k.lastIndexOf(":"),d=k.slice(0,i);(m[d]=m[d]||new Set()).add(k.slice(i+1))});return m},x=g(a),y=g(b);let c=0,bad=0;
-  for(const d in x)if(y[d]){c++;const p=x[d],q=y[d];if(!(p.size===q.size&&[...p].every(v=>q.has(v))))bad++}return!c?"unknown":bad?"mismatch":"ok"}
+  for(const d in x)if(y[d]){c++;if(!sameV(d,x[d],y[d]))bad++}return!c?"unknown":bad?"mismatch":"ok"}
 const formsOf=t=>{const S=new Set();norm(t).split(/[^a-z]+/).forEach(w=>{if(FORMS[w])S.add(FORMS[w])});return S};
 const cmpForm=(a,b)=>!a.size||!b.size?"unknown":[...a].some(v=>b.has(v))?"ok":"mismatch";
 function skText(t){return[...strengths(t)].map(k=>{const i=k.lastIndexOf(":"),d=k.slice(0,i),v=k.slice(i+1);return d.startsWith("c:")?v+" "+d.slice(2):v+" "+d}).join(", ")||"sin dato"}
@@ -1543,7 +1545,7 @@ const VL={der:"derecho",izq:"izquierdo",bil:"bilateral",adu:"adulto",ped:"pediá
 function dimTxt(k){const i=k.lastIndexOf(":"),d=k.slice(0,i),v=k.slice(i+1);return d.startsWith("c:")?{d:"concentración "+d.slice(2),v}:d.startsWith("cs:")?{d:d.slice(3),v}:{d:DL[d]||d,v:VL[v]||v}}
 const attrTxt=S=>[...S].map(k=>{const t=dimTxt(k);return t.d+": "+t.v}).join(", ")||"sin dato";
 function diffAttrs(a,b){const g=S=>{const m={};S.forEach(k=>{const i=k.lastIndexOf(":"),d=k.slice(0,i);(m[d]=m[d]||new Set()).add(k.slice(i+1))});return m},x=g(a),y=g(b),L=[];
-  for(const d in x)if(y[d]){const p=[...x[d]].sort().join("+"),q=[...y[d]].sort().join("+");if(p!==q)L.push(dimTxt(d+":x").d+": "+[...x[d]].map(v=>dimTxt(d+":"+v).v).join("+")+" ≠ "+[...y[d]].map(v=>dimTxt(d+":"+v).v).join("+"))}
+  for(const d in x)if(y[d]){if(!sameV(d,x[d],y[d]))L.push(dimTxt(d+":x").d+": "+[...x[d]].map(v=>dimTxt(d+":"+v).v).join("+")+" ≠ "+[...y[d]].map(v=>dimTxt(d+":"+v).v).join("+"))}
   return L.join(" · ")}
 const flOf=c=>({code:c.code,rel:c.rel,conc:c.conc,form:c.form});
 function relIdx(cx,c){const k=ncode(c);if(k.length<4)return[];
@@ -1919,7 +1921,7 @@ function detType(c,d){const k=String(c||"").trim().toUpperCase(),t=norm(d||""),m
 function rowDet(o,r){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=jd(o,r);return detType(cl[0]||"",n)}
 function subColFix(o){if(!o.cs||o.cs.length<2||!o.S)return;const R=o.S.rows,n=Math.min(R.length,400),SUBP=/^[A-Za-z0-9]{4,10}-\d{1,4}$/;
   const sh=o.cs.map(j=>{let m=0,t=0;for(let i=0;i<n;i++){const v=String(R[i][j]==null?"":R[i][j]).trim();if(!v)continue;t++;if(SUBP.test(v))m++}return t?m/t:0});
-  const keep=o.cs.filter((j,k)=>sh[k]>=.5);if(keep.length&&keep.length<o.cs.length){o.subDrop=o.cs.filter(j=>!keep.includes(j)).map(j=>o.S.head[j]);o.subKeep=keep.map(j=>o.S.head[j]);o.cs=keep}}
+  const keep=o.cs.filter((j,k)=>sh[k]>=.5);if(keep.length&&keep.length<o.cs.length){o.subDropIdx=o.cs.filter(j=>!keep.includes(j));o.subDrop=o.subDropIdx.map(j=>o.S.head[j]);o.subKeep=keep.map(j=>o.S.head[j]);o.cs=keep}}
 function suggestType(o){subColFix(o);let tl={};const ts={};let n=0,ns=0;const S=o.S;if(!S)return null;
   for(let i=0;i<S.rows.length&&n<400;i++){const r=S.rows[i];if(!o.cs.length&&!o.ds.length)break;const x=rowDet(o,r);if(!x.t)continue;n++;tl[x.t]=(tl[x.t]||0)+1;if(x.a){ns++;ts[x.t]=(ts[x.t]||0)+1}}
   if(ns>=3){tl=ts;n=ns}
@@ -1963,10 +1965,10 @@ async function saveMaster(o){subColFix(o);const S=o.S,rows=[],seen=new Set();let
   const auto=o.mtype==="__auto",ad=auto?autoDet(o):null,fixed=o.mtype&&o.mtype!=="__col"&&!auto?o.mtype:"";
   for(let ri=0;ri<S.rows.length;ri++){const r=S.rows[ri],cl=o.cs.map(j=>r[j]).filter(Boolean),n=jd(o,r);
     if((!cl.length&&!n)||!typeOk(o,r))continue;
-    const t=auto?((o.dfix&&o.dfix[ri]!==undefined?o.dfix[ri]:ad.t[ri])||"—"):fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cl.map(ncode).filter(Boolean),ex=o.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]);
+    const cj=o.cs.filter(j=>r[j]),t=auto?((o.dfix&&o.dfix[ri]!==undefined?o.dfix[ri]:ad.t[ri])||"—"):fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cj.slice(0,1).map(j=>ncode(r[j])).filter(Boolean),ex=[...cj.slice(1).map(j=>[S.head[j],r[j]]),...(o.subDropIdx||[]).map(j=>[S.head[j],r[j]]),...o.xs.map(j=>[S.head[j],r[j]])].filter(a=>a[1]);
     if(t==="SUBCODIGO"&&!cl.some(x=>/-/.test(String(x)))){skip++;continue}
     const key=t+"|"+ks.join(",")+"|"+dkey({n,d:""});if(seen.has(key)){dup++;continue}seen.add(key);
-    rows.push(ex.length?[t,cl.join(" / "),n,ks,ex]:[t,cl.join(" / "),n,ks]);
+    rows.push(ex.length?[t,String(r[cj[0]]||""),n,ks,ex]:[t,String(r[cj[0]]||""),n,ks]);
     if(++k%4000===0){$("cmsg").textContent="Leyendo "+o.name+"… "+k.toLocaleString("es");await new Promise(r=>setTimeout(r))}}
   if(!rows.length)return false;
   const nm=o.name.replace(/\.[^.]+$/,"");
@@ -1986,15 +1988,16 @@ async function sbDownload(m){const B=1500,nb=Math.ceil(m.n/B),PG=15,offs=[];for(
   const rows=[].concat(...parts);
   if(rows.length!==m.n)throw new Error("la descarga de "+m.name+" quedó incompleta");
   if(RO)MM.mem[m.id]=rows;else await dbPutRec({id:"mm:"+m.id,rows,at:m.at});return{rows,at:m.at}}
+const mfix=r=>{if(typeof r[1]==="string"&&/[\t\r\n]/.test(r[1]))r=[r[0],r[1].replace(/\s*[\t\r\n]+\s*/g," ").trim(),...r.slice(2)];if(typeof r[1]!=="string"||!r[1].includes(" / "))return r;const P=r[1].split(" / ").map(s=>s.trim()).filter(Boolean);if(P.length<2)return r;return[r[0],P[0],r[2],[ncode(P[0])].filter(Boolean),[...P.slice(1).map((q,i)=>["Código adicional "+(i+2),q]),...(r[4]||[])]]};
 async function masterRecOf(m){let rec=MM.mem[m.id]?{rows:MM.mem[m.id],at:m.at}:await dbGetRec("mm:"+m.id);
   if(SBON&&(!rec||rec.at!==m.at))rec=await sbDownload(m);return rec||null}
 async function masterLight(m){const c=MM.cache.get(m.id);if(c&&c.at===m.at)return c.rows;
   const l=MM.lite&&MM.lite[m.id];if(l&&l.at===m.at)return l.rows;
-  const rec=await masterRecOf(m);if(!rec)return[];const rows=rec.rows.map(r=>({t:r[0],c:r[1],n:r[2]}));(MM.lite=MM.lite||{})[m.id]={at:m.at,rows};return rows}
+  const rec=await masterRecOf(m);if(!rec)return[];const rows=rec.rows.map(q=>{const r=mfix(q);return{t:r[0],c:r[1],n:r[2]}});(MM.lite=MM.lite||{})[m.id]={at:m.at,rows};return rows}
 async function masterRowsOf(m){let c=MM.cache.get(m.id);if(c&&c.at===m.at)return c.rows;
   const rec=await masterRecOf(m);
   if(!rec)return null;
-  const rows=rec.rows.map(r=>{const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3]||[];o.ex=r[4]||[];return o});MM.cache.set(m.id,{at:m.at,rows});return rows}
+  const rows=rec.rows.map(q=>{const r=mfix(q);const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3]||[];o.ex=r[4]||[];return o});MM.cache.set(m.id,{at:m.at,rows});return rows}
 async function mmGroup(m){const c=MM.ixs[m.id];if(c&&c.at===m.at)return c.g;const rows=await masterRowsOf(m);if(!rows)return null;
   const g={id:m.id,label:m.name,cx:mkIndex(rows),types:new Set(Object.keys(m.types||{}))};MM.ixs[m.id]={at:m.at,g};return g}
 async function srcGroups(extra){const G=[];
