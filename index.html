@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (14:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (15:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1630,7 +1630,7 @@ const tgs=t=>t&&t!=="—"?`<span class="tag" style="background:color-mix(in srgb
 function dupHtml(){const d=cmp.dups||[];if(!d.length)return"";
   return `<details class="alt"><summary>${d.length.toLocaleString("es")} ${d.length===1?"línea repetida omitida":"líneas repetidas omitidas"} (mismo código y misma descripción)</summary><div class="meta">Se cruzan una sola vez y no salen en el Excel.</div>`+d.slice(0,50).map(x=>`<div class="meta">${esc(x.c||"—")} · ${esc(x.d)}${cmp.multi?" ("+esc(x.f)+")":""}</div>`).join("")+(d.length>50?`<div class="meta">y ${d.length-50} más…</div>`:"")+`</details>`}
 function dupCount(o){if(!o.cs.length&&!o.ds.length)return 0;const seen=new Set();let n=0;
-  for(const r of o.S.rows){if(!typeOk(o,r))continue;const cl=o.cs.map(j=>r[j]).filter(Boolean),d=o.ds.map(j=>r[j]).filter(Boolean).join(" ");if(!cl.length&&!d)continue;const k=ncode(cl.join(""))+"|"+dkey({n:d,d:""});if(seen.has(k))n++;else seen.add(k)}return n}
+  for(const r of o.S.rows){if(!typeOk(o,r))continue;const cl=o.cs.map(j=>r[j]).filter(Boolean),d=jd(o,r);if(!cl.length&&!d)continue;const k=ncode(cl.join(""))+"|"+dkey({n:d,d:""});if(seen.has(k))n++;else seen.add(k)}return n}
 const dupNote=(o,k)=>{if(k!=="srcs")return"";const n=dupCount(o);return n?`<div class="meta" style="color:var(--warn)">⚠ ${n.toLocaleString("es")} ${n===1?"línea repetida":"líneas repetidas"} (mismo código y misma descripción): se cruzarán una sola vez.</div>`:""};
 /* ---------- revisión paso a paso ---------- */
 const rvPend=()=>cmp.out.filter(x=>!isOk(x));
@@ -1723,6 +1723,7 @@ function build(o){const A=o.sheets[o.sn],w=Math.max(1,...A.slice(0,60).map(r=>(r
   const head=Array.from({length:w},(_,j)=>{const parts=[];for(let k=o.hr;k<=o.hr+o.sub&&k<A.length;k++){const v=String((A[k]||[])[j]||"").trim();if(v&&parts[parts.length-1]!==v)parts.push(v)}return parts.join(" · ")||"Columna "+(j+1)});
   const rows=[];for(let i=o.hr+o.sub+1;i<A.length;i++){const r=A[i]||[];if(r.some(v=>String(v).trim()!==""))rows.push(head.map((_,j)=>String(r[j]==null?"":r[j]).trim()))}
   o.S={head,rows}}
+function jd(o,r){const P=[];let z="";for(const j of o.ds){const v=String(r[j]==null?"":r[j]).trim();if(!v)continue;const w=norm(v);if(z.includes(w))continue;P.push(v);z+=" "+w}return P.join(" ")}
 function cols(o){const H=o.S.head,t=h=>norm(h);
   o.cs=[];H.forEach((h,j)=>{if(/cod|cups|cums|\bcum\b/.test(t(h)))o.cs.push(j)});
   o.ti=H.findIndex((h,j)=>!o.cs.includes(j)&&/(^|[^a-z])tipo([^a-z]|$)/.test(t(h)));if(o.ti>=0)cmp.same=true;
@@ -1768,6 +1769,7 @@ function cardIn(o,k,i){
    +`<div class="fbs${okc?"":" bad"}">${okc?`<span><i>Código</i>${nm(o.cs)}</span><span><i>Descripción</i>${nm(o.ds)}</span><span><i>Tipo</i>${o.ti>=0?esc(H[o.ti]):"—"}</span>`:`<span>No pude detectar las columnas. Ábrelas en “Ajustar columnas” y márcalas.</span>`}</div>`
    +`<details class="adj" data-adj="${k},${i}"${o.adjOpen?" open":""}><summary>Ajustar columnas, hoja y tipos</summary>`
    +(sn.length>1?`<div class="sel" style="margin-top:8px"><label>Hoja<select ${at} data-k="sn">${sn.map(x=>`<option${x===o.sn?" selected":""}>${esc(x)}</option>`).join("")}</select></label></div>`:"")
+   +(k==="rfs"&&o.ds.length>1?`<div class="sel" style="margin-top:8px"><label>Descripción que se muestra del homólogo<select ${at} data-k="dshow"><option value="">Todas las columnas de descripción (sin repetir)</option>${o.ds.map(j=>`<option value="${j}"${o.dshow===j?" selected":""}>${esc(H[j]||"Columna "+(j+1))}</option>`).join("")}</select></label></div>`:"")
    +`<div class="rolebar"><small class="meta">Estoy marcando:</small>`+roles.map(([q,t])=>`<button class="chip" data-role="${q}" ${at} aria-pressed="${q===role}">${t}</button>`).join("")+`</div>`
    +`<div class="meta" style="margin-top:6px">Escoge tú las columnas: toca una para marcarla o quitarla (nada se marca solo). Si el título está combinado, tocarlo marca todas las columnas de abajo. <button class="chip" ${at} data-sug="1">Usar la detección automática</button></div>`
    +picker(o,at)
@@ -1820,7 +1822,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
     $("cmsg").textContent=bad?bad+(bad===1?" archivo no se pudo leer o no tenía datos.":" archivos no se pudieron leer o no tenían datos."):"";cmapR();autoCross();return}
   if(t.dataset.tk!=null){const o=cmp[t.dataset.s][+t.dataset.i];if(!o.tsel)o.tsel=new Set(tcounts(o).keys());if(t.checked)o.tsel.add(t.dataset.tk);else o.tsel.delete(t.dataset.tk);renderCard(t.dataset.s,+t.dataset.i);autoCross();return}
   const s=t.dataset.s,k=t.dataset.k;if(!s||!k)return;const o=cmp[s][+t.dataset.i];if(!o)return;
-  if(k==="sn"){o.sn=t.value;gs(o)}else if(k==="hr"||k==="sub"){o[k]=+t.value;o.adj=true;build(o);cols(o)}
+  if(k==="sn"){o.sn=t.value;gs(o)}else if(k==="dshow")o.dshow=t.value===""?-1:+t.value;else if(k==="hr"||k==="sub"){o[k]=+t.value;o.adj=true;build(o);cols(o)}
   renderCard(s,+t.dataset.i);autoCross()};
 $("cmap").onclick=async e=>{
   if(e.target.closest("[data-cgo]")){cmp.go=true;autoCross();return}
@@ -1860,8 +1862,8 @@ async function runCmp(quiet,first){
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);if(!SR.length)return;let cx;const snap=snapReview(),prevOut=(cmp.out||[]).slice(),keep=!!cmp.keep&&prevOut.length>0&&!first;cmp.keep=false;if(keep)[...snap].forEach(([k,v])=>{if(v.h===null)snap.delete(k)});
   const kmap=keep?new Map(prevOut.map(x=>[x.f+"|"+ncode(String(x.c).split(" / ").join(""))+"|"+dkey({n:x.d,d:""}),x])):null;let nKeep=0,nNew=0;
   const extra=[];
-  RR.forEach(R=>R.S.rows.forEach(r=>{const cl=R.cs.map(j=>r[j]).filter(Boolean),n=R.ds.map(j=>r[j]).filter(Boolean).join(" ");if(!cl.length&&!n||!typeOk(R,r))return;
-    const o=idx({t:normTypeX(rd(r,R.ti))||rd(r,R.ti)||"—",c:cl.join(" / "),n,d:"",s:R.name});o.ks=cl.map(ncode).filter(Boolean);o.ex=R.xs.map(j=>[R.S.head[j],r[j]]).filter(a=>a[1]);extra.push(o)}));
+  RR.forEach(R=>R.S.rows.forEach(r=>{const cl=R.cs.map(j=>r[j]).filter(Boolean),n=jd(R,r);if(!cl.length&&!n||!typeOk(R,r))return;
+    const o=idx({t:normTypeX(rd(r,R.ti))||rd(r,R.ti)||"—",c:cl.join(" / "),n,d:"",s:R.name});o.ks=cl.map(ncode).filter(Boolean);o.ex=R.xs.map(j=>[R.S.head[j],r[j]]).filter(a=>a[1]);if(R.dshow>=0&&R.ds.includes(R.dshow))o.dn=String(r[R.dshow]||"").trim();extra.push(o)}));
   $("cmsg").textContent="Preparando las fuentes…";await new Promise(r=>setTimeout(r));
   let G=[];try{G=await srcGroups(extra)}catch(e){$("cmsg").textContent="No se pudo leer una de las maestras: "+(e&&e.message||"revisa tu conexión")+".";return}
   if(cmp.only)G=G.map(g=>({...g,cx:mkIndex(g.cx.rows.filter(q=>q.t===cmp.only))})).filter(g=>g.cx.rows.length);
@@ -1874,7 +1876,7 @@ async function runCmp(quiet,first){
   const seenS=new Map(),matchTry=(cl,d,ft)=>matchGroups(cl,d,ft,G);
   for(const sc of SR){const S=sc.S;
     for(let i=0;i<S.rows.length;i++,k++){
-      const r=S.rows[i],cl=sc.cs.map(j=>r[j]).filter(Boolean),d=sc.ds.map(j=>r[j]).filter(Boolean).join(" ");
+      const r=S.rows[i],cl=sc.cs.map(j=>r[j]).filter(Boolean),d=jd(sc,r);
       if((cl.length||d)&&typeOk(sc,r)){const ft=sc.ti>=0?(normTypeX(rd(r,sc.ti))||rd(r,sc.ti)||"(vacío)"):"",key=ncode(cl.join(""))+"|"+dkey({n:d,d:""});
         if(seenS.has(key))cmp.dups.push({c:cl.join(" / "),d,f:sc.name});
         else{seenS.set(key,1);const o0=kmap&&kmap.get(sc.name+"|"+key);
@@ -1914,7 +1916,7 @@ function detType(c,d){const k=String(c||"").trim().toUpperCase(),t=norm(d||""),m
   if(/^\d{7,9}$/.test(k))return{t:"CUMS",a:med?1:0,alt:"INSUMO"};
   if(ins&&!med&&!pro)return{t:"INSUMO",a:0};if(med&&!pro&&!ins)return{t:"CUMS",a:0};if(pro&&!med)return{t:"CUPS",a:0};
   return{t:"",a:0}}
-function rowDet(o,r){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");return detType(cl[0]||"",n)}
+function rowDet(o,r){const cl=o.cs.map(j=>r[j]).filter(Boolean),n=jd(o,r);return detType(cl[0]||"",n)}
 function subColFix(o){if(!o.cs||o.cs.length<2||!o.S)return;const R=o.S.rows,n=Math.min(R.length,400),SUBP=/^[A-Za-z0-9]{4,10}-\d{1,4}$/;
   const sh=o.cs.map(j=>{let m=0,t=0;for(let i=0;i<n;i++){const v=String(R[i][j]==null?"":R[i][j]).trim();if(!v)continue;t++;if(SUBP.test(v))m++}return t?m/t:0});
   const keep=o.cs.filter((j,k)=>sh[k]>=.5);if(keep.length&&keep.length<o.cs.length){o.subDrop=o.cs.filter(j=>!keep.includes(j)).map(j=>o.S.head[j]);o.subKeep=keep.map(j=>o.S.head[j]);o.cs=keep}}
@@ -1924,7 +1926,7 @@ function suggestType(o){subColFix(o);let tl={};const ts={};let n=0,ns=0;const S=
   if(!n)return null;const top=Object.entries(tl).sort((a,b)=>b[1]-a[1])[0];return{t:top[0],pct:top[1]/n,n,tl}}
 function autoDet(o){subColFix(o);const key=o.cs.join()+"|"+o.ds.join()+"|"+o.name;if(o.det&&o.detKey===key)return o.det;
   const S=o.S,t=[],dud=[],cnt={};o.dfix=o.dfix||{};
-  S.rows.forEach((r,i)=>{const x=rowDet(o,r);t[i]=x.t;if(x.t)cnt[x.t]=(cnt[x.t]||0)+1;if(!x.a&&(o.cs.length||o.ds.length)){const cl=o.cs.map(j=>r[j]).filter(Boolean);dud.push({i,c:cl.join(" / "),d:o.ds.map(j=>r[j]).filter(Boolean).join(" "),t:x.t,alt:x.alt})}});
+  S.rows.forEach((r,i)=>{const x=rowDet(o,r);t[i]=x.t;if(x.t)cnt[x.t]=(cnt[x.t]||0)+1;if(!x.a&&(o.cs.length||o.ds.length)){const cl=o.cs.map(j=>r[j]).filter(Boolean);dud.push({i,c:cl.join(" / "),d:jd(o,r),t:x.t,alt:x.alt})}});
   o.detKey=key;o.det={t,dud,cnt};return o.det}
 const typeFromName=n=>{const s=norm(n);return /cups|procedim/.test(s)?"CUPS":/cums|medicament/.test(s)?"CUMS":/subcod/.test(s)?"SUBCODIGO":/insumo|dispositiv/.test(s)?"INSUMO":/paquete/.test(s)?"PAQUETES":/apoyo/.test(s)?"APOYO LOGISTICO":""};
 async function mmLoad(){
@@ -1959,7 +1961,7 @@ async function mmStore(rows,nm,prog){const old=MM.list.find(m=>m.name===nm),id=o
   MM.cache.delete(id);delete MM.ixs[id];MM.ix=null;MM.sel.add(id);await mmSaveList();return meta}
 async function saveMaster(o){subColFix(o);const S=o.S,rows=[],seen=new Set();let k=0,dup=0,skip=0;
   const auto=o.mtype==="__auto",ad=auto?autoDet(o):null,fixed=o.mtype&&o.mtype!=="__col"&&!auto?o.mtype:"";
-  for(let ri=0;ri<S.rows.length;ri++){const r=S.rows[ri],cl=o.cs.map(j=>r[j]).filter(Boolean),n=o.ds.map(j=>r[j]).filter(Boolean).join(" ");
+  for(let ri=0;ri<S.rows.length;ri++){const r=S.rows[ri],cl=o.cs.map(j=>r[j]).filter(Boolean),n=jd(o,r);
     if((!cl.length&&!n)||!typeOk(o,r))continue;
     const t=auto?((o.dfix&&o.dfix[ri]!==undefined?o.dfix[ri]:ad.t[ri])||"—"):fixed||(o.ti>=0?(normTypeX(rd(r,o.ti))||rd(r,o.ti)||"—"):"—"),ks=cl.map(ncode).filter(Boolean),ex=o.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]);
     if(t==="SUBCODIGO"&&!cl.some(x=>/-/.test(String(x)))){skip++;continue}
@@ -2029,7 +2031,7 @@ const SHK="sigcsCols",SHD={c:1,d:1,ft:1,ht:1,hc:1,hd:1,o:1,nc:1};
 const SH=(()=>{try{return{...SHD,...JSON.parse(localStorage.getItem(SHK)||"{}")}}catch(e){return{...SHD}}})();
 const SHL=[["c","Código del archivo"],["d","Descripción del archivo"],["ft","Tipo del archivo"],["ht","Tipo en la matriz"],["hc","Código homólogo"],["hd","Descripción homólogo"],["o","Origen"],["nc","Quitar el código de las descripciones"]];
 const dsc=(d,c)=>SH.nc?noCode(d,c):String(d==null?"":d);
-const dd=(d,c,ex)=>{let t=dsc(d,c),e=ex||[];if(!t&&e.length){const i=e.findIndex(([h,v])=>/descrip|nombre/i.test(h)&&String(v||"").trim());if(i>=0){t=dsc(e[i][1],c);e=e.filter((_,k)=>k!==i)}}return{t,e}};
+const dd=(d,c,ex)=>{let t=dsc(d,c),e=ex||[];if(!t&&e.length){const i=e.findIndex(([h,v])=>/descrip|nombre/i.test(h)&&String(v||"").trim());if(i>=0){t=dsc(e[i][1],c);e=e.filter((_,k)=>k!==i)}}{const w=t.trim().split(/\s+/);if(w.length>=2&&w.length%2===0){const a=w.slice(0,w.length/2).join(" "),b=w.slice(w.length/2).join(" ");if(norm(a)===norm(b))t=a}}const nt=norm(t);e=e.filter(([hh,v])=>{const a=norm(String(v||""));return !(a&&nt&&(a===nt||(/descrip|nombre|tecnolog|producto/i.test(hh)&&nt.includes(a))))});return{t,e}};
 const noCode=(d,c)=>{let t=String(d==null?"":d).replace(/\s+/g," ").trim();if(!t)return t;
   const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,""),SEP=/^[\s\-–—:|.,;\/]+|[\s\-–—:|.,;\/]+$/g,BR=/^[\(\[\{]+|[\)\]\}]+$/g;
   const cs=[...new Set(String(c||"").split(/\s*\/\s*|\s*[;,|]\s*/).map(nk).filter(Boolean))].sort((a,b)=>b.length-a.length);
@@ -2053,7 +2055,7 @@ function xAct(x){const h=x.hr,L=[];
   (x.cs||[]).forEach((c,k)=>{if(c.r!==h&&L.length<4&&c.conc!=="mismatch")L.push(`<button class="btn alt sm" data-use="${x.i},${k}" title="${esc(c.r.n)}">Usar ${esc(c.r.c||"—")} · ${Math.round(c.j*100)} %</button>`)});
   L.push(`<button class="btn alt sm" data-use="${x.i},-1">Sin homólogo</button>`);
   return `<div class="xa">${L.join("")}</div>`}
-function xrCard(x,c){const h=x.hr,sj=["sim","pos","dif","conc","man"].includes(x.st),col=XC[x.st]||XC.none,q=dd(x.d,x.c,x.ex),r=h?dd(h.n,h.c,h.ex):null;
+function xrCard(x,c){const h=x.hr,sj=["sim","pos","dif","conc","man"].includes(x.st),col=XC[x.st]||XC.none,q=dd(x.d,x.c,x.ex),r=h?dd(h.dn||h.n,h.c,h.ex):null;
   const L=`<div class="xs"><small>${cmp.multi?esc(x.f):"Archivo buscado"}</small><div class="xtop">${c.hasC?`<span class="xcode">${esc(x.c||"—")}</span>`:""}${c.hasFT&&x.ft?tgs(x.ft):""}</div>${SH.d?`<div class="xdesc">${esc(q.t)||"—"}</div>${exH(q.e)}`:""}</div>`;
   const R=h?`<div class="xs h"><small>Homólogo${c.hasO&&SH.o?" · "+esc(h.s):""}</small><div class="xtop">${SH.hc?`<span class="xcode">${esc(h.c||"—")}</span>`:""}${c.hasT&&SH.ht?tgs(h.t):""}</div>${SH.hd?`<div class="xdesc">${esc(r.t)||"—"}</div>${exH(r.e)}`:""}</div>`
    :`<div class="xs h none"><small>Homólogo</small><div class="xdesc"><b>Sin homólogo</b></div>${refHtml(x)}</div>`;
@@ -2109,12 +2111,12 @@ $("cres").onclick=async e=>{const b=e.target.closest("button");if(!b)return;cons
   else if(a==="rv")openRv();
   else if(a==="ai"){b.disabled=true;await aiCmp()}
   else if(a==="dl"||a==="dlok"||a==="dlv"){const o=a==="dlok"?cmp.out.filter(isOk):a==="dlv"?(cmp.fl||cmp.out):cmp.out;if(!o.length){cmp.msg="No hay líneas para descargar con ese filtro.";cres();return}const hasT=o.some(x=>x.hr&&x.hr.t&&x.hr.t!=="—"),hasO=new Set(o.filter(x=>x.hr).map(x=>x.hr.s)).size>1,hasXA=o.some(x=>x.ex&&x.ex.length),hasXR=o.some(x=>x.hr&&x.hr.ex&&x.hr.ex.length);
-    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?"Automática (confianza alta)":"Pendiente de revisar",1],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["CODIGO_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.c||"":"",o.some(x=>x.ref&&x.st==="conc")],["DESCRIPCION_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.n||"":"",o.some(x=>x.ref&&x.st==="conc")],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
+    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?"Automática (confianza alta)":"Pendiente de revisar",1],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["CODIGO_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.c||"":"",o.some(x=>x.ref&&x.st==="conc")],["DESCRIPCION_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.n||"":"",o.some(x=>x.ref&&x.st==="conc")],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
     const hdrs=(g)=>{const s=[];o.forEach(x=>g(x).forEach(([k])=>{if(!s.includes(k))s.push(k)}));return s},
-      xa=hasXA?hdrs(x=>dd(x.d,x.c,x.ex).e):[],xr=hasXR?hdrs(x=>x.hr?dd(x.hr.n,x.hr.c,x.hr.ex).e:[]):[],
+      xa=hasXA?hdrs(x=>dd(x.d,x.c,x.ex).e):[],xr=hasXR?hdrs(x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).e:[]):[],
       ex1=(e,k)=>{const f=(e||[]).find(a=>a[0]===k);return f?String(f[1]):""};
     const ia=C.findIndex(c=>c[0]==="DESCRIPCION_BUSCADO"),ih=C.findIndex(c=>c[0]==="DESCRIPCION_HOMOLOGO");
-    if(xr.length)C.splice(ih>=0?ih+1:C.length,0,...xr.map(k=>["HOMOLOGO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>x.hr?ex1(dd(x.hr.n,x.hr.c,x.hr.ex).e,k):"",1]));
+    if(xr.length)C.splice(ih>=0?ih+1:C.length,0,...xr.map(k=>["HOMOLOGO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>x.hr?ex1(dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).e,k):"",1]));
     if(xa.length)C.splice(ia>=0?ia+1:C.length,0,...xa.map(k=>["BUSCADO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>ex1(dd(x.d,x.c,x.ex).e,k),1]));
     const fN=Math.max(0,...o.map(x=>flagList(x,x.hr||x.ref).length));
     if(fN){const at=C.findIndex(c=>c[0]==="NOTA");C.splice(at<0?C.length:at,0,...Array.from({length:fN},(_,i)=>["VALIDACION"+(fN>1?"_"+(i+1):""),x=>flagList(x,x.hr||x.ref)[i]||"",1]))}
