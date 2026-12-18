@@ -860,6 +860,9 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .mmi b{display:block;word-break:break-word}.mmi small{display:block;color:var(--muted);font-size:.78rem}
 .mmi input{width:18px;height:18px;accent-color:var(--green);flex:none}
 .mmq{font-size:.82rem;display:flex;gap:6px;align-items:center;flex:none}
+.mvk{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 12px}.mvk div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 13px}.mvk small{display:block;color:var(--muted);font-size:.75rem}.mvk b{font-size:1.25rem}
+.mvt{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}.mvf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px}.mvf .in{flex:1;min-width:200px}.mvp{font:inherit;font-size:.78rem;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.mvp[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.mvw{overflow-x:auto}.mvw table{width:100%;border-collapse:collapse;font-size:.88rem}.mvw th{text-align:left;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--head);padding:9px 14px;white-space:nowrap}.mvw th button{all:unset;cursor:pointer}.mvw td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}.mvw tr:hover td{background:var(--bg)}.mvw td.c{font-weight:700;color:var(--green);white-space:nowrap}.mvw td.t{white-space:nowrap}.mvft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}.mvft .pager{margin:0}
 .mhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px}.mkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.mk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.mk small{display:block;color:var(--muted);font-size:.78rem}.mk b{display:block;font-size:1.55rem;line-height:1.25}
 .mgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:12px}.mgr .mk{padding:14px 16px}.mgr h3{margin:0 0 10px;font-size:.95rem}.mdn{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.mlg{display:grid;gap:5px;font-size:.84rem}.mlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .mbr{margin:0 0 9px;font-size:.82rem;color:var(--muted)}.mbr div{display:flex;justify-content:space-between}.mbr b{font-size:.85rem;color:var(--ink)}.mbr span.t{display:block;height:8px;border-radius:4px;background:var(--head);margin-top:4px;overflow:hidden}.mbr span.t i{display:block;height:100%;border-radius:4px}
@@ -2534,7 +2537,7 @@ function maestAddHtml(){
   const leg=MM.legacy&&MM.legacy.length&&SBON?`<div class="note" style="margin:0 0 10px">Tienes ${MM.legacy.length} maestra(s) guardadas solo en este equipo (${MM.legacy.map(x=>esc(x.name)).join(", ")}). <button class="btn sm" data-mleg="1">Subirlas a la base de datos</button></div>`:"";
   return `<div class="xp" style="margin-bottom:12px"><div class="xph"><div><b>Agregar maestra</b><small>Cada Excel es de un solo tipo. La app lo detecta y tú lo confirmas.</small></div></div>${leg}<label class="drop compact" data-drop="mf">${UP}<b>Elegir archivo Excel</b><span>Arrastra aquí tus archivos Excel o toca para elegirlos</span><input id="mf" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>${mp}<div class="note" id="mvm2" hidden style="margin-top:8px"></div></div>`}
 /* ---- vista Maestras: lista y registros ---- */
-const MV={add:false,id:null,q:"",p:1,rows:null,del:"",busy:false};
+const MV={add:false,t:"",s:"c",d:1,fq:0,id:null,q:"",p:1,rows:null,del:"",busy:false};
 function mvMsg(t){const e=$("mvm");e.hidden=!t;e.textContent=t||""}
 function renderMaest(){if(!$("mvl"))return;
   if(MV.id){const m=MM.list.find(x=>x.id===MV.id);if(m)return renderMV(m);MV.id=null}
@@ -2559,17 +2562,30 @@ function renderMaest(){if(!$("mvl"))return;
    :`<div class="note">Todavía no hay maestras. Pulsa «Agregar maestra» para subir la primera.</div>`)}
 async function renderMV(m){
   $("mvh").innerHTML="";
-  $("mvl").innerHTML=`<div style="margin-bottom:10px"><button class="btn alt sm" data-mvback="1">← Volver a las maestras</button></div><h2 style="margin:0 0 4px">${esc(m.name)}</h2><p class="meta" style="margin:0 0 10px">${m.n.toLocaleString("es")} códigos · ${Object.keys(m.types||{}).map(esc).join(", ")}</p><input class="in" id="mvq" type="search" placeholder="Buscar por código o descripción" value="${esc(MV.q)}" autocomplete="off">`;
+  const fd=t=>t?new Date(t).toLocaleDateString("es",{day:"2-digit",month:"short",year:"numeric"}):"";
+  $("mvl").innerHTML=`<div style="margin-bottom:10px"><button class="btn alt sm" data-mvback="1">← Volver a las maestras</button></div><div class="mhd"><div><h2 style="margin:0;text-transform:none;letter-spacing:0;font-size:1.4rem">${esc(m.name)}</h2><p class="meta" style="margin:2px 0 0">Subida ${fd(m.at)}</p></div><button class="btn alt sm" data-mvx="1">Descargar Excel</button></div><div id="mvk"></div>`;
   if(!MV.rows||MV.rows.id!==m.id+":"+m.at){mvMsg("Cargando "+m.name+"…");MV.rows=null;
     try{const r=await masterRowsOf(m);if(MV.id!==m.id)return;MV.rows={id:m.id+":"+m.at,rows:r.map(o=>({o,q:norm(o.c+" "+o.n)}))}}catch(e){mvMsg("No se pudo leer la maestra: "+(e&&e.message||"revisa tu conexión"));return}mvMsg("")}
   mvList(m)}
-function mvList(m){const q=norm(MV.q).split(/\s+/).filter(Boolean),all=MV.rows.rows,fl=q.length?all.filter(x=>q.every(w=>x.q.includes(w))):all;
-  MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/10)||1));
-  $("mvd").innerHTML=`<div class="meta" style="margin:10px 0 4px">${fl.length.toLocaleString("es")} registro${fl.length===1?"":"s"}${q.length?" encontrados":""}</div><div class="fcard">`+(fl.slice((MV.p-1)*10,MV.p*10).map(x=>`<div class="mrow"><span class="xcode">${esc(x.o.c||"—")}</span>${tgs(x.o.t)}<span class="md">${esc(x.o.n)}</span></div>`).join("")||`<div class="note">Sin resultados.</div>`)+`</div>`+pagerHtml(fl.length,MV.p,"data-mvp")}
-document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp],[data-mvadd]");if(!b)return;
+function mvFilt(){const q=norm(MV.q).split(/\s+/).filter(Boolean);let fl=MV.rows.rows;if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>q.every(w=>x.q.includes(w)));
+  const k=MV.s,d=MV.d;return fl.slice().sort((a,b)=>d*(k==="n"?String(a.o.n).localeCompare(String(b.o.n),"es"):String(a.o.c).localeCompare(String(b.o.c),"es",{numeric:true})))}
+function mvList(m){const all=MV.rows.rows,cnt={};all.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
+  const fl=mvFilt(),per=10;MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/per)||1));
+  const ts=Object.keys(cnt),ar=k=>MV.s===k?(MV.d>0?" ↑":" ↓"):"";
+  $("mvk").innerHTML=`<div class="mvk"><div><small>Códigos</small><b>${all.length.toLocaleString("es")}</b></div>${ts.map(t=>`<div><small>${esc(t)}</small><b>${cnt[t].toLocaleString("es")}</b></div>`).join("")}</div>`;
+  const a=(MV.p-1)*per;
+  $("mvd").innerHTML=`<div class="mvt"><div class="mvf"><input class="in" id="mvq" type="search" placeholder="Buscar por código o descripción" value="${esc(MV.q)}" autocomplete="off">${ts.length>1?`<button class="mvp" data-mvt="" aria-pressed="${!MV.t}">Todos</button>`+ts.map(t=>`<button class="mvp" data-mvt="${esc(t)}" aria-pressed="${MV.t===t}">${esc(t)} · ${cnt[t].toLocaleString("es")}</button>`).join(""):""}</div>
+  <div class="mvw"><table><thead><tr><th><button data-mvs="c">Código${ar("c")}</button></th><th>Tipo</th><th><button data-mvs="n">Descripción${ar("n")}</button></th></tr></thead><tbody>`
+  +(fl.slice(a,a+per).map(x=>`<tr><td class="c">${esc(x.o.c||"—")}</td><td class="t">${tgs(x.o.t)}</td><td>${esc(x.o.n)}</td></tr>`).join("")||`<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:22px">Sin resultados.</td></tr>`)
+  +`</tbody></table></div><div class="mvft"><span>${fl.length?`Mostrando ${(a+1).toLocaleString("es")} a ${Math.min(a+per,fl.length).toLocaleString("es")} de ${fl.length.toLocaleString("es")}`:"0 registros"}</span>${pagerHtml(fl.length,MV.p,"data-mvp")}</div></div>`;
+  const qi=$("mvq");if(MV.fq){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;MV.fq=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp],[data-mvadd],[data-mvt],[data-mvs],[data-mvx]");if(!b)return;MV.fq=0;
   if(b.dataset.mvadd){MV.add=!MV.add&&!cmp.mp.length;if(!MV.add)cmp.mp.length=0;renderMaest()}
-  else if(b.dataset.mvo){MV.id=b.dataset.mvo;MV.q="";MV.p=1;renderMaest()}
+  else if(b.dataset.mvt!==undefined){MV.t=b.dataset.mvt;MV.p=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}
+  else if(b.dataset.mvs){const k=b.dataset.mvs;if(MV.s===k)MV.d=-MV.d;else{MV.s=k;MV.d=1}const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}
+  else if(b.dataset.mvx){if(!MV.rows||typeof XLSX==="undefined"){toast("Espera a que carguen los registros");return}const m=MM.list.find(x=>x.id===MV.id),ws=XLSX.utils.aoa_to_sheet([["Código","Tipo","Descripción"],...mvFilt().map(x=>[x.o.c,x.o.t,x.o.n])]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Maestra");XLSX.writeFile(wb,String(m.name).replace(/[^\p{L}\p{N} ._-]/gu,"")+".xlsx")}
+  else if(b.dataset.mvo){MV.id=b.dataset.mvo;MV.q="";MV.t="";MV.s="c";MV.d=1;MV.p=1;renderMaest()}
   else if(b.dataset.mvback){MV.id=null;MV.rows=null;mvMsg("");renderMaest()}
   else if(b.dataset.mvd){MV.del=b.dataset.mvd;renderMaest()}
   else if(b.dataset.mvno){MV.del="";renderMaest()}
