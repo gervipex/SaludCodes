@@ -529,6 +529,10 @@ html[data-auth="pending"] #app,html[data-auth="pending"] #toast{display:none!imp
 .au-btn{position:relative;border:0;border-radius:13px;padding:14px;background:linear-gradient(135deg,var(--green),color-mix(in srgb,var(--green) 70%,#0a3));font:inherit;font-weight:800;font-size:1rem;color:var(--green-ink);cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--green) 40%,transparent);transition:transform .15s,box-shadow .2s}
 .au-btn:hover{transform:translateY(-2px)}.au-btn:active{transform:none}.au-btn:disabled{opacity:.7;cursor:wait}
 .au-btn.ld::after{content:"";position:absolute;right:16px;top:50%;width:16px;height:16px;margin-top:-8px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.rdone>label,.rdone #aub,.rdone .au-link,.rdone .au-note,.rdone #aue,.rdone>h2+p{display:none!important}
+.rcode{font:700 1.15rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:14px 10px;border:1.5px dashed var(--green);border-radius:12px;background:var(--head);user-select:all;word-break:break-all}
+.rbox{display:grid;gap:10px}.rbox .row{display:flex;gap:8px;flex-wrap:wrap}.rbox .warn{font-size:.84rem;color:var(--muted)}
+.rcd{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}.rcd.need{border-color:#e0a63a;background:color-mix(in srgb,#e0a63a 10%,var(--surface))}.rcd h3{margin:0 0 4px;font-size:1rem}.rcd p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
 .au-link{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px}
 .au-link[hidden]{display:none}
 #aue{min-height:1.2em;color:#C0392B;font-size:.85rem;font-weight:600}#aue.sh{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -885,9 +889,12 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
     <label>Contraseña<span class="au-pw"><input class="in" id="aup" type="password" autocomplete="current-password" placeholder="••••••••"><button class="au-eye" id="aueye" type="button" aria-label="Mostrar u ocultar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <label>Repite la contraseña<input class="in" id="aup2" type="password" autocomplete="new-password" placeholder="••••••••"></label>
     <label hidden>Código de inicio<input class="in" id="auk" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="El que te entregó el asistente"></label>
+    <label hidden>Código de recuperación<input class="in" id="aurc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
+    <div id="aurr" hidden></div>
     <div id="aue" role="alert"></div>
     <button class="au-btn" id="aub" type="submit"><span>Ingresar</span></button>
     <button class="au-link" id="aufirst" type="button" hidden>Primera vez: crear el administrador</button>
+    <button class="au-link" id="aurec" type="button" hidden>¿Olvidaste tu contraseña? (administradores)</button>
     <button class="au-link" id="auback" type="button" hidden>Ya tengo usuario: iniciar sesión</button>
     <label class="au-link" id="auimp" hidden style="cursor:pointer;text-align:center">Importar usuarios desde un archivo<input id="auimpf" type="file" accept=".json,application/json" hidden></label>
     <button class="au-link" id="auc" type="button" hidden>Cancelar y seguir en vista de consulta</button>
@@ -1053,7 +1060,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (08:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (08:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2462,11 +2469,51 @@ authGate=async function(){if(SB.s){try{const p=await sbPerfil();if(p){SES=p;SB.r
   await new Promise(res=>showAuth("login",res));SB.rr()};
 $("aufirst").onclick=()=>showAuth("setup");$("auback").onclick=()=>showAuth("login");
 $("sblogout").onclick=()=>{sbSet(null);location.reload()};
+
+/* recuperación de contraseña de administradores: código de un solo uso, guardado cifrado */
+const _sa2=showAuth;
+showAuth=function(mode,done){const rec=mode==="recover";_sa2(rec?"login":mode,done);authMode=mode;
+  $("auf").classList.remove("rdone");$("aurr").hidden=true;$("aurc").parentElement.hidden=!rec;$("aurc").value="";
+  $("aurec").hidden=!(mode==="login"&&SBON);
+  const lab=$("aup").closest("label").firstChild;lab.textContent=rec?"Contraseña nueva":"Contraseña";
+  $("auback").textContent=rec?"Volver a iniciar sesión":"Ya tengo usuario: iniciar sesión";
+  if(rec){$("aut").textContent="Recuperar contraseña";$("aus").textContent="Solo para administradores. Escribe tu usuario, el código de recuperación que guardaste y una contraseña nueva.";
+    $("aup2").parentElement.hidden=false;$("aup").autocomplete="new-password";$("aufirst").hidden=true;$("auback").hidden=false;$("aub").firstElementChild.textContent="Cambiar contraseña"}};
+$("aurec").onclick=()=>showAuth("recover");
+const _as2=authSubmit;
+authSubmit=async function(ev){if(authMode!=="recover")return _as2(ev);ev.preventDefault();
+  const btn=$("aub"),us=$("auu").value.trim().toLowerCase(),pw=$("aup").value,p2=$("aup2").value,cd=$("aurc").value.trim();
+  if(!us||!cd){authErr("Escribe tu usuario y el código de recuperación.");return}
+  if(pw.length<6){authErr("La contraseña nueva debe tener al menos 6 caracteres.");return}if(pw!==p2){authErr("Las contraseñas no coinciden.");return}
+  btn.disabled=true;btn.classList.add("ld");
+  try{const j=await sbFn({accion:"recuperar",usuario:us,codigo:cd,password:pw});
+    $("auf").classList.add("rdone");$("aut").textContent="Contraseña cambiada";
+    const R=$("aurr");R.hidden=false;R.innerHTML=`<div class="rbox"><p style="margin:0"><b>Este es tu nuevo código de recuperación.</b> El anterior ya no sirve. Guárdalo ahora: no se vuelve a mostrar.</p><div class="rcode" id="rcnew">${esc(j.codigo)}</div><div class="row"><button class="btn alt" type="button" id="rccp">Copiar código</button><button class="btn alt" type="button" id="rcdl">Descargar</button></div><button class="au-btn" type="button" id="rcgo" style="display:block!important"><span>Ya lo guardé, entrar</span></button></div>`;
+    $("rccp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(j.codigo).then(()=>toast("Código copiado")).catch(()=>toast("Cópialo a mano"))};
+    $("rcdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["SIGCS · código de recuperación de "+us+"\n"+j.codigo+"\nGuárdalo en un lugar seguro. Sirve una sola vez.\n"],{type:"text/plain"}));a.download="codigo-recuperacion-sigcs.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+    $("rcgo").onclick=async()=>{try{const p=await sbLogin(us,pw);authMode="login";finishLogin(p)}catch(e){showAuth("login")}}}
+  catch(e){authErr(e.message)}finally{btn.disabled=false;btn.classList.remove("ld")}};
+let SBREC;
+async function sbRecLoad(){try{SBREC=await sbFn({accion:"codigo_estado"})}catch(e){SBREC={tiene:true,err:1}}renderUsers()}
+function sbRecCard(){const el=$("uacc");if(!el||!SBON||!SES||SES.role!=="admin"||uEd)return;
+  if(SBREC===undefined){SBREC=null;sbRecLoad();return}if(!SBREC)return;
+  const fdt=t=>t?new Date(t).toLocaleDateString("es",{day:"2-digit",month:"short",year:"numeric"}):"";
+  const c=document.createElement("div");c.className="rcd"+(SBREC.tiene?"":" need");c.id="rcard";
+  c.innerHTML=SBREC.fresh?`<h3>Tu código de recuperación</h3><div class="rbox"><p style="margin:0;font-size:.88rem">Guárdalo ahora en un lugar seguro (gestor de contraseñas o papel). <b>No se vuelve a mostrar.</b> Sirve una sola vez y no lo compartas.</p><div class="rcode">${esc(SBREC.fresh)}</div><div class="row"><button class="btn alt" type="button" data-rccp="1">Copiar código</button><button class="btn alt" type="button" data-rcdl="1">Descargar</button><button class="btn" type="button" data-rcok="1">Ya lo guardé</button></div></div>`
+   :SBREC.tiene?`<h3>Código de recuperación</h3><p>Lo creaste el ${fdt(SBREC.creado)}. Con él puedes cambiar tu contraseña si la olvidas, desde «¿Olvidaste tu contraseña?» en el ingreso. Si lo perdiste, genera uno nuevo; el anterior dejará de servir.</p><button class="btn alt" type="button" data-rcgen="1">Generar un código nuevo</button>`
+   :`<h3>Aún no tienes código de recuperación</h3><p>Sin él, si olvidas tu contraseña quedarás fuera. Genéralo ahora y guárdalo en un lugar seguro.</p><button class="btn" type="button" data-rcgen="1">Generar mi código</button>`;
+  const l=el.querySelector(".ulist");l?el.insertBefore(c,l):el.appendChild(c)};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-rcgen],[data-rccp],[data-rcdl],[data-rcok]");if(!b)return;
+  if(b.dataset.rcgen){if(SBREC&&SBREC.tiene&&!confirm("Se creará un código nuevo y el anterior dejará de servir. ¿Continuar?"))return;
+    b.disabled=true;try{const j=await sbFn({accion:"codigo_nuevo"});SBREC={tiene:true,creado:new Date().toISOString(),fresh:j.codigo};renderUsers()}catch(x){toast(x.message);b.disabled=false}}
+  else if(b.dataset.rccp){navigator.clipboard&&navigator.clipboard.writeText(SBREC.fresh).then(()=>toast("Código copiado")).catch(()=>toast("Cópialo a mano"))}
+  else if(b.dataset.rcdl){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["SIGCS · código de recuperación de "+(SES&&SES.user)+"\n"+SBREC.fresh+"\nGuárdalo en un lugar seguro. Sirve una sola vez.\n"],{type:"text/plain"}));a.download="codigo-recuperacion-sigcs.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  else if(b.dataset.rcok){delete SBREC.fresh;renderUsers()}});
 /* usuarios: viven en la base; solo el administrador los ve y los cambia */
 usersPull=async()=>{};usersPush=async()=>{};usersFile=async()=>{};usersSave=async()=>{};
 async function sbUsersLoad(){try{const j=await sbFn({accion:"listar"});USERS={list:(j.lista||[]).map(u=>({id:u.id,user:u.usuario,name:u.nombre,role:u.rol==="admin"?"admin":"viewer",perms:u.rol==="admin"?null:(u.permisos&&u.permisos.sections?u.permisos:null),created:u.creado})),at:Date.now()}}catch(e){toast("No se pudo leer la lista de usuarios")}}
-applySession=async function(){if(SES&&SES.role==="admin")await sbUsersLoad();return _applySession()};
-renderUsers=function(){_renderUsers();const x=$("uexp");if(x)x.remove()};
+applySession=async function(){if(SES&&SES.role==="admin"){await sbUsersLoad();sbRecLoad().then(()=>{if(SBREC&&!SBREC.tiene&&!SBREC.err)toast("Genera tu código de recuperación en Usuario")})}return _applySession()};
+renderUsers=function(){_renderUsers();const x=$("uexp");if(x)x.remove();sbRecCard()};
 uSubmit=async function(ev){ev.preventDefault();const e=uEd,isNew=!e.id,rs=$("ufr"),adm=(rs?rs.value:e.role)==="admin",er=m=>{$("uerr").textContent=m},nm=$("ufn").value.trim(),us=$("ufu").value.trim().toLowerCase(),pw=$("ufp").value;
   if(!nm)return er("Escribe el nombre.");if(isNew){if(!/^[a-z0-9._-]{3,30}$/.test(us))return er("Usuario en minúsculas, sin espacios (3 a 30 caracteres).");if(USERS.list.some(x=>x.user===us))return er("Ese usuario ya existe.");if(pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.")}
   else if(pw&&pw.length<6)return er("La contraseña debe tener al menos 6 caracteres.");
