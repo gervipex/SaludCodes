@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (13:55)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (14:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1728,7 +1728,7 @@ function cols(o){const H=o.S.head,t=h=>norm(h);
   o.ti=H.findIndex((h,j)=>!o.cs.includes(j)&&/(^|[^a-z])tipo([^a-z]|$)/.test(t(h)));if(o.ti>=0)cmp.same=true;
   o.ds=[];H.forEach((h,j)=>{if(!o.cs.includes(j)&&j!==o.ti&&/descrip|nombre|servicio|procedimiento|producto|medicamento|insumo|tecnolog/.test(t(h)))o.ds.push(j)});
   if(!o.ds.length){let best=-1,len=-1;H.forEach((h,j)=>{if(o.cs.includes(j)||j===o.ti)return;const l=o.S.rows.slice(0,20).reduce((a,r)=>a+r[j].length,0);if(l>len){len=l;best=j}});if(best>=0)o.ds=[best]}
-  o.sug={cs:[...o.cs],ds:[...o.ds],ti:o.ti};o.xs=[];o.tsel=null;o.role="ds"}
+  o.sug={cs:[...o.cs],ds:[...o.ds],ti:o.ti};o.xs=[];o.tsel=null;o.role="ds";if(o.blank){o.cs=[];o.ds=[];o.ti=-1}}
 function gs(o){const A=o.sheets[o.sn],cnt=r=>new Set((r||[]).map(v=>String(v).trim()).filter(Boolean)).size;
   let hr=0;for(let i=0;i<Math.min(A.length,20);i++){if(cnt(A[i])>=2){hr=i;break}}
   const txt=r=>{const v=(r||[]).map(x=>String(x).trim()).filter(Boolean);return v.length>=2&&v.filter(x=>isNaN(+x.replace(/[.,\s]/g,""))).length>=v.length*.8};
@@ -1769,7 +1769,7 @@ function cardIn(o,k,i){
    +`<details class="adj" data-adj="${k},${i}"${o.adjOpen?" open":""}><summary>Ajustar columnas, hoja y tipos</summary>`
    +(sn.length>1?`<div class="sel" style="margin-top:8px"><label>Hoja<select ${at} data-k="sn">${sn.map(x=>`<option${x===o.sn?" selected":""}>${esc(x)}</option>`).join("")}</select></label></div>`:"")
    +`<div class="rolebar"><small class="meta">Estoy marcando:</small>`+roles.map(([q,t])=>`<button class="chip" data-role="${q}" ${at} aria-pressed="${q===role}">${t}</button>`).join("")+`</div>`
-   +`<div class="meta" style="margin-top:6px">Toca una columna para marcarla o quitarla. Si el título está combinado, tocarlo marca todas las columnas de abajo. <button class="chip" ${at} data-sug="1">Volver a la detección automática</button></div>`
+   +`<div class="meta" style="margin-top:6px">Escoge tú las columnas: toca una para marcarla o quitarla (nada se marca solo). Si el título está combinado, tocarlo marca todas las columnas de abajo. <button class="chip" ${at} data-sug="1">Usar la detección automática</button></div>`
    +picker(o,at)
    +`<div class="meta" style="margin-top:8px"><b>Código:</b> ${nm(o.cs)} · <b>Buscar con:</b> ${nm(o.ds)} · <b>Mostrar:</b> ${nm(o.xs)}${` · <b>Tipo:</b> ${o.ti>=0?esc(H[o.ti]):"—"}`}</div>`
    +typeFilter(o,at)+`<details${o.adj?" open":""}><summary>Ajustar filas de títulos</summary><div class="sel" style="margin-top:8px"><label>Fila de títulos<select ${at} data-k="hr">${ro}</select></label><label>Subtítulos<select ${at} data-k="sub">${so}</select></label></div></details></details>`}
@@ -1814,7 +1814,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
   if(t.type==="file"){const fs=[...t.files],key=t.id==="rf"?"rfs":t.id==="mf"?"mp":"srcs";t.value="";if(!fs.length)return;
     if(typeof XLSX==="undefined"){$("cmsg").textContent="No se pudo cargar el lector de Excel. Revisa tu conexión.";return}
     let bad=0;const was0=key==="srcs"&&!cmp.srcs.length&&!cmp.go&&!cmp.out.length;
-    for(const f of fs){$("cmsg").textContent="Leyendo "+f.name+"…";try{const o=await loadBook(f);if(o)cmp[key].push(o);else bad++}catch(err){bad++}}
+    for(const f of fs){$("cmsg").textContent="Leyendo "+f.name+"…";try{const sm=cmp.same,o=await loadBook(f);if(o){if(key!=="mp"){o.blank=true;o.cs=[];o.ds=[];o.ti=-1;cmp.same=sm}cmp[key].push(o)}else bad++}catch(err){bad++}}
     if(was0&&cmp.srcs.length){MM.sel=new Set();mmSel()}
     if(key==="mp"){await ensureCups();cmp.mp.forEach(o=>{if(o.mtype===undefined){const sg=suggestType(o);o.mtype=o.ti>=0?"__col":(sg&&sg.pct>=.8?sg.t:(sg&&sg.n?"__auto":typeFromName(o.name)))}});$("cmsg").textContent=bad?bad+" archivo(s) no se pudieron leer.":"Elige el tipo de la maestra y pulsa Guardar.";cmapR();return}
     $("cmsg").textContent=bad?bad+(bad===1?" archivo no se pudo leer o no tenía datos.":" archivos no se pudieron leer o no tenían datos."):"";cmapR();autoCross();return}
@@ -1975,14 +1975,22 @@ async function mmLegacyUp(){const L=MM.legacy.slice();let ok=0;
     try{$("cmsg").textContent="Subiendo "+m.name+"…";await mmStore(rec.rows.map(r=>r[4]&&r[4].length?r:[r[0],r[1],r[2],r[3]]),m.name,p=>{$("cmsg").textContent="Subiendo "+m.name+" a la base de datos… "+p+" %"});await dbDelRec("mm:"+m.id);MM.legacy=MM.legacy.filter(x=>x.id!==m.id);ok++}
     catch(e){$("cmsg").textContent="No se pudo subir "+m.name+": "+(e&&e.message||"error")+"."}}
   await dbPutRec({id:"mmlist",list:MM.legacy});$("cmsg").textContent="";if(ok)toast(ok+" maestra(s) subidas a la base de datos");cmapR();autoCross()}
-async function sbDownload(m){const B=1500,nb=Math.ceil(m.n/B),rows=[],PG=15;
-  for(let off=0;off<nb;off+=PG){$("cmsg").textContent="Descargando "+m.name+"… "+Math.round(off/nb*100)+" %";
-    const a=await sbq("/rest/v1/maestras_bloques?select=seq,filas&maestra_id=eq."+encodeURIComponent(m.id)+"&order=seq.asc&limit="+PG+"&offset="+off);(a||[]).forEach(b=>{for(const r of b.filas)rows.push(r)})}
+async function sbDownload(m){const B=1500,nb=Math.ceil(m.n/B),PG=15,offs=[];for(let o=0;o<nb;o+=PG)offs.push(o);
+  const parts=new Array(offs.length);let nxt=0,done=0;
+  const w=async()=>{while(nxt<offs.length){const k=nxt++,off=offs[k];
+    const a=await sbq("/rest/v1/maestras_bloques?select=seq,filas&maestra_id=eq."+encodeURIComponent(m.id)+"&order=seq.asc&limit="+PG+"&offset="+off);
+    const r=[];(a||[]).forEach(b=>{for(const x of b.filas)r.push(x)});parts[k]=r;done++;const e=$("cmsg");if(e)e.textContent="Descargando "+m.name+"… "+Math.round(done/offs.length*100)+" %"}};
+  await Promise.all(Array.from({length:Math.min(4,offs.length)},w));
+  const rows=[].concat(...parts);
   if(rows.length!==m.n)throw new Error("la descarga de "+m.name+" quedó incompleta");
   if(RO)MM.mem[m.id]=rows;else await dbPutRec({id:"mm:"+m.id,rows,at:m.at});return{rows,at:m.at}}
+async function masterRecOf(m){let rec=MM.mem[m.id]?{rows:MM.mem[m.id],at:m.at}:await dbGetRec("mm:"+m.id);
+  if(SBON&&(!rec||rec.at!==m.at))rec=await sbDownload(m);return rec||null}
+async function masterLight(m){const c=MM.cache.get(m.id);if(c&&c.at===m.at)return c.rows;
+  const l=MM.lite&&MM.lite[m.id];if(l&&l.at===m.at)return l.rows;
+  const rec=await masterRecOf(m);if(!rec)return[];const rows=rec.rows.map(r=>({t:r[0],c:r[1],n:r[2]}));(MM.lite=MM.lite||{})[m.id]={at:m.at,rows};return rows}
 async function masterRowsOf(m){let c=MM.cache.get(m.id);if(c&&c.at===m.at)return c.rows;
-  let rec=MM.mem[m.id]?{rows:MM.mem[m.id],at:m.at}:await dbGetRec("mm:"+m.id);
-  if(SBON&&(!rec||rec.at!==m.at))rec=await sbDownload(m);
+  const rec=await masterRecOf(m);
   if(!rec)return null;
   const rows=rec.rows.map(r=>{const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3]||[];o.ex=r[4]||[];return o});MM.cache.set(m.id,{at:m.at,rows});return rows}
 async function mmGroup(m){const c=MM.ixs[m.id];if(c&&c.at===m.at)return c.g;const rows=await masterRowsOf(m);if(!rows)return null;
@@ -2653,8 +2661,10 @@ async function renderMV(m){
     try{const r=await masterRowsOf(m);if(MV.id!==m.id)return;MV.rows={id:m.id+":"+m.at,rows:r.map(o=>({o,q:norm(o.c+" "+o.n)}))}}catch(e){mvMsg("No se pudo leer la maestra: "+(e&&e.message||"revisa tu conexión"));return}mvMsg("")}
   mvList(m)}
 function mvSrc(){return MV.id?MV.rows.rows:MV.all.rows}
-function mvFilt(){const q=norm(MV.q).split(/\s+/).filter(Boolean);let fl=mvSrc();if(!MV.id&&MV.m)fl=fl.filter(x=>x.mid===MV.m);if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>q.every(w=>x.q.includes(w)));
-  const k=MV.s,d=MV.d;return fl.slice().sort((a,b)=>d*(k==="m"?String(a.m).localeCompare(String(b.m),"es"):k==="n"?String(a.o.n).localeCompare(String(b.o.n),"es"):String(a.o.c).localeCompare(String(b.o.c),"es",{numeric:true})))}
+function mvFilt(){const q=norm(MV.q).split(/\s+/).filter(Boolean);let fl;
+  const k=MV.s,d=MV.d,src=mvSrc(),sk=(MV.id||"*")+"|"+k+"|"+d+"|"+src.length;MV.sc=MV.sc||{};let so=MV.sc[sk];
+  if(!so){const C=new Intl.Collator("es",{numeric:k!=="m"&&k!=="n"});const g=k==="m"?x=>String(x.m):k==="n"?x=>String(x.o.n):x=>String(x.o.c);MV.sc={};so=MV.sc[sk]=src.slice().sort((a,b)=>d*C.compare(g(a),g(b)))}
+  if(!MV.id&&MV.m)fl=so.filter(x=>x.mid===MV.m);else fl=so;if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>q.every(w=>x.q.includes(w)));return fl}
 function mvList(m){const all=MV.rows.rows,cnt={};all.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
   const fl=mvFilt(),per=10;MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/per)||1));
   const ts=Object.keys(cnt),ar=k=>MV.s===k?(MV.d>0?" ↑":" ↓"):"";
@@ -2668,10 +2678,13 @@ function mvList(m){const all=MV.rows.rows,cnt={};all.forEach(x=>cnt[x.o.t]=(cnt[
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("mad"))MV.ad=e.target.open},true);
 let mvTok=0;
 async function mvAll(){const tok=++mvTok,L=MM.list,key=L.map(m=>m.id+":"+m.at).join("|");
-  if(!MV.all||MV.all.key!==key){$("mvd").innerHTML=`<div class="note">Cargando los registros de tus maestras…</div>`;
-    try{const rows=[];let k=0;for(const m of L){const r=await masterRowsOf(m);if(tok!==mvTok)return;r.forEach(o=>rows.push({o,q:norm(o.c+" "+o.n+" "+m.name),m:m.name,mid:m.id}));k++;
-        if(k<L.length&&!MV.id){MV.all={key:"~",rows:rows.slice(),prog:k+" de "+L.length};mvDraw()}}
-      MV.all={key,rows}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
+  if(!MV.all||MV.all.key!==key){$("mvd").innerHTML=`<div class="note">Cargando los registros de tus maestras…</div>`;MV.sc={};
+    try{const parts=new Array(L.length);let nxt=0,fin=0;
+      const draw=()=>{const rows=[].concat(...Array.from(parts,x=>x||[]));MV.sc={};MV.all={key:fin<L.length?"~":key,rows,prog:fin<L.length?fin+" de "+L.length:""};mvDraw()};
+      const w=async()=>{while(nxt<L.length){const k=nxt++,m=L[k],r=await masterLight(m);if(tok!==mvTok)return;
+        parts[k]=r.map(o=>({o,q:norm(o.c+" "+o.n+" "+m.name),m:m.name,mid:m.id}));fin++;if(fin<L.length&&!MV.id)draw()}};
+      await Promise.all(Array.from({length:Math.min(2,L.length)},w));if(tok!==mvTok)return;
+      MV.sc={};MV.all={key,rows:[].concat(...parts)}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
   if(tok!==mvTok||MV.id)return;
   mvDraw()}
 function mvDraw(){const L=MM.list;if(MV.id||!MV.all)return;
@@ -2687,7 +2700,7 @@ function mvDraw(){const L=MM.list;if(MV.id||!MV.all)return;
   const qi=$("mvq");if(MV.fq&&qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
 function mvRefresh(){if(MV.id){const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}else if(MV.all)mvAll()}
 document.addEventListener("change",e=>{if(e.target.id==="mvm_sel"){MV.m=e.target.value;MV.t="";MV.p=1;MV.fq=0;mvAll()}});
-document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;MV.fq=1;mvRefresh()}});
+document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;MV.fq=1;clearTimeout(MV.dt);MV.dt=setTimeout(mvRefresh,180)}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp],[data-mvadd],[data-mvt],[data-mvs],[data-mvx]");if(!b)return;MV.fq=0;
   if(b.dataset.mvadd){MV.add=!MV.add&&!cmp.mp.length;if(!MV.add)cmp.mp.length=0;renderMaest()}
   else if(b.dataset.mvt!==undefined){MV.t=b.dataset.mvt;MV.p=1;mvRefresh()}
