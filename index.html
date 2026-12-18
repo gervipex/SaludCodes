@@ -869,6 +869,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .mvw{overflow-x:auto}.mvw table{width:100%;border-collapse:collapse;font-size:.88rem}.mvw th{text-align:left;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--head);padding:9px 14px;white-space:nowrap}.mvw th button{all:unset;cursor:pointer}.mvw td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}.mvw tr:hover td{background:var(--bg)}.mvw td.c{font-weight:700;color:var(--green);white-space:nowrap}.mvw td.t{white-space:nowrap}.mvft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}.mvft .pager{margin:0}
 .mvw td.mn{color:var(--muted);font-size:.8rem;white-space:nowrap}.mad{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.mad summary{cursor:pointer;font-weight:600;font-size:.9rem}
 .bkb{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}.bkt{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.bkr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.bkr.on{background:color-mix(in srgb,var(--green) 7%,transparent);margin:0 -8px;padding:10px 8px;border-radius:10px}.bki{display:flex;gap:12px;align-items:center;flex:1;min-width:240px}.bki b{font-size:1.4rem;min-width:46px;color:var(--green)}.bki span{display:flex;flex-direction:column;font-size:.9rem;font-weight:600}.bki small{font-weight:400;color:var(--muted);font-size:.78rem}.bka{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gobar{margin-top:12px}.gol{padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}.gol span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}.gol i{font-style:normal;color:var(--ink);font-weight:600}.gob{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .mhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px}.mkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.mk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.mk small{display:block;color:var(--muted);font-size:.78rem}.mk b{display:block;font-size:1.55rem;line-height:1.25}
 .mgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:12px}.mgr .mk{padding:14px 16px}.mgr h3{margin:0 0 10px;font-size:.95rem}.mdn{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.mlg{display:grid;gap:5px;font-size:.84rem}.mlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .mbr{margin:0 0 9px;font-size:.82rem;color:var(--muted)}.mbr div{display:flex;justify-content:space-between}.mbr b{font-size:.85rem;color:var(--ink)}.mbr span.t{display:block;height:8px;border-radius:4px;background:var(--head);margin-top:4px;overflow:hidden}.mbr span.t i{display:block;height:100%;border-radius:4px}
@@ -975,7 +976,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   </section>
 <section id="v-comparar" hidden>
   <h1>Homologación de códigos</h1>
-  <p class="sub">Elige dónde buscar, sube tus archivos y el cruce se hace solo: detecto las columnas, comparo código, descripción y características clave (dosis, lado, contraste, edad…), y dejo confirmadas las coincidencias claras (mismo código y descripción, o más de 70 % de parecido).</p>
+  <p class="sub">Elige dónde buscar, sube tus archivos, revisa las columnas que detecté y pulsa «Cruzar ahora»: comparo código, descripción y características clave (dosis, lado, contraste, edad…), y dejo confirmadas las coincidencias claras (mismo código y descripción, o más de 70 % de parecido).</p>
   <div id="cmap"></div>
   <div id="csum" hidden></div>
   <progress id="cpg" hidden style="width:100%;margin-top:10px"></progress>
@@ -1061,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (11:25)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (11:55)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1781,6 +1782,12 @@ function onlyEnforce(){const t=cmp.only;onlyAll().forEach(o=>{if(o.ti>=0){o.tsel
 function onlyHtml(){const t=cmp.only||"",nt=onlyAll().filter(o=>o.ti<0&&(o.cs.length||o.ds.length));
   return `<div class="onlyb"><b>Tipo de código a cruzar</b><div class="chips" style="margin-top:8px"><button class="chip" data-only="" aria-pressed="${!t}">Todos los tipos</button>${TYPES.map(k=>`<button class="chip" data-only="${esc(k)}" aria-pressed="${t===k}" style="--c:${tcol(k)}">${esc(k)}</button>`).join("")}</div>`
    +(t?`<div class="meta" style="margin-top:8px">Solo se cruzan las líneas de tipo <b>${esc(t)}</b>, tanto en los archivos como en la matriz o los repositorios.${nt.length?" Estos archivos no tienen columna de tipo y se cruzan completos: "+nt.map(o=>esc(o.name)).join(", ")+".":""}</div>`:`<div class="meta" style="margin-top:8px">Elige un tipo para que el cruce use solo ese tipo en las dos partes. Los archivos necesitan la columna de tipo.</div>`)+`</div>`}
+function goHtml(){if(cmp.out.length||!cmp.srcs.length)return"";
+  const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf),dest=selSrc().length||RR.length;
+  const hd=(o,a)=>a.map(j=>o.S.head[j]||("Columna "+(j+1))).join(" + ")||"—";
+  const L=cmp.srcs.map(o=>`<div class="gol"><b>${esc(o.name)}</b> · ${o.S.rows.length.toLocaleString("es")} filas<span>Código: <i>${esc(hd(o,o.cs))}</i> · Descripción: <i>${esc(hd(o,o.ds))}</i> · Tipo: <i>${o.ti>=0?esc(o.S.head[o.ti]||"columna "+(o.ti+1)):"sin columna de tipo"}</i></span></div>`).join("");
+  const why=!SR.length?"Falta elegir al menos una columna de código o de descripción.":!dest?"Falta elegir dónde buscar: marca una maestra o sube un archivo.":"";
+  return `<section class="xp gobar"><div class="xph"><span class="xpt">Listo</span><div><b>Revisa y cruza</b><small>Ajusta arriba las columnas, el tipo y dónde buscar. El cruce empieza cuando tú lo pidas.</small></div></div>${L}<div class="gob"><span class="meta">Buscando en: <b>${selSrc().map(m=>esc(m.name)).concat(RR.map(o=>esc(o.name))).join(" → ")||"—"}</b></span><button class="btn" data-cgo="1"${why?" disabled":""}>Cruzar ahora</button></div>${why?`<div class="meta" style="margin-top:6px">${why}</div>`:""}</section>`}
 function cmapR(){
   onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const up=(id,t,sub)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}">${UP}<b>${t}</b><span>${sub||"Arrastra aquí tus archivos Excel o toca para elegirlos"}</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,
@@ -1796,8 +1803,8 @@ function cmapR(){
   const where=panel("xrep","Dónde busco","Buscar homólogos en","Marca dónde buscar. Va en este orden: si en la primera hay una coincidencia segura, no sigue.",mlist+(RO?"":`<div class="mpa" style="margin:6px 0 0"><button class="btn alt sm" data-golink="maestras">Agregar o ver maestras</button></div>`));
   const rd2=isReady();
   $("cmap").innerHTML=`<div class="xgrid two">${src+where}</div>`
-   +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube los archivos y yo detecto la hoja, las columnas y el tipo, y cruzo de inmediato. Después puedes ajustar lo que quieras.</div>`)
-   +onlyHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
+   +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube el archivo y yo detecto la hoja, las columnas y el tipo. Tú revisas qué columnas usar, qué tipo buscar y dónde, y pulsas «Cruzar ahora».</div>`)
+   +onlyHtml()+goHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
    +(rd2?`<div style="margin-top:12px"><button class="btn alt sm" data-act="run">Volver a cruzar</button></div>`:"");updReady()}
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
 $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o){o.mtype=t.value;if(t.value==="__auto")cmapR()}return}
@@ -1815,6 +1822,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
   if(k==="sn"){o.sn=t.value;gs(o)}else if(k==="hr"||k==="sub"){o[k]=+t.value;o.adj=true;build(o);cols(o)}
   renderCard(s,+t.dataset.i);autoCross()};
 $("cmap").onclick=async e=>{
+  if(e.target.closest("[data-cgo]")){cmp.go=true;autoCross();return}
   const ob=e.target.closest("[data-only]");if(ob){cmp.only=ob.dataset.only||null;onlyEnforce();cmapR();autoCross();return}
   const pc=e.target.closest(".pkc");
   if(pc){const w=pc.closest(".pkw"),o=cmp[w.dataset.s][+w.dataset.i];toggle(o,(pc.dataset.pg||pc.dataset.pj).split(",").map(Number));renderCard(w.dataset.s,+w.dataset.i);autoCross();return}
@@ -1841,11 +1849,12 @@ function applyReview(m){if(!m.size)return;cmp.out.forEach(x=>{const p=m.get(x.f+
   if(p.h===null){x.hr=null;x.st="none";x.why="Sin homólogo (decidido por ti)";x.ok=true;return}
   if(x.hr&&x.hr.c+"|"+x.hr.s===p.h){x.ok=true;if(p.st==="man")x.st="man";return}
   const k=(x.cs||[]).findIndex(c=>c.r.c+"|"+c.r.s===p.h);if(k>=0)useCand(x,k)})}
-function clearCross(){cmp.out=[];cmp.dups=[];cmp.fl=[];cmp.ran=false;cmp.rv=false;if(typeof closeDr==="function")closeDr();$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;$("cres").innerHTML="";$("cmsg").textContent="";refreshStepper()}
+function clearCross(){cmp.go=false;cmp.out=[];cmp.dups=[];cmp.fl=[];cmp.ran=false;cmp.rv=false;if(typeof closeDr==="function")closeDr();$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;$("cres").innerHTML="";$("cmsg").textContent="";refreshStepper()}
 function autoCross(){clearTimeout(acT);
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);
   if(!SR.length||(!RR.length&&!selSrc().length)){clearCross();return}
-  const first=!cmp.out.length;$("cmsg").textContent=first?"Detectando columnas y cruzando…":"Actualizando el cruce…";acT=setTimeout(()=>{runCmp(true,first)},350)}
+  const first=!cmp.out.length;if(first&&!cmp.go){$("cmsg").textContent="";cmapR();return}
+  $("cmsg").textContent=first?"Detectando columnas y cruzando…":"Actualizando el cruce…";acT=setTimeout(()=>{runCmp(true,first)},350)}
 async function runCmp(quiet,first){
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);if(!SR.length)return;let cx;const snap=snapReview();
   const extra=[];
@@ -2037,7 +2046,7 @@ function xrCard(x,c){const h=x.hr,sj=["sim","pos","dif","conc","man"].includes(x
    :`<div class="xs h none"><small>Homólogo</small><div class="xdesc"><b>Sin homólogo</b></div>${refHtml(x)}</div>`;
   const tw=x.ft&&h&&h.t&&h.t!=="—"&&x.ft!==h.t?'<span class="meta">⚠ Tipo distinto del archivo</span>':"";
   return `<article class="xr cf-${x.ok?"alta":x.conf||"baja"}" style="--sc:${col}"><div class="xrb">${L}<div class="xarr" aria-hidden="true">→</div>${R}</div><div class="xf"><span class="xst" style="--c:${col}">${ST[x.st]}</span>${cbHtml(x)}${sj?`<span class="nw">${Math.round(x.j*100)} %</span><div class="meter"><i style="width:${Math.round(x.j*100)}%"></i></div>`:""}${tw}${optBtn(x)}</div>${isOk(x)?"":xAct(x)}${(()=>{const f=flagHtml(x,h||x.ref);return f||x.why?`<div class="xfl">${f}${x.why?'<div class="meta">'+esc(x.why)+"</div>":""}</div>`:""})()}</article>`}
-function cres(){refreshStepper();applyCol();
+function cres(){document.querySelectorAll(".gobar").forEach(e=>e.remove());refreshStepper();applyCol();
   const o=cmp.out;if(cmp.cf==="pend"&&!o.some(x=>!isOk(x)))cmp.cf="Todos";
   const bkg=cmp.bkf?BKG.find(q=>q.id===cmp.bkf):null,flt=(x,sk)=>(!bkg||(!isOk(x)&&bkg.f(x)))&&(cmp.cf==="Todos"||(cmp.cf==="ok")===isOk(x))&&(sk==="f"||cmp.f==="Todos"||x.st===cmp.f)&&(sk==="ft"||cmp.ft==="Todos"||x.ft===cmp.ft)&&(sk==="ht"||cmp.ht==="Todos"||(x.hr?x.hr.t:"Sin homólogo")===cmp.ht),fl=o.filter(x=>flt(x)),n={};o.forEach(x=>{if(flt(x,"f"))n[x.st]=(n[x.st]||0)+1});const ftsN={},htsN={};o.forEach(x=>{if(flt(x,"ft")&&x.ft)ftsN[x.ft]=(ftsN[x.ft]||0)+1;if(flt(x,"ht")){const t=x.hr?x.hr.t:"Sin homólogo";htsN[t]=(htsN[t]||0)+1}});const ftsAll=new Set(o.map(x=>x.ft).filter(Boolean)),htsAll=new Set(o.map(x=>x.hr?x.hr.t:"Sin homólogo")),pend=o.filter(x=>(x.st==="pos"||x.st==="none"||x.st==="dif"||x.st==="conc")&&x.cs.length&&!x.ai).length;
   cmp.fl=fl;const rv=o.filter(x=>!isOk(x)).length,rvBtn=rv?`<button class="btn" data-act="rv">${IC.play}Revisar una por una (${rv})</button> `:"";cmp.p=Math.max(1,Math.min(cmp.p,Math.ceil(fl.length/10)||1));
