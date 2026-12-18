@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (12:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (13:15)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1787,7 +1787,7 @@ function goHtml(){if(cmp.out.length||!cmp.srcs.length)return"";
   const hd=(o,a)=>a.map(j=>o.S.head[j]||("Columna "+(j+1))).join(" + ")||"—";
   const L=cmp.srcs.map(o=>`<div class="gol"><b>${esc(o.name)}</b> · ${o.S.rows.length.toLocaleString("es")} filas<span>Código: <i>${esc(hd(o,o.cs))}</i> · Descripción: <i>${esc(hd(o,o.ds))}</i> · Tipo: <i>${o.ti>=0?esc(o.S.head[o.ti]||"columna "+(o.ti+1)):"sin columna de tipo"}</i></span></div>`).join("");
   const why=!SR.length?"Falta elegir al menos una columna de código o de descripción.":!dest?"Falta elegir dónde buscar: marca una maestra o sube un archivo.":"";
-  return `<section class="xp gobar"><div class="xph"><span class="xpt">Listo</span><div><b>Revisa y cruza</b><small>Ajusta arriba las columnas, el tipo y dónde buscar. El cruce empieza cuando tú lo pidas.</small></div></div>${L}<div class="gob"><span class="meta">Buscando en: <b>${selSrc().map(m=>esc(m.name)).concat(RR.map(o=>esc(o.name))).join(" → ")||"—"}</b></span><button class="btn" data-cgo="1"${why?" disabled":""}>Cruzar ahora</button></div>${why?`<div class="meta" style="margin-top:6px">${why}</div>`:""}</section>`}
+  return `<section class="xp gobar"><div class="xph"><span class="xpt">Listo</span><div><b>Revisa y cruza</b><small>Escoge arriba las columnas, el tipo y marca dónde quieres buscar (nada viene marcado). El cruce empieza cuando tú lo pidas.</small></div></div>${L}<div class="gob"><span class="meta">Buscando en: <b>${selSrc().map(m=>esc(m.name)).concat(RR.map(o=>esc(o.name))).join(" → ")||"—"}</b></span><button class="btn" data-cgo="1"${why?" disabled":""}>Cruzar ahora</button></div>${why?`<div class="meta" style="margin-top:6px">${why}</div>`:""}</section>`}
 function cmapR(){
   onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const up=(id,t,sub)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}">${UP}<b>${t}</b><span>${sub||"Arrastra aquí tus archivos Excel o toca para elegirlos"}</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,
@@ -1813,8 +1813,9 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
   if(t.id==="same"){cmp.same=t.checked;autoCross();return}
   if(t.type==="file"){const fs=[...t.files],key=t.id==="rf"?"rfs":t.id==="mf"?"mp":"srcs";t.value="";if(!fs.length)return;
     if(typeof XLSX==="undefined"){$("cmsg").textContent="No se pudo cargar el lector de Excel. Revisa tu conexión.";return}
-    let bad=0;
+    let bad=0;const was0=key==="srcs"&&!cmp.srcs.length&&!cmp.go&&!cmp.out.length;
     for(const f of fs){$("cmsg").textContent="Leyendo "+f.name+"…";try{const o=await loadBook(f);if(o)cmp[key].push(o);else bad++}catch(err){bad++}}
+    if(was0&&cmp.srcs.length){MM.sel=new Set();mmSel()}
     if(key==="mp"){await ensureCups();cmp.mp.forEach(o=>{if(o.mtype===undefined){const sg=suggestType(o);o.mtype=o.ti>=0?"__col":(sg&&sg.pct>=.8?sg.t:(sg&&sg.n?"__auto":typeFromName(o.name)))}});$("cmsg").textContent=bad?bad+" archivo(s) no se pudieron leer.":"Elige el tipo de la maestra y pulsa Guardar.";cmapR();return}
     $("cmsg").textContent=bad?bad+(bad===1?" archivo no se pudo leer o no tenía datos.":" archivos no se pudieron leer o no tenían datos."):"";cmapR();autoCross();return}
   if(t.dataset.tk!=null){const o=cmp[t.dataset.s][+t.dataset.i];if(!o.tsel)o.tsel=new Set(tcounts(o).keys());if(t.checked)o.tsel.add(t.dataset.tk);else o.tsel.delete(t.dataset.tk);renderCard(t.dataset.s,+t.dataset.i);autoCross();return}
@@ -2078,7 +2079,7 @@ async function aiCmp(){
 async function saveBlob(name,data){const d=await cap("downloads");if(d){await d.save({filename:name,data});return}
   const u=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function saveX(name,aoa,sheet){
-  try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),sheet);
+  try{const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);Object.keys(ws).forEach(k=>{if(k[0]==="!")return;const c=ws[k];if(c&&c.l)delete c.l;if(c&&c.f)delete c.f;if(c&&typeof c.v==="string"){c.t="s"}});delete ws["!links"];XLSX.utils.book_append_sheet(wb,ws,sheet);
     await saveBlob(name,XLSX.write(wb,{type:"array",bookType:"xlsx"}));return""}
   catch(e){return e&&e.code==="declined"?"":"No se pudo descargar el archivo."}}
 $("cres").onchange=e=>{if(e.target.id==="strict"){cmp.strict=e.target.checked;cmp.cf="Todos";cmp.p=1;cres()}};
