@@ -863,6 +863,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .mvk{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 12px}.mvk div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 13px}.mvk small{display:block;color:var(--muted);font-size:.75rem}.mvk b{font-size:1.25rem}
 .mvt{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}.mvf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px}.mvf .in{flex:1;min-width:200px}.mvp{font:inherit;font-size:.78rem;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.mvp[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green)}
 .mvw{overflow-x:auto}.mvw table{width:100%;border-collapse:collapse;font-size:.88rem}.mvw th{text-align:left;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--head);padding:9px 14px;white-space:nowrap}.mvw th button{all:unset;cursor:pointer}.mvw td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}.mvw tr:hover td{background:var(--bg)}.mvw td.c{font-weight:700;color:var(--green);white-space:nowrap}.mvw td.t{white-space:nowrap}.mvft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}.mvft .pager{margin:0}
+.mvw td.mn{color:var(--muted);font-size:.8rem;white-space:nowrap}.mad{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.mad summary{cursor:pointer;font-weight:600;font-size:.9rem}
 .mhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px}.mkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.mk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.mk small{display:block;color:var(--muted);font-size:.78rem}.mk b{display:block;font-size:1.55rem;line-height:1.25}
 .mgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:12px}.mgr .mk{padding:14px 16px}.mgr h3{margin:0 0 10px;font-size:.95rem}.mdn{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.mlg{display:grid;gap:5px;font-size:.84rem}.mlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .mbr{margin:0 0 9px;font-size:.82rem;color:var(--muted)}.mbr div{display:flex;justify-content:space-between}.mbr b{font-size:.85rem;color:var(--ink)}.mbr span.t{display:block;height:8px;border-radius:4px;background:var(--head);margin-top:4px;overflow:hidden}.mbr span.t i{display:block;height:100%;border-radius:4px}
@@ -1052,7 +1053,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 17 dic 2026 (19:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 17 dic 2026 (19:35)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2537,7 +2538,7 @@ function maestAddHtml(){
   const leg=MM.legacy&&MM.legacy.length&&SBON?`<div class="note" style="margin:0 0 10px">Tienes ${MM.legacy.length} maestra(s) guardadas solo en este equipo (${MM.legacy.map(x=>esc(x.name)).join(", ")}). <button class="btn sm" data-mleg="1">Subirlas a la base de datos</button></div>`:"";
   return `<div class="xp" style="margin-bottom:12px"><div class="xph"><div><b>Agregar maestra</b><small>Cada Excel es de un solo tipo. La app lo detecta y tú lo confirmas.</small></div></div>${leg}<label class="drop compact" data-drop="mf">${UP}<b>Elegir archivo Excel</b><span>Arrastra aquí tus archivos Excel o toca para elegirlos</span><input id="mf" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>${mp}<div class="note" id="mvm2" hidden style="margin-top:8px"></div></div>`}
 /* ---- vista Maestras: lista y registros ---- */
-const MV={add:false,t:"",s:"c",d:1,fq:0,id:null,q:"",p:1,rows:null,del:"",busy:false};
+const MV={all:null,m:"",add:false,t:"",s:"c",d:1,fq:0,id:null,q:"",p:1,rows:null,del:"",busy:false};
 function mvMsg(t){const e=$("mvm");e.hidden=!t;e.textContent=t||""}
 function renderMaest(){if(!$("mvl"))return;
   if(MV.id){const m=MM.list.find(x=>x.id===MV.id);if(m)return renderMV(m);MV.id=null}
@@ -2558,7 +2559,8 @@ function renderMaest(){if(!$("mvl"))return;
   const addOpen=!RO&&(MV.add||cmp.mp.length);
   $("mvh").innerHTML=RO?"":`<button class="btn" data-mvadd="1">${addOpen?"Cerrar":"+ Agregar maestra"}</button>`;
   $("mvl").innerHTML=(addOpen?maestAddHtml():"")+(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")+`<div class="mkp"><div class="mk"><small>Maestras</small><b>${L.length}</b></div><div class="mk"><small>Códigos</small><b>${tot.toLocaleString("es")}</b></div><div class="mk"><small>Tipos cubiertos</small><b>${cov} de 6</b></div><div class="mk"><small>Última carga</small><b>${last?fd(last):"—"}</b></div></div>
-   <div class="mgr"><div class="mk"><h3>Códigos por tipo</h3><div class="mdn">${svg||`<svg width="124" height="124" viewBox="0 0 120 120" role="img" aria-label="Sin datos"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--head)" stroke-width="18"/><text x="60" y="64" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">0</text></svg><div class="mlg"><span>Aún no hay códigos</span></div>`}</div></div><div class="mk"><h3>Tamaño de cada maestra</h3>${bars}${miss.length?`<small>Falta una maestra de: ${miss.map(esc).join(", ")}</small>`:""}</div></div><div class="mcs">${cards}</div>`+(L.length?"":`<div class="note">Todavía no hay maestras.${RO?"":" Pulsa «Agregar maestra» para subir la primera."}</div>`)}
+   <div class="mgr"><div class="mk"><h3>Códigos por tipo</h3><div class="mdn">${svg||`<svg width="124" height="124" viewBox="0 0 120 120" role="img" aria-label="Sin datos"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--head)" stroke-width="18"/><text x="60" y="64" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">0</text></svg><div class="mlg"><span>Aún no hay códigos</span></div>`}</div></div><div class="mk"><h3>Tamaño de cada maestra</h3>${bars}${miss.length?`<small>Falta una maestra de: ${miss.map(esc).join(", ")}</small>`:""}</div></div>${L.length&&!RO?`<details class="mad"${MV.ad?" open":""}><summary>Administrar maestras</summary>${L.map(m=>`<div class="mrow" style="align-items:center"><span class="md"><b>${esc(m.name)}</b> <small class="meta">· ${m.n.toLocaleString("es")} códigos · subida ${fd(m.at)}</small></span>${MV.del===m.id?`<span>¿Eliminar? <button class="btn sm" data-mvdok="${m.id}">Sí</button> <button class="btn alt sm" data-mvno="1">No</button></span>`:`<button class="btn alt sm" data-mvd="${m.id}" aria-label="Eliminar maestra">🗑 Eliminar</button>`}</div>`).join("")}</details>`:""}`+(L.length?"":`<div class="note">Todavía no hay maestras.${RO?"":" Pulsa «Agregar maestra» para subir la primera."}</div>`)
+  if(L.length)mvAll();else $("mvd").innerHTML=""}
 async function renderMV(m){
   $("mvh").innerHTML="";
   const fd=t=>t?new Date(t).toLocaleDateString("es",{day:"2-digit",month:"short",year:"numeric"}):"";
@@ -2566,8 +2568,9 @@ async function renderMV(m){
   if(!MV.rows||MV.rows.id!==m.id+":"+m.at){mvMsg("Cargando "+m.name+"…");MV.rows=null;
     try{const r=await masterRowsOf(m);if(MV.id!==m.id)return;MV.rows={id:m.id+":"+m.at,rows:r.map(o=>({o,q:norm(o.c+" "+o.n)}))}}catch(e){mvMsg("No se pudo leer la maestra: "+(e&&e.message||"revisa tu conexión"));return}mvMsg("")}
   mvList(m)}
-function mvFilt(){const q=norm(MV.q).split(/\s+/).filter(Boolean);let fl=MV.rows.rows;if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>q.every(w=>x.q.includes(w)));
-  const k=MV.s,d=MV.d;return fl.slice().sort((a,b)=>d*(k==="n"?String(a.o.n).localeCompare(String(b.o.n),"es"):String(a.o.c).localeCompare(String(b.o.c),"es",{numeric:true})))}
+function mvSrc(){return MV.id?MV.rows.rows:MV.all.rows}
+function mvFilt(){const q=norm(MV.q).split(/\s+/).filter(Boolean);let fl=mvSrc();if(!MV.id&&MV.m)fl=fl.filter(x=>x.mid===MV.m);if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>q.every(w=>x.q.includes(w)));
+  const k=MV.s,d=MV.d;return fl.slice().sort((a,b)=>d*(k==="m"?String(a.m).localeCompare(String(b.m),"es"):k==="n"?String(a.o.n).localeCompare(String(b.o.n),"es"):String(a.o.c).localeCompare(String(b.o.c),"es",{numeric:true})))}
 function mvList(m){const all=MV.rows.rows,cnt={};all.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
   const fl=mvFilt(),per=10;MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/per)||1));
   const ts=Object.keys(cnt),ar=k=>MV.s===k?(MV.d>0?" ↑":" ↓"):"";
@@ -2578,18 +2581,36 @@ function mvList(m){const all=MV.rows.rows,cnt={};all.forEach(x=>cnt[x.o.t]=(cnt[
   +(fl.slice(a,a+per).map(x=>`<tr><td class="c">${esc(x.o.c||"—")}</td><td class="t">${tgs(x.o.t)}</td><td>${esc(x.o.n)}</td></tr>`).join("")||`<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:22px">Sin resultados.</td></tr>`)
   +`</tbody></table></div><div class="mvft"><span>${fl.length?`Mostrando ${(a+1).toLocaleString("es")} a ${Math.min(a+per,fl.length).toLocaleString("es")} de ${fl.length.toLocaleString("es")}`:"0 registros"}</span>${pagerHtml(fl.length,MV.p,"data-mvp")}</div></div>`;
   const qi=$("mvq");if(MV.fq){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
-document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;MV.fq=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("mad"))MV.ad=e.target.open},true);
+let mvTok=0;
+async function mvAll(){const tok=++mvTok,L=MM.list,key=L.map(m=>m.id+":"+m.at).join("|");
+  if(!MV.all||MV.all.key!==key){$("mvd").innerHTML=`<div class="note">Cargando los registros de tus maestras…</div>`;
+    try{const rows=[];for(const m of L){const r=await masterRowsOf(m);if(tok!==mvTok)return;r.forEach(o=>rows.push({o,q:norm(o.c+" "+o.n+" "+m.name),m:m.name,mid:m.id}))}MV.all={key,rows}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
+  if(tok!==mvTok||MV.id)return;
+  if(MV.m&&!L.some(m=>m.id===MV.m))MV.m="";
+  const base=MV.m?MV.all.rows.filter(x=>x.mid===MV.m):MV.all.rows,cnt={};base.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
+  const fl=mvFilt(),per=10;MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/per)||1));
+  const ts=Object.keys(cnt),ar=k=>MV.s===k?(MV.d>0?" ↑":" ↓"):"",a=(MV.p-1)*per;
+  $("mvd").innerHTML=`<div class="mvt"><div class="mvf"><input class="in" id="mvq" type="search" placeholder="Buscar por código, descripción o maestra" value="${esc(MV.q)}" autocomplete="off">${L.length>1?`<select class="in" id="mvm_sel" style="flex:none;width:auto;max-width:220px" aria-label="Maestra"><option value="">Todas las maestras</option>${L.map(m=>`<option value="${esc(m.id)}"${MV.m===m.id?" selected":""}>${esc(m.name)}</option>`).join("")}</select>`:""}<button class="btn alt sm" data-mvx="1">Descargar Excel</button></div>
+  <div class="mvf" style="padding-top:0">${ts.length>1?`<button class="mvp" data-mvt="" aria-pressed="${!MV.t}">Todos · ${base.length.toLocaleString("es")}</button>`+ts.map(t=>`<button class="mvp" data-mvt="${esc(t)}" aria-pressed="${MV.t===t}">${esc(t)} · ${cnt[t].toLocaleString("es")}</button>`).join(""):""}</div>
+  <div class="mvw"><table><thead><tr><th><button data-mvs="c">Código${ar("c")}</button></th><th>Tipo</th><th><button data-mvs="n">Descripción${ar("n")}</button></th><th><button data-mvs="m">Maestra${ar("m")}</button></th></tr></thead><tbody>`
+  +(fl.slice(a,a+per).map(x=>`<tr><td class="c">${esc(x.o.c||"—")}</td><td class="t">${tgs(x.o.t)}</td><td>${esc(x.o.n)}</td><td class="mn">${esc(x.m)}</td></tr>`).join("")||`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:22px">Sin resultados.</td></tr>`)
+  +`</tbody></table></div><div class="mvft"><span>${fl.length?`Mostrando ${(a+1).toLocaleString("es")} a ${Math.min(a+per,fl.length).toLocaleString("es")} de ${fl.length.toLocaleString("es")}`:"0 registros"}</span>${pagerHtml(fl.length,MV.p,"data-mvp")}</div></div>`;
+  const qi=$("mvq");if(MV.fq&&qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+function mvRefresh(){if(MV.id){const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}else if(MV.all)mvAll()}
+document.addEventListener("change",e=>{if(e.target.id==="mvm_sel"){MV.m=e.target.value;MV.t="";MV.p=1;MV.fq=0;mvAll()}});
+document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;MV.fq=1;mvRefresh()}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp],[data-mvadd],[data-mvt],[data-mvs],[data-mvx]");if(!b)return;MV.fq=0;
   if(b.dataset.mvadd){MV.add=!MV.add&&!cmp.mp.length;if(!MV.add)cmp.mp.length=0;renderMaest()}
-  else if(b.dataset.mvt!==undefined){MV.t=b.dataset.mvt;MV.p=1;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}
-  else if(b.dataset.mvs){const k=b.dataset.mvs;if(MV.s===k)MV.d=-MV.d;else{MV.s=k;MV.d=1}const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}
-  else if(b.dataset.mvx){if(!MV.rows||typeof XLSX==="undefined"){toast("Espera a que carguen los registros");return}const m=MM.list.find(x=>x.id===MV.id),ws=XLSX.utils.aoa_to_sheet([["Código","Tipo","Descripción"],...mvFilt().map(x=>[x.o.c,x.o.t,x.o.n])]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Maestra");XLSX.writeFile(wb,String(m.name).replace(/[^\p{L}\p{N} ._-]/gu,"")+".xlsx")}
+  else if(b.dataset.mvt!==undefined){MV.t=b.dataset.mvt;MV.p=1;mvRefresh()}
+  else if(b.dataset.mvs){const k=b.dataset.mvs;if(MV.s===k)MV.d=-MV.d;else{MV.s=k;MV.d=1}mvRefresh()}
+  else if(b.dataset.mvx){if(!(MV.id?MV.rows:MV.all)||typeof XLSX==="undefined"){toast("Espera a que carguen los registros");return}const m=MV.id?MM.list.find(x=>x.id===MV.id):{name:"Maestras"},ws=XLSX.utils.aoa_to_sheet([["Código","Tipo","Descripción","Maestra"],...mvFilt().map(x=>[x.o.c,x.o.t,x.o.n,x.m||m.name])]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Maestra");XLSX.writeFile(wb,String(m.name).replace(/[^\p{L}\p{N} ._-]/gu,"")+".xlsx")}
   else if(b.dataset.mvo){MV.id=b.dataset.mvo;MV.q="";MV.t="";MV.s="c";MV.d=1;MV.p=1;renderMaest()}
-  else if(b.dataset.mvback){MV.id=null;MV.rows=null;mvMsg("");renderMaest()}
+  else if(b.dataset.mvback){MV.id=null;MV.rows=null;MV.t="";MV.p=1;mvMsg("");renderMaest()}
   else if(b.dataset.mvd){MV.del=b.dataset.mvd;renderMaest()}
   else if(b.dataset.mvno){MV.del="";renderMaest()}
-  else if(b.dataset.mvdok){const id=b.dataset.mvdok;MV.del="";await mmDel(id);renderMaest();toast("Maestra eliminada")}
-  else if(b.dataset.mvp&&!b.disabled){MV.p=+b.dataset.mvp;const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}});
+  else if(b.dataset.mvdok){const id=b.dataset.mvdok;MV.del="";await mmDel(id);MV.all=null;renderMaest();toast("Maestra eliminada")}
+  else if(b.dataset.mvp&&!b.disabled){MV.p=+b.dataset.mvp;mvRefresh()}});
 (()=>{const V=$("v-maestras");V.onchange=$("cmap").onchange;V.onclick=$("cmap").onclick;
   V.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
   const _c=cmapR;cmapR=function(){_c();if(!V.hidden&&!MV.id)renderMaest()};
