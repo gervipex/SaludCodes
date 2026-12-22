@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 18 dic 2026 (17:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 22 dic 2026 (16:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1791,7 +1791,7 @@ function goHtml(){if(cmp.out.length||!cmp.srcs.length)return"";
   const hd=(o,a)=>a.map(j=>o.S.head[j]||("Columna "+(j+1))).join(" + ")||"—";
   const L=cmp.srcs.map(o=>`<div class="gol"><b>${esc(o.name)}</b> · ${o.S.rows.length.toLocaleString("es")} filas<span>Código: <i>${esc(hd(o,o.cs))}</i> · Descripción: <i>${esc(hd(o,o.ds))}</i> · Tipo: <i>${o.ti>=0?esc(o.S.head[o.ti]||"columna "+(o.ti+1)):"sin columna de tipo"}</i></span></div>`).join("");
   const why=!SR.length?"Falta elegir al menos una columna de código o de descripción.":!dest?"Falta elegir dónde buscar: marca una maestra o sube un archivo.":"";
-  return `<section class="xp gobar"><div class="xph"><span class="xpt">Listo</span><div><b>Revisa y cruza</b><small>Escoge arriba las columnas, el tipo y marca dónde quieres buscar (nada viene marcado). El cruce empieza cuando tú lo pidas.</small></div></div>${L}<div class="gob"><span class="meta">Buscando en: <b>${selSrc().map(m=>esc(m.name)).concat(RR.map(o=>esc(o.name))).join(" → ")||"—"}</b></span><button class="btn" data-cgo="1"${why?" disabled":""}>Cruzar ahora</button></div>${why?`<div class="meta" style="margin-top:6px">${why}</div>`:""}</section>`}
+  return `<section class="xp gobar"><div class="xph"><span class="xpt">Listo</span><div><b>Revisa y cruza</b><small>Escoge arriba las columnas, el tipo y marca dónde quieres buscar (nada viene marcado). El cruce empieza cuando tú lo pidas.</small></div></div>${L}<div class="gob"><span class="meta">Buscando en: <b>${selSrc().map(m=>esc(m.name)).concat(RR.map(o=>esc(o.name))).join(" → ")||"—"}</b></span><button class="btn" data-cgo="1"${why?" disabled":""}>Cruzar ahora</button></div><div class="gob" style="margin-top:8px"><span class="meta">¿Sin elegir nada? La app detecta las columnas, busca en <b>Mi matriz y todas tus maestras</b> y te descarga el Excel con el resultado.</span><button class="btn" data-cauto="1">Cruzar con todo y descargar</button></div>${cmp.msg?`<div class="meta" style="margin-top:6px">${esc(cmp.msg)}</div>`:""}${why?`<div class="meta" style="margin-top:6px">${why}</div>`:""}</section>`}
 function cmapR(){
   onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const up=(id,t,sub)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}">${UP}<b>${t}</b><span>${sub||"Arrastra aquí tus archivos Excel o toca para elegirlos"}</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,
@@ -1828,6 +1828,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
   renderCard(s,+t.dataset.i);autoCross()};
 $("cmap").onclick=async e=>{
   if(e.target.closest("[data-cgo]")){cmp.go=true;autoCross();return}
+  if(e.target.closest("[data-cauto]")){cmp.srcs.forEach(o=>{if(!o.cs.length&&!o.ds.length&&o.sug){o.cs=[...o.sug.cs];o.ds=[...o.sug.ds];if(o.ti<0)o.ti=o.sug.ti}});if(!cmp.srcs.some(o=>o.cs.length||o.ds.length)){cmp.msg="No pude detectar columnas de código ni de descripción. Márcalas arriba y pulsa «Cruzar ahora».";cmapR();return}MM.sel=new Set(srcItems().filter(s=>s.id!=="__mx"||repo.length).map(s=>s.id));mmSel();cmp.msg="";cmp.go=true;cmp.autoDl=true;cmapR();autoCross();return}
   const ob=e.target.closest("[data-only]");if(ob){cmp.only=ob.dataset.only||null;onlyEnforce();cmapR();autoCross();return}
   const pc=e.target.closest(".pkc");
   if(pc){const w=pc.closest(".pkw"),o=cmp[w.dataset.s][+w.dataset.i];toggle(o,(pc.dataset.pg||pc.dataset.pj).split(",").map(Number));renderCard(w.dataset.s,+w.dataset.i);autoCross();return}
@@ -1888,6 +1889,7 @@ async function runCmp(quiet,first){
     }}
   guardDup(cmp.out);if(!quiet||first)cmp.col=true;applyReview(snap);cmp.ran=true;cmp.cf=pcf||(cmp.out.some(x=>!isOk(x))?"pend":"Todos");
   pg.hidden=true;const ok=cmp.out.filter(x=>x.hr).length;$("cmsg").textContent="";cres();
+  if(cmp.autoDl){cmp.autoDl=false;const bt=document.querySelector('[data-act="dl"]');if(bt)setTimeout(()=>bt.click(),200)}
   if(kmap){toast("Se conservaron "+nKeep.toLocaleString("es")+" líneas que ya tenían homólogo. Se buscaron "+nNew.toLocaleString("es")+" sin homólogo en las fuentes elegidas.")}
   else if(!quiet||first)toast("🔗 Cruce listo: "+cmp.out.filter(isOk).length.toLocaleString("es")+" confirmadas, "+cmp.out.filter(x=>!isOk(x)).length.toLocaleString("es")+" por revisar"+(cmp.dups.length?" · "+cmp.dups.length+" repetidas omitidas":""));if(ok&&!quiet&&!first)confetti();
 }
