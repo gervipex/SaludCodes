@@ -1139,7 +1139,7 @@ body.glass .sb *{text-shadow:none}
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (19:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (19:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2986,7 +2986,7 @@ function renderMaest(){if(!$("mvl"))return;
   $("mvh").innerHTML=RO?"":`<button class="btn" data-mvadd="1">${addOpen?"Cerrar":"+ Agregar maestra"}</button>`;
   $("mvl").innerHTML=(addOpen?maestAddHtml():"")+(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")+`<div class="mkp"><div class="mk"><small>Maestras</small><b>${L.length}</b></div><div class="mk"><small>Códigos</small><b>${tot.toLocaleString("es")}</b></div><div class="mk"><small>Tipos cubiertos</small><b>${cov} de 6</b></div><div class="mk"><small>Última carga</small><b>${last?fd(last):"—"}</b></div></div>
    <div class="mgr"><div class="mk"><h3>Códigos por tipo</h3><div class="mdn">${svg||`<svg width="124" height="124" viewBox="0 0 120 120" role="img" aria-label="Sin datos"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--head)" stroke-width="18"/><text x="60" y="64" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">0</text></svg><div class="mlg"><span>Aún no hay códigos</span></div>`}</div></div><div class="mk"><h3>Tamaño de cada maestra</h3>${bars}${miss.length?`<small>Falta una maestra de: ${miss.map(esc).join(", ")}</small>`:""}</div></div>${L.length&&!RO?`<details class="mad"${MV.ad?" open":""}><summary>Administrar maestras</summary>${L.map(m=>`<div class="mrow" style="align-items:center"><span class="md"><b>${esc(m.name)}</b> <small class="meta">· ${m.n.toLocaleString("es")} códigos · subida ${fd(m.at)}</small></span>${MV.del===m.id?`<span>¿Eliminar? <button class="btn sm" data-mvdok="${m.id}">Sí</button> <button class="btn alt sm" data-mvno="1">No</button></span>`:`<button class="btn alt sm" data-mvd="${m.id}" aria-label="Eliminar maestra">🗑 Eliminar</button>`}</div>`).join("")}</details>`:""}`+(L.length?"":`<div class="note">Todavía no hay maestras.${RO?"":" Pulsa «Agregar maestra» para subir la primera."}</div>`)
-  if(L.length)mvAll();else $("mvd").innerHTML=""}
+  if(L.length){if(MV.all||MV.want)mvAll();else $("mvd").innerHTML=`<div class="note" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>Para que esta pantalla abra al instante, los registros de las maestras se leen solo cuando los necesitas.</span><button class="btn" data-mvload="1">Ver y buscar en todos los registros</button></div>`}else $("mvd").innerHTML=""}
 async function renderMV(m){
   $("mvh").innerHTML="";
   const fd=t=>t?new Date(t).toLocaleDateString("es",{day:"2-digit",month:"short",year:"numeric"}):"";
@@ -3036,7 +3036,8 @@ function mvDraw(){const L=MM.list;if(MV.id||!MV.all)return;
 function mvRefresh(){if(MV.id){const m=MM.list.find(x=>x.id===MV.id);if(m&&MV.rows)mvList(m)}else if(MV.all)mvAll()}
 document.addEventListener("change",e=>{if(e.target.id==="mvm_sel"){MV.m=e.target.value;MV.t="";MV.p=1;MV.fq=0;mvAll()}});
 document.addEventListener("input",e=>{if(e.target.id==="mvq"){MV.q=e.target.value;MV.p=1;MV.fq=1;clearTimeout(MV.dt);MV.dt=setTimeout(mvRefresh,180)}});
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp],[data-mvadd],[data-mvt],[data-mvs],[data-mvx]");if(!b)return;MV.fq=0;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-mvo],[data-mvback],[data-mvd],[data-mvdok],[data-mvno],[data-mvp],[data-mvadd],[data-mvload],[data-mvt],[data-mvs],[data-mvx]");if(!b)return;MV.fq=0;
+  if(b.dataset.mvload){MV.want=1;renderMaest();return}
   if(b.dataset.mvadd){MV.add=!MV.add&&!cmp.mp.length;if(!MV.add)cmp.mp.length=0;renderMaest()}
   else if(b.dataset.mvt!==undefined){MV.t=b.dataset.mvt;MV.p=1;mvRefresh()}
   else if(b.dataset.mvs){const k=b.dataset.mvs;if(MV.s===k)MV.d=-MV.d;else{MV.s=k;MV.d=1}mvRefresh()}
