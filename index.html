@@ -1139,7 +1139,7 @@ body.glass .sb *{text-shadow:none}
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (18:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (19:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2997,8 +2997,8 @@ async function renderMV(m){
 function mvSrc(){return MV.id?MV.rows.rows:MV.all.rows}
 function mvFilt(){const q=norm(MV.q).split(/\s+/).filter(Boolean);let fl;
   const k=MV.s,d=MV.d,src=mvSrc(),sk=(MV.id||"*")+"|"+k+"|"+d+"|"+src.length;MV.sc=MV.sc||{};let so=MV.sc[sk];
-  if(!so){const C=new Intl.Collator("es",{numeric:k!=="m"&&k!=="n"});const g=k==="m"?x=>String(x.m):k==="n"?x=>String(x.o.n):x=>String(x.o.c);MV.sc={};so=MV.sc[sk]=src.slice().sort((a,b)=>d*C.compare(g(a),g(b)))}
-  if(!MV.id&&MV.m)fl=so.filter(x=>x.mid===MV.m);else fl=so;if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>q.every(w=>x.q.includes(w)));return fl}
+  if(!so){const kk="_k"+k,g=k==="m"?x=>String(x.m).toLowerCase():k==="n"?x=>String(x.o.n).toLowerCase():x=>{const s=String(x.o.c);return/^\d{1,15}$/.test(s)?s.padStart(16,"0"):s.toLowerCase().replace(/\d+/g,z=>z.length<16?z.padStart(16,"0"):z)};MV.sc={};const arr=src.slice();for(let i=0;i<arr.length;i++){const x=arr[i];if(x[kk]===undefined)x[kk]=g(x)}so=MV.sc[sk]=arr.sort((a,b)=>a[kk]<b[kk]?-d:a[kk]>b[kk]?d:0)}
+  if(!MV.id&&MV.m)fl=so.filter(x=>x.mid===MV.m);else fl=so;if(MV.t)fl=fl.filter(x=>x.o.t===MV.t);if(q.length)fl=fl.filter(x=>{const s=x.q||(x.q=norm(x.o.c+" "+x.o.n+" "+(x.m||"")));return q.every(w=>s.includes(w))});return fl}
 function mvList(m){const all=MV.rows.rows,cnt={};all.forEach(x=>cnt[x.o.t]=(cnt[x.o.t]||0)+1);
   const fl=mvFilt(),per=10;MV.p=Math.max(1,Math.min(MV.p,Math.ceil(fl.length/per)||1));
   const ts=Object.keys(cnt),ar=k=>MV.s===k?(MV.d>0?" ↑":" ↓"):"";
@@ -3016,10 +3016,11 @@ async function mvAll(){const tok=++mvTok,L=MM.list,key=L.map(m=>m.id+":"+m.at).j
     try{const parts=new Array(L.length);let nxt=0,fin=0;
       const draw=()=>{const rows=[].concat(...Array.from(parts,x=>x||[]));MV.sc={};MV.all={key:fin<L.length?"~":key,rows,prog:fin<L.length?fin+" de "+L.length:""};mvDraw()};
       const w=async()=>{while(nxt<L.length){const k=nxt++,m=L[k],r=await masterLight(m);if(tok!==mvTok)return;
-        parts[k]=r.map(o=>({o,q:norm(o.c+" "+o.n+" "+m.name),m:m.name,mid:m.id}));fin++;if(fin<L.length&&!MV.id)draw()}};
+        parts[k]=r.map(o=>({o,q:"",m:m.name,mid:m.id}));fin++;if(fin<L.length&&!MV.id)draw()}};
       await Promise.all(Array.from({length:Math.min(2,L.length)},w));if(tok!==mvTok)return;
-      MV.sc={};MV.all={key,rows:[].concat(...parts)}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
+      MV.sc={};MV.all={key,rows:[].concat(...parts)};{const rs=MV.all.rows;let i=0;const step=()=>{if(tok!==mvTok||MV.all.rows!==rs)return;const t=performance.now();while(i<rs.length&&performance.now()-t<10){const x=rs[i++];if(!x.q)x.q=norm(x.o.c+" "+x.o.n+" "+(x.m||""))}if(i<rs.length)setTimeout(step,16)};setTimeout(step,400)}}catch(e){if(tok===mvTok)$("mvd").innerHTML=`<div class="note">No se pudieron leer las maestras: ${esc(e&&e.message||"revisa tu conexión")}</div>`;return}}
   if(tok!==mvTok||MV.id)return;
+  await new Promise(r=>setTimeout(r,30));if(tok!==mvTok||MV.id)return;
   mvDraw()}
 function mvDraw(){const L=MM.list;if(MV.id||!MV.all)return;
   if(MV.m&&!L.some(m=>m.id===MV.m))MV.m="";
