@@ -1074,7 +1074,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (10:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (11:15)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1741,7 +1741,7 @@ const rd=(r,i)=>i>=0&&r[i]!=null?String(r[i]).trim():"";
 const exH=a=>a&&a.length?'<div class="meta">'+a.map(([h,v])=>esc(h)+": "+esc(v)).join(" · ")+"</div>":"";
 const exT=a=>(a||[]).map(([h,v])=>h+": "+v).join(" | ");
 function build(o){const A=o.sheets[o.sn],w=Math.max(1,...A.slice(0,60).map(r=>(r||[]).length));
-  const head=Array.from({length:w},(_,j)=>{const parts=[];for(let k=o.hr;k<=o.hr+o.sub&&k<A.length;k++){const v=String((A[k]||[])[j]||"").trim();if(v&&parts[parts.length-1]!==v)parts.push(v)}return parts.join(" · ")||"Columna "+(j+1)});
+  const head=Array.from({length:w},(_,j)=>{const parts=[];for(let k=o.hr;k<=o.hr+o.sub&&k<A.length;k++){const v=String((A[k]||[])[j]||"").trim();if(v&&norm(parts[parts.length-1]||"")!==norm(v))parts.push(v)}return parts.join(" · ")||"Columna "+(j+1)});
   const rows=[];for(let i=o.hr+o.sub+1;i<A.length;i++){const r=A[i]||[];if(r.some(v=>String(v).trim()!==""))rows.push(head.map((_,j)=>String(r[j]==null?"":r[j]).trim()))}
   o.S={head,rows}}
 function jd(o,r){const P=[];let z="";for(const j of o.ds){const v=String(r[j]==null?"":r[j]).trim();if(!v)continue;const w=norm(v);if(z.includes(w))continue;P.push(v);z+=" "+w}return P.join(" ")}
@@ -1751,6 +1751,7 @@ function cols(o){const H=o.S.head,t=h=>norm(h);
   if(o.cs.length>1){const g=o.cs.filter(j=>/ref|clave|invima|registro|expediente|sku/.test(t(H[j])));if(g.length)o.cs=g}
   if(!o.cs.length){let best=-1,sc=0;H.forEach((h,j)=>{const V=o.S.rows.slice(0,60).map(r=>r[j]).filter(Boolean);if(V.length<5)return;const ok=V.filter(v=>v.length<=24&&/\d/.test(v)&&!/\s{2,}/.test(v)&&v.split(/\s+/).length<=3).length/V.length,u=new Set(V).size/V.length,s=ok*u;if(ok>=.8&&u>=.8&&s>sc){sc=s;best=j}});if(best>=0)o.cs=[best]}
   {const R=o.S.rows.slice(0,400);if(R.length>=8)o.cs=o.cs.filter(j=>{const V=R.map(r=>r[j]).filter(Boolean);if(V.length<8)return true;const u=new Set(V).size;return u>3&&u/V.length>=.2})}
+  if(o.cs.length>1){const R=o.S.rows.slice(0,400),uq=j=>{const V=R.map(r=>r[j]).filter(Boolean);return V.length?new Set(V).size/V.length:0};o.cs=o.cs.map(j=>[j,uq(j)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0])}
   o.ti=H.findIndex((h,j)=>!o.cs.includes(j)&&/(^|[^a-z])tipo([^a-z]|$)/.test(t(h)));if(o.ti>=0)cmp.same=true;
   o.ds=[];H.forEach((h,j)=>{if(!o.cs.includes(j)&&j!==o.ti&&/descrip|nombre|servicio|procedimiento|producto|medicamento|insumo|tecnolog/.test(t(h)))o.ds.push(j)});
   if(!o.ds.length){let best=-1,len=-1;H.forEach((h,j)=>{if(o.cs.includes(j)||j===o.ti)return;const l=o.S.rows.slice(0,20).reduce((a,r)=>a+r[j].length,0);if(l>len){len=l;best=j}});if(best>=0)o.ds=[best]}
@@ -1758,7 +1759,9 @@ function cols(o){const H=o.S.head,t=h=>norm(h);
 function gs(o){const A=o.sheets[o.sn],cnt=r=>new Set((r||[]).map(v=>String(v).trim()).filter(Boolean)).size;
   let hr=0;{const N=[];for(let i=0;i<Math.min(A.length,25);i++)N.push(cnt(A[i]));const mx=Math.max(0,...N);for(let i=0;i<N.length;i++){if(N[i]>=2&&N[i]>=Math.ceil(mx*.6)){hr=i;break}}}
   const txt=r=>{const v=(r||[]).map(x=>String(x).trim()).filter(Boolean);return v.length>=2&&v.filter(x=>isNaN(+x.replace(/[.,\s]/g,""))).length>=v.length*.8};
-  o.hr=hr;o.sub=(o.hm[o.sn]&&o.hm[o.sn].has(hr)&&txt(A[hr+1]))?1:0;build(o);cols(o)}
+  o.hr=hr;o.sub=(o.hm[o.sn]&&o.hm[o.sn].has(hr)&&txt(A[hr+1]))?1:0;
+  if(!o.sub){const a=A[hr]||[],b=A[hr+1]||[];let ne=0,eq=0;a.forEach((v,j)=>{const x=norm(String(v)),y=norm(String(b[j]==null?"":b[j]));if(x&&y){ne++;if(x===y)eq++}});if(eq>=2&&eq>=ne*.6)o.sub=1}
+  build(o);cols(o)}
 async function loadBook(f){
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),o={name:f.name,sheets:{},hm:{}};
   wb.SheetNames.forEach(sn=>{const ws=wb.Sheets[sn];if(!ws||!ws["!ref"])return;const rg=XLSX.utils.decode_range(ws["!ref"]);
@@ -1785,6 +1788,7 @@ function picker(o,at){
     else{r1+=`<th${o.sub>=1?' rowspan="2"':""}>${btn(j,a||b||"Columna "+(j+1))}</th>`;j++}}
   return `<div class="pkw" ${at}><table class="pk"><tr>${r1}</tr>${r2?`<tr>${r2}</tr>`:""}</table></div>`}
 function qsel(o,k,i,at,H,sn){const opt=(sel)=>`<option value="">Elige la columna…</option>`+H.map((x,j)=>`<option value="${j}"${sel===j?" selected":""}>${esc(x||"Columna "+(j+1))}</option>`).join("");
+  const rep=(()=>{const j=o.cs[0];if(j===undefined)return"";const V=o.S.rows.slice(0,1000).map(r=>r[j]).filter(Boolean);if(V.length<8)return"";const u=new Set(V).size;return u/V.length<.5?`<div class="note" style="margin:8px 0 0;background:#fdecea;border-color:#f3b5ad;color:#7a1f14">⚠ La columna <b>${esc(H[j]||"Columna "+(j+1))}</b> solo tiene ${u.toLocaleString("es")} valores distintos en ${V.length.toLocaleString("es")} filas: no parece un código de producto. Elige otra en <b>Código</b>.</div>`:""})();
   const more=a=>a.length>1?`<small class="meta"> +${a.length-1} más (en Ajustar)</small>`:"";
   const rows=o.S.rows.slice(0,3),cj=o.cs[0],dj=o.ds[0],tj=o.ti;
   const pv=(cj!==undefined||dj!==undefined)?`<div class="pkw" style="margin-top:8px"><table class="pk"><tr>${cj!==undefined?`<th>${esc(H[cj])}</th>`:""}${dj!==undefined?`<th>${esc(H[dj])}</th>`:""}${tj>=0?`<th>${esc(H[tj])}</th>`:""}</tr>${rows.map(r=>`<tr>${cj!==undefined?`<td>${esc(String(r[cj]||""))}</td>`:""}${dj!==undefined?`<td>${esc(String(r[dj]||"").slice(0,80))}</td>`:""}${tj>=0?`<td>${esc(String(r[tj]||""))}</td>`:""}</tr>`).join("")}</table></div>`:"";
@@ -1793,7 +1797,7 @@ function qsel(o,k,i,at,H,sn){const opt=(sel)=>`<option value="">Elige la columna
    +`<label>Código${more(o.cs)}<select ${at} data-k="qcs">${opt(o.cs[0])}</select></label>`
    +`<label>Descripción${more(o.ds)}<select ${at} data-k="qds">${opt(o.ds[0])}</select></label>`
    +`<label>Tipo<select ${at} data-k="qti"><option value="-1">Sin columna: lo deduzco</option>${H.map((x,j)=>`<option value="${j}"${o.ti===j?" selected":""}>${esc(x||"Columna "+(j+1))}</option>`).join("")}</select></label></div>`
-   +(!(o.cs.length||o.ds.length)?`<div class="note" style="margin:8px 0 0">Elige al menos la columna de código o la de descripción.<button class="chip" ${at} data-sug="1" style="margin-left:8px">Probar detección automática</button></div>`:"")+pv+`</div>`}
+   +(!(o.cs.length||o.ds.length)?`<div class="note" style="margin:8px 0 0">Elige al menos la columna de código o la de descripción.<button class="chip" ${at} data-sug="1" style="margin-left:8px">Probar detección automática</button></div>`:"")+rep+pv+`</div>`}
 function cardIn(o,k,i){
   const typ=k==="rfs",at=`data-s="${k}" data-i="${i}"`,sn=Object.keys(o.sheets),A=o.sheets[o.sn],H=o.S.head,role=o.role||"ds";
   const ro=Array.from({length:Math.min(A.length,15)},(_,q)=>`<option value="${q}"${q===o.hr?" selected":""}>Fila ${q+1}: ${esc((A[q]||[]).filter(v=>String(v).trim()).slice(0,3).join(" | ").slice(0,36)||"vacía")}</option>`).join("");
