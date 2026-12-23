@@ -889,6 +889,9 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .fb details.adj{margin-top:12px;padding:10px 14px;border:1px dashed #cfd9d3;border-radius:12px;background:#fafcfb}
 .fb details.adj>summary{font-size:.95rem}
 .qs .pk td,.qs .pk th{padding:6px 10px;font-size:.88rem}
+
+.mmi{flex-wrap:wrap}.mmi .mcfg{order:5;flex-basis:100%}.mcfg{grid-column:1/-1;margin:6px 0 2px;padding:8px 12px;border:1px dashed #cfd9d3;border-radius:10px;background:#fafcfb}.mcfg>summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--green)}
+.mcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}.mcg label{display:flex;flex-direction:column;gap:4px;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#5b6b63}.mcg select{min-height:42px;padding:8px 12px;font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0;border:1.5px solid #cfd9d3;border-radius:10px;background:#fff;color:#16261e}
 </style>
 </head>
 <body>
@@ -1074,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (11:15)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (11:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1840,7 +1843,7 @@ function cmapR(){
   const IM='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',IA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
   const src=panel("xsrc","Qué busco","Archivo a homologar","Las líneas con descripción que quieres homologar",up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivo a homologar")+cd(cmp.srcs,"srcs"));
   const items=srcItems(),canAdd=!RO,tt=x=>Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo";
-  const mlist=`<div class="mpa" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-msall="1">Marcar todas</button><button class="btn alt sm" data-msall="0">Quitar todas</button></div><div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label><span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span></div>`).join("")}</div>`
+  const mlist=`<div class="mpa" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-msall="1">Marcar todas</button><button class="btn alt sm" data-msall="0">Quitar todas</button></div><div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label>${cfgUi(x)}<span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span></div>`).join("")}</div>`
    +(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")
 ;
   const where=panel("xrep","Dónde busco","Buscar homólogos en","Marca dónde buscar. Va en este orden: si en la primera hay una coincidencia segura, no sigue.",mlist+(RO?"":`<div class="mpa" style="margin:6px 0 0"><button class="btn alt sm" data-golink="maestras">Agregar o ver maestras</button></div>`));
@@ -1849,6 +1852,7 @@ function cmapR(){
    +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube el archivo y yo detecto la hoja, las columnas y el tipo. Tú revisas qué columnas usar, qué tipo buscar y dónde, y pulsas «Cruzar ahora».</div>`)
    +onlyHtml()+goHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
    +(rd2?`<div style="margin-top:12px"><button class="btn" data-act="run">↻ Volver a cruzar</button></div>`:"");updReady()}
+document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-mcfg]"))return;const id=t.dataset.mcfg,w=t.dataset.w;MM.cfg[id]=Object.assign({},MM.cfg[id]);MM.cfg[id][w]=t.value;if(MM.ixs)delete MM.ixs[id];if(id==="__mx")MM.mx=null;cmp.keep=false;cmapR();autoCross()});
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
 $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o){o.mtype=t.value;if(t.value==="__auto")cmapR()}return}
   if(t.dataset.dfix!=null){const[a,b]=t.dataset.dfix.split(","),o=cmp.mp[+a];if(o){o.dfix=o.dfix||{};o.dfix[+b]=t.value}return}
@@ -1991,6 +1995,11 @@ async function mmLoad(){
   MM.sel=new Set(first?(sv||["__mx",...MM.list.map(m=>m.id)]).filter(id=>id==="__mx"||MM.list.some(m=>m.id===id)):[...MM.sel].filter(id=>id==="__mx"||MM.list.some(m=>m.id===id)));
   if(first&&!sv)MM.sel.add("__mx");
   MM.loaded=true;if(typeof cmapR==="function")cmapR()}
+function cfgUi(x){if(!MM.sel.has(x.id))return"";const c=MM.cfg[x.id]||{};let ex=[];
+  if(x.id!=="__mx"){const m=(MM.list||[]).find(q=>q.id===x.id);if(m){if(!MM.exn[x.id]){exNames(m).then(()=>cmapR());return `<details class="mcfg" open><summary>Columnas de esta tabla</summary><small class="meta">Cargando columnas…</small></details>`}ex=MM.exn[x.id]}}
+  const sel=(w,opts,cur)=>`<select data-mcfg="${esc(x.id)}" data-w="${w}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===(cur||"")?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  const ret=x.id==="__mx"?[["","Código HAM (el de la matriz)"],["__par","Código que está entre paréntesis en la descripción"]]:[["","Código principal de la tabla"],...ex.map(n=>[n,n])];
+  return `<details class="mcfg"${c.ret||c.by?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>Código que devuelvo${sel("ret",ret,c.ret)}</label>${x.id==="__mx"?"":`<label>Buscar también por la columna${sel("by",[["","— solo el código principal —"],...ex.map(n=>[n,n])],c.by)}</label>`}</div></details>`}
 function srcItems(){const t={};repo.forEach(r=>{const k=tv(r);t[k]=(t[k]||0)+1});
   const all=[{id:"__mx",name:"Mi matriz",n:repo.length,types:t,mx:true},...MM.list];let ord=[];try{ord=JSON.parse(localStorage.getItem("sigcsMord")||"[]")}catch(e){}
   return all.map((x,i)=>[x,i]).sort((a,b)=>{const i=ord.indexOf(a[0].id),j=ord.indexOf(b[0].id);return((i<0?999:i)-(j<0?999:j))||a[1]-b[1]}).map(a=>a[0])}
@@ -2052,11 +2061,20 @@ async function masterRowsOf(m){let c=MM.cache.get(m.id);if(c&&c.at===m.at)return
   const rec=fixRec(await masterRecOf(m));
   if(!rec)return null;
   const rows=rec.rows.map(q=>{const r=mfix(q);const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3]||[];o.ex=r[4]||[];return o});MM.cache.set(m.id,{at:m.at,rows});return rows}
-async function mmGroup(m){const c=MM.ixs[m.id];if(c&&c.at===m.at)return c.g;const rows=await masterRowsOf(m);if(!rows)return null;
-  const g={id:m.id,label:m.name,cx:mkIndex(rows),types:new Set(Object.keys(m.types||{}))};MM.ixs[m.id]={at:m.at,g};return g}
+MM.cfg=MM.cfg||{};MM.exn=MM.exn||{};
+const cfgSig=id=>{const c=MM.cfg[id];return c?(c.ret||"")+"|"+(c.by||""):""};
+function applyCfg(rows,id){const c=MM.cfg[id];if(!c||(!c.ret&&!c.by))return rows;
+  return rows.map(r=>{let nc=r.c,ex=(r.ex||[]).slice(),ks=(r.ks||(r.k?[r.k]:[])).slice();
+    if(c.ret==="__par"){const m=/\(([0-9A-Za-z][0-9A-Za-z\-\/]{3,})\)\s*$/.exec(String(r.n||"")+" "+String(r.d||""));if(m){ex.push(["Código HAM",r.c]);nc=m[1];ks=[ncode(nc)]}}
+    else if(c.ret){const q=ex.find(a=>a[0]===c.ret);if(q&&String(q[1]).trim()){ex=ex.filter(a=>a!==q);ex.push(["Código principal anterior",r.c]);nc=String(q[1]).trim();ks=[ncode(nc)]}}
+    if(c.by){const q=(r.ex||[]).find(a=>a[0]===c.by);if(q&&String(q[1]).trim()){const k=ncode(q[1]);if(k&&!ks.includes(k))ks.push(k)}}
+    const o=idx({...r,c:nc,ex});o.ks=ks;return o})}
+async function exNames(m){if(MM.exn[m.id])return MM.exn[m.id];const rows=await masterRowsOf(m);const s=new Set();(rows||[]).slice(0,800).forEach(r=>(r.ex||[]).forEach(a=>s.add(a[0])));return MM.exn[m.id]=[...s]}
+async function mmGroup(m){const sg=cfgSig(m.id),c=MM.ixs[m.id];if(c&&c.at===m.at&&c.sg===sg)return c.g;let rows=await masterRowsOf(m);if(!rows)return null;rows=applyCfg(rows,m.id);
+  const g={id:m.id,label:m.name,cx:mkIndex(rows),types:new Set(Object.keys(m.types||{}))};MM.ixs[m.id]={at:m.at,g,sg};return g}
 async function srcGroups(extra){const G=[];
   for(const s of selSrc()){
-    if(s.id==="__mx"){const g=gctx();if(!MM.mx||MM.mx.src!==g){MM.mx={src:g,cx:mkIndex(repo.map(r=>({...r,s:"Mi matriz"})))}}G.push({id:s.id,label:"Mi matriz",cx:MM.mx.cx,types:new Set(Object.keys(s.types))})}
+    if(s.id==="__mx"){const g=gctx();if(!MM.mx||MM.mx.src!==g||MM.mx.sg!==cfgSig("__mx")){MM.mx={src:g,sg:cfgSig("__mx"),cx:mkIndex(applyCfg(repo.map(r=>({...r,s:"Mi matriz"})),"__mx"))}}G.push({id:s.id,label:"Mi matriz",cx:MM.mx.cx,types:new Set(Object.keys(s.types))})}
     else{const g=await mmGroup(s);if(g)G.push(g)}}
   if(extra&&extra.length)G.push({id:"__x",label:"Archivo de referencia",cx:mkIndex(extra),types:new Set(extra.map(r=>r.t))});
   return G}
