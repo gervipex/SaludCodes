@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (14:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (15:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1867,7 +1867,7 @@ function cmapR(){
   const mlist=`<div class="mpa" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-msall="1">Marcar todas</button><button class="btn alt sm" data-msall="0">Quitar todas</button></div><div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label>${cfgUi(x)}<span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span></div>`).join("")}</div>`
    +(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")
 ;
-  const where=panel("xrep","Dónde busco","Buscar homólogos en","Marca dónde buscar. Va en este orden: si en la primera hay una coincidencia segura, no sigue.",mlist+(RO?"":`<div class="mpa" style="margin:6px 0 0"><button class="btn alt sm" data-golink="maestras">Agregar o ver maestras</button></div>`));
+  const where=panel("xrep","Dónde busco","Buscar homólogos en","Marca dónde buscar. Va en este orden: si en la primera hay una coincidencia segura, no sigue.",mlist+(RO?"":`<div class="mpa" style="margin:6px 0 0"><button class="btn alt sm" data-golink="maestras">Agregar o ver maestras</button> <button class="btn alt sm" data-invima="1" title="Trae la lista oficial de medicamentos vigentes (INVIMA, datos.gov.co) y la guarda como maestra CUMS">⬇ Traer medicamentos del INVIMA</button></div>`));
   const rd2=isReady();
   $("cmap").innerHTML=stp3()+`<div class="xgrid two">${src+where}</div>`
    +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube el archivo y yo detecto la hoja, las columnas y el tipo. Tú revisas qué columnas usar, qué tipo buscar y dónde, y pulsas «Cruzar ahora».</div>`)
@@ -2052,6 +2052,25 @@ async function mmStore(rows,nm,prog){const old=MM.list.find(m=>m.name===nm),id=o
   else if(RO)MM.mem[id]=rows;else await dbPutRec({id:"mm:"+id,rows});
   const meta={id,name:nm,n:rows.length,at,types},i=MM.list.findIndex(m=>m.id===id);if(i>=0)MM.list[i]=meta;else MM.list.push(meta);
   MM.cache.delete(id);delete MM.ixs[id];MM.ix=null;MM.sel.add(id);await mmSaveList();return meta}
+const INV_URL="https://www.datos.gov.co/resource/i7cb-raxc.json";
+const INV_X={producto:"Producto",titular:"Titular",registrosanitario:"Registro sanitario",estadoregistro:"Estado del registro",fechaexpedicion:"Fecha de expedición",fechavencimiento:"Fecha de vencimiento",estadocum:"Estado del CUM",atc:"ATC",descripcionatc:"Descripción ATC",viaadministracion:"Vía de administración",concentracion:"Concentración",unidadmedida:"Unidad de medida",unidadreferencia:"Unidad de referencia",formafarmaceutica:"Forma farmacéutica",nombrerol:"Rol",tipo_rol:"Tipo de rol",principioactivo:"Principio activo",unidad:"Unidad",cantidad:"Cantidad",modalidad:"Modalidad",muestramedica:"Muestra médica",expediente:"Expediente"};
+async function invimaSync(btn){const msg=t=>{const e=$("cmsg");if(e)e.textContent=t};
+  if(btn)btn.disabled=true;const all=[];let off=0;const PG=50000;
+  try{for(;;){msg("Trayendo medicamentos del INVIMA… "+all.length.toLocaleString("es"));
+      const r=await fetch(INV_URL+"?$limit="+PG+"&$offset="+off+"&$order=:id");if(!r.ok)throw new Error("datos.gov.co respondió "+r.status);
+      const J=await r.json();if(!Array.isArray(J))throw new Error("respuesta inesperada");all.push(...J);if(J.length<PG)break;off+=PG;if(off>400000)break}
+    if(!all.length)throw new Error("la lista llegó vacía");
+    const seen=new Set(),rows=[];
+    for(const q of all){const e=String(q.expedientecum||q.expediente||"").trim(),c=String(q.consecutivocum||"").trim();if(!e)continue;
+      const cum=c?e+"-"+c.replace(/^0+(?=\d)/,""):e,n=String(q.descripcioncomercial||q.producto||"").trim();if(seen.has(cum))continue;seen.add(cum);
+      const ex=[];Object.keys(q).forEach(k=>{if(k[0]===":"||["expedientecum","consecutivocum","descripcioncomercial"].includes(k))return;const v=q[k];if(v==null||v==="")return;ex.push([INV_X[k]||k,typeof v==="object"?JSON.stringify(v):String(v)])});
+      rows.push(["CUMS",cum,n,[ncode(cum)],ex])}
+    msg("Guardando "+rows.length.toLocaleString("es")+" códigos…");
+    const m=await mmStore(rows,"INVIMA - Medicamentos vigentes (datos.gov.co)",p=>msg("Subiendo a la base de datos… "+p+" %"));
+    msg("");toast("Listo: "+rows.length.toLocaleString("es")+" medicamentos del INVIMA guardados");cmapR();autoCross();return m
+  }catch(e){msg("No pude traer la lista del INVIMA: "+(e&&e.message||"sin conexión")+". Puedes descargarla desde datos.gov.co y subirla como maestra.");return null}
+  finally{if(btn)btn.disabled=false}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-invima]");if(b)invimaSync(b)});
 async function saveMaster(o){subColFix(o);const S=o.S,rows=[],seen=new Set();let k=0,dup=0,skip=0;
   const auto=o.mtype==="__auto",ad=auto?autoDet(o):null,fixed=o.mtype&&o.mtype!=="__col"&&!auto?o.mtype:"";
   for(let ri=0;ri<S.rows.length;ri++){const r=S.rows[ri],cl=o.cs.map(j=>r[j]).filter(Boolean),n=jd(o,r);
