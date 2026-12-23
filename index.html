@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (12:00)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (12:15)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1998,9 +1998,9 @@ async function mmLoad(){
 function cfgUi(x){if(!MM.sel.has(x.id))return"";const c=MM.cfg[x.id]||{};let ex=[];
   if(x.id!=="__mx"){const m=(MM.list||[]).find(q=>q.id===x.id);if(m){if(!MM.exn[x.id]){exNames(m).then(()=>cmapR());return `<details class="mcfg" open><summary>Columnas de esta tabla</summary><small class="meta">Cargando columnas…</small></details>`}ex=MM.exn[x.id]}}
   const sel=(w,opts,cur)=>`<select data-mcfg="${esc(x.id)}" data-w="${w}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===(cur||"")?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
-  const ret=x.id==="__mx"?[["","Código HAM (el de la matriz)"],["__par","Código que está entre paréntesis en la descripción"]]:[["","Código principal de la tabla"],...ex.map(n=>[n,n])];
+  const cod=x.id==="__mx"?[["","Código HAM (el de la matriz)"],["__par","Código que está entre paréntesis en la descripción"]]:[["","Código principal de la tabla"],...ex.map(n=>[n,n])];
   const dsc=x.id==="__mx"?[["","Descripción de la matriz"],["__d","Detalle de la matriz"]]:[["","Descripción principal de la tabla"],...ex.map(n=>[n,n])];
-  return `<details class="mcfg"${c.ret||c.by||c.desc?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>1 · Buscar por código en${x.id==="__mx"?`<select disabled><option>Código de la matriz</option></select>`:sel("by",[["","Código principal de la tabla"],...ex.map(n=>[n,n])],c.by)}</label><label>2 · Buscar por descripción en${sel("desc",dsc,c.desc)}</label><label>Código que devuelvo${sel("ret",ret,c.ret)}</label></div></details>`}
+  return `<details class="mcfg"${c.by||c.desc?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>Código: busco y devuelvo esta columna${sel("by",cod,c.by)}</label><label>Descripción: busco con esta columna${sel("desc",dsc,c.desc)}</label></div></details>`}
 function srcItems(){const t={};repo.forEach(r=>{const k=tv(r);t[k]=(t[k]||0)+1});
   const all=[{id:"__mx",name:"Mi matriz",n:repo.length,types:t,mx:true},...MM.list];let ord=[];try{ord=JSON.parse(localStorage.getItem("sigcsMord")||"[]")}catch(e){}
   return all.map((x,i)=>[x,i]).sort((a,b)=>{const i=ord.indexOf(a[0].id),j=ord.indexOf(b[0].id);return((i<0?999:i)-(j<0?999:j))||a[1]-b[1]}).map(a=>a[0])}
@@ -2064,14 +2064,13 @@ async function masterRowsOf(m){let c=MM.cache.get(m.id);if(c&&c.at===m.at)return
   const rows=rec.rows.map(q=>{const r=mfix(q);const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3]||[];o.ex=r[4]||[];return o});MM.cache.set(m.id,{at:m.at,rows});return rows}
 MM.cfg=MM.cfg||{};MM.exn=MM.exn||{};
 const cfgSig=id=>{const c=MM.cfg[id];return c?(c.ret||"")+"|"+(c.by||""):""};
-function applyCfg(rows,id){const c=MM.cfg[id];if(!c||(!c.ret&&!c.by&&!c.desc))return rows;
+function applyCfg(rows,id){const c=MM.cfg[id];if(!c||(!c.by&&!c.desc))return rows;
   return rows.map(r=>{let nc=r.c,ex=(r.ex||[]).slice(),ks=(r.ks||(r.k?[r.k]:[])).slice();
-    if(c.ret==="__par"){const m=/\(([0-9A-Za-z][0-9A-Za-z\-\/]{3,})\)\s*$/.exec(String(r.n||"")+" "+String(r.d||""));if(m){ex.push(["Código HAM",r.c]);nc=m[1];ks=[ncode(nc)]}}
-    else if(c.ret){const q=ex.find(a=>a[0]===c.ret);if(q&&String(q[1]).trim()){ex=ex.filter(a=>a!==q);ex.push(["Código principal anterior",r.c]);nc=String(q[1]).trim();ks=[ncode(nc)]}}
-    if(c.by){const q=(r.ex||[]).find(a=>a[0]===c.by);if(q&&String(q[1]).trim()){const k=ncode(q[1]);if(k&&!ks.includes(k))ks.push(k)}}
-    let nn=r.n,dd2=r.d;
-    if(c.desc==="__d"){if(r.d)nn=r.d}else if(c.desc){const q=ex.find(a=>a[0]===c.desc)||(r.ex||[]).find(a=>a[0]===c.desc);if(q&&String(q[1]).trim()){ex=ex.filter(a=>a!==q);ex.push(["Descripción principal anterior",r.n]);nn=String(q[1]).trim()}}
-    const o=idx({...r,c:nc,n:nn,d:dd2,ex});o.ks=ks;return o})}
+    if(c.by==="__par"){const m=/\(([0-9A-Za-z][0-9A-Za-z\-\/]{3,})\)\s*$/.exec(String(r.n||"")+" "+String(r.d||""));if(m){ex.push(["Código HAM",r.c]);nc=m[1];ks=[ncode(nc)]}}
+    else if(c.by){const q=ex.find(a=>a[0]===c.by);if(q&&String(q[1]).trim()){ex=ex.filter(a=>a!==q);ex.push(["Código principal anterior",r.c]);nc=String(q[1]).trim();ks=[ncode(nc)]}}
+    let nn=r.n;
+    if(c.desc==="__d"){if(r.d)nn=r.d}else if(c.desc){const q=ex.find(a=>a[0]===c.desc);if(q&&String(q[1]).trim()){ex=ex.filter(a=>a!==q);ex.push(["Descripción principal anterior",r.n]);nn=String(q[1]).trim()}}
+    const o=idx({...r,c:nc,n:nn,d:r.d,ex});o.ks=ks;return o})}
 async function exNames(m){if(MM.exn[m.id])return MM.exn[m.id];const rows=await masterRowsOf(m);const s=new Set();(rows||[]).slice(0,800).forEach(r=>(r.ex||[]).forEach(a=>s.add(a[0])));return MM.exn[m.id]=[...s]}
 async function mmGroup(m){const sg=cfgSig(m.id),c=MM.ixs[m.id];if(c&&c.at===m.at&&c.sg===sg)return c.g;let rows=await masterRowsOf(m);if(!rows)return null;rows=applyCfg(rows,m.id);
   const g={id:m.id,label:m.name,cx:mkIndex(rows),types:new Set(Object.keys(m.types||{}))};MM.ixs[m.id]={at:m.at,g,sg};return g}
