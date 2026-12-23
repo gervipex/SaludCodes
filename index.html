@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (12:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (13:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1638,10 +1638,11 @@ function altHtml(x){if(!x.cs||!x.cs.length||(x.cs.length===1&&x.cs[0].r===x.hr))
   return `<details class="alt"><summary>Otras opciones (${x.cs.length})</summary>`+x.cs.map((c,k)=>{const cur=c.r===x.hr;
     return `<div class="hom${cur?"":" sim"}"><b>${esc(c.r.c||"—")}</b> ${esc(c.r.n)} <span class="meta">${esc(c.r.t)} · ${Math.round(c.j*100)} %${c.code?" · ✓ código":c.rel?" · ≈ código relacionado":""}${c.cont?" · ✓ contiene tus palabras":""}${c.conc==="mismatch"?" · ⚠ diferencia clave":c.conc==="ok"?" · ✓ características":""}${c.form==="mismatch"?" · ⚠ forma":""}</span> ${cur?'<span class="meta">(actual)</span>':`<button class="chip" data-use="${x.i},${k}">${c.conc==="mismatch"?"Usar igual (medida distinta)":"Usar este"}</button>`}</div>`}).join("")+(x.hr?`<button class="chip" data-use="${x.i},-1">Dejar sin homólogo</button>`:"")+"</details>"}
 const isOk=x=>x.ok||(!cmp.strict&&x.conf==="alta");
-function confOf(o){if(!o.hr)return"baja";if(o.cdiff&&o.cdiff.length)return"media";if(o.dupHr)return"baja";const f=o.fl||{},clean=f.conc!=="mismatch"&&f.form!=="mismatch"&&!(o.hs&&f.conc!=="ok"),top=o.cs&&o.cs[0]&&o.cs[0].r===o.hr,gap=top?(o.cs[0].j-(o.cs[1]?o.cs[1].j:0)):0,multi=o.cs?o.cs.filter(c=>c.code).length>1:false;
+function confOf(o){if(!o.hr)return"baja";if(o.dupHr)return"baja";{const f=o.fl||{},t0=!!(o.ft&&o.hr.t&&o.hr.t!=="—"&&o.ft!==o.hr.t);if(["code","sim"].includes(o.st)&&o.j>=.97&&f.conc!=="mismatch"&&f.form!=="mismatch"&&!t0)return"alta";if(o.st==="code"&&f.conc!=="mismatch"&&f.form!=="mismatch"&&!t0&&(!o.d||o.j>=.4))return"alta"}if(o.cdiff&&o.cdiff.length)return"media";const f=o.fl||{},clean=f.conc!=="mismatch"&&f.form!=="mismatch"&&!(o.hs&&f.conc!=="ok"),top=o.cs&&o.cs[0]&&o.cs[0].r===o.hr,gap=top?(o.cs[0].j-(o.cs[1]?o.cs[1].j:0)):0,multi=o.cs?o.cs.filter(c=>c.code).length>1:false;
   const tdif=!!(o.ft&&o.hr.t&&o.hr.t!=="—"&&o.ft!==o.hr.t);
-  if(o.st==="code")return(o.d&&o.j>=.7&&clean&&!multi&&!tdif)?"alta":"media";
-  if(o.st==="sim")return(o.j>=.7&&clean&&gap>=.05&&!tdif)?"alta":"media";
+  if(o.j>=.97&&clean&&!tdif&&["code","sim"].includes(o.st))return"alta";
+  if(o.st==="code")return(clean&&!tdif&&(!o.d||o.j>=.4))?"alta":"media";
+  if(o.st==="sim")return(o.j>=.7&&clean&&!tdif)?"alta":"media";
   if(o.st==="man"||o.st==="ai")return"media";return"baja"}
 const refHtml=x=>x.ref&&x.st==="conc"?`<div class="meta">⛔ Sin homólogo con esa medida o detalle. En la matriz solo hay otra presentación: ${esc(x.ref.n)} (no es equivalente). Está en “Otras opciones”.</div>`:"";
 const prevHtml=o=>{if(!o.length)return"";const per=10,pv=Math.min(Math.max(1,cmp.pv||1),Math.ceil(o.length/per));cmp.pv=pv;const R=o.slice((pv-1)*per,pv*per),pc=x=>x.hr&&["sim","pos","dif","man","ai"].includes(x.st)?Math.round((x.j||0)*100)+" %":(x.st==="code"?"código":"—");
