@@ -877,6 +877,18 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
 .mpa{margin:8px 0 2px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.mty{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}.dudl{display:grid;gap:6px;margin:8px 0}.dudr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.dudd{flex:1;min-width:0;font-size:.85rem}.dudr select{width:auto;flex:none}.mrow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 2px}.mrow .xcode{flex:none;min-width:110px}.mrow span.md{flex:1;min-width:0}.mmo{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}.mmm{display:flex;gap:4px;flex:none}.mmm .btn{padding:2px 8px;min-width:0}
 .xtabs{margin:12px 0 4px}
 .xa{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px 22px}
+
+/* selectores de columnas: más grandes y claros */
+.qs .sel{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:14px!important;margin-top:12px!important}
+.qs .sel label{display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6b63)}
+.qs .sel select{width:100%;min-height:46px;padding:10px 14px;font-size:1rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink,#16261e);background:#fff;border:1.5px solid #cfd9d3;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s}
+.qs .sel select:hover{border-color:var(--green,#0b6b4b)}
+.qs .sel select:focus{outline:0;border-color:var(--green,#0b6b4b);box-shadow:0 0 0 3px rgba(11,107,75,.15)}
+.qs .note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:.95rem;color:#6b4a00}
+.qs .note .chip{font-weight:700;padding:8px 14px}
+.fb details.adj{margin-top:12px;padding:10px 14px;border:1px dashed #cfd9d3;border-radius:12px;background:#fafcfb}
+.fb details.adj>summary{font-size:.95rem}
+.qs .pk td,.qs .pk th{padding:6px 10px;font-size:.88rem}
 </style>
 </head>
 <body>
@@ -1062,7 +1074,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (10:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (10:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
