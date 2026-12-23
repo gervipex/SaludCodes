@@ -926,7 +926,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <nav class="sb-nav" id="sbnav" aria-label="Secciones">
     <i id="sbind"></i>
     <div class="sb-lab"><span>Consulta y análisis</span></div>
-    <button class="sbi " data-v="buscar" title="Consulta" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Consulta</span><em class="bdg" id="bdg">0</em></button><button class="sbi " data-v="comparar" title="Homologación" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3"/></svg><span>Homologación</span></button><button class="sbi " data-v="tablero" title="Tablero" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tablero</span></button><button class="sbi " data-v="prestadores" title="Prestadores" style="--i:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4.5L19 8v13M9 21v-5h6v5"/><path d="M12 9.5v4M10 11.5h4"/></svg><span>Prestadores</span></button>
+    <button class="sbi " data-v="buscar" title="Consulta" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Consulta</span><em class="bdg" id="bdg">0</em></button><button class="sbi " data-v="comparar" title="Homologación" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3"/></svg><span>Homologación</span></button><button class="sbi " data-v="evolucion" title="Evolución de códigos" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h5v-5h5V8h6"/><path d="m17 5 3 3-3 3"/></svg><span>Evolución de códigos</span></button><button class="sbi " data-v="tablero" title="Tablero" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tablero</span></button><button class="sbi " data-v="prestadores" title="Prestadores" style="--i:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4.5L19 8v13M9 21v-5h6v5"/><path d="M12 9.5v4M10 11.5h4"/></svg><span>Prestadores</span></button>
     <div class="sb-cfg">
     <div class="sb-sep" aria-hidden="true"></div>
     <div class="sb-lab"><span>Configuración</span></div>
@@ -1067,6 +1067,13 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <div class="pcard" id="uacc"></div>
   <div class="pcard" id="usr" style="max-width:720px"></div>
 </section>
+<section id="v-evolucion" hidden>
+  <h1>Evolución de códigos</h1>
+  <p class="sub">Escribe o pega códigos CUPS y mira a cuáles códigos evolucionaron, con su descripción, según tu tabla de trazabilidad.</p>
+  <div class="pcard" id="evt" style="margin-bottom:12px"></div>
+  <div class="pcard" id="evq" style="margin-bottom:12px"></div>
+  <div id="evr"></div>
+</section>
 <section id="v-maestras" hidden>
   <div class="mhd"><div><h1 style="margin:0">Maestras</h1><p class="sub" style="margin:2px 0 0">Referencia para homologar, separada de tu matriz.</p></div><div id="mvh"></div></div>
   <div id="mvm" class="note" hidden></div>
@@ -1077,7 +1084,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (18:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (18:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1748,7 +1755,7 @@ $("csum").onclick=e=>{if(e.target.closest("[data-csum]")){cmp.col=!$("v-comparar
 function labelCells(){const ths=[...document.querySelectorAll("#cres thead tr:last-child th")].map(t=>t.textContent.trim());document.querySelectorAll("#cres tbody tr").forEach(tr=>[...tr.children].forEach((td,i)=>{if(ths[i])td.dataset.l=ths[i]}))}
 new MutationObserver(()=>{labelCells();applyCol()}).observe($("cres"),{childList:true});
 $("reset").onclick=async()=>{sigs={};await dbPutRec({id:"sigs",map:{}});$("bst").textContent="Estado de carga reiniciado. La próxima carga leerá todos los anexos de nuevo."};
-const VIEWS=["buscar","comparar","tablero","prestadores","cargar","matriz","maestras","usuario","params"],PRODUCT="SIGCS — Sistema Integral de Gestión de Códigos en Salud",CFG=["cargar","matriz","maestras","usuario","params"],NAVMAP={buscar:["Consulta y análisis","Consulta"],comparar:["Consulta y análisis","Homologación"],tablero:["Consulta y análisis","Tablero"],prestadores:["Consulta y análisis","Prestadores"],cargar:["Configuración","Cargar archivos"],matriz:["Configuración","Datos y respaldo"],maestras:["Configuración","Maestras"],usuario:["Configuración","Usuario"],params:["Configuración","Parámetros"]};
+const VIEWS=["buscar","comparar","evolucion","tablero","prestadores","cargar","matriz","maestras","usuario","params"],PRODUCT="SIGCS — Sistema Integral de Gestión de Códigos en Salud",CFG=["cargar","matriz","maestras","usuario","params"],NAVMAP={buscar:["Consulta y análisis","Consulta"],comparar:["Consulta y análisis","Homologación"],evolucion:["Consulta y análisis","Evolución de códigos"],tablero:["Consulta y análisis","Tablero"],prestadores:["Consulta y análisis","Prestadores"],cargar:["Configuración","Cargar archivos"],matriz:["Configuración","Datos y respaldo"],maestras:["Configuración","Maestras"],usuario:["Configuración","Usuario"],params:["Configuración","Parámetros"]};
 function go(v){if(typeof viewAllowed==="function"&&!viewAllowed(v))v=firstAllowed();document.querySelectorAll(".ucred").forEach(e=>e.remove());
   document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#sbnav .sbi").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
@@ -2286,6 +2293,92 @@ $("cres").onclick=async e=>{const b=e.target.closest("button");if(!b)return;cons
     if(cN>1){const at=C.findIndex(c=>c[0]==="CODIGO_BUSCADO");if(at>=0)C.splice(at,1,...Array.from({length:cN},(_,i)=>["CODIGO_BUSCADO_"+(i+1),x=>String(x.c||"").split(" / ")[i]||"",1]))}
     const m=await saveX("Cruce_HAM_"+(a==="dlok"?"confirmadas_":a==="dlv"?"vista_":"")+new Date().toISOString().slice(0,10)+".xlsx",[C.map(c=>c[0]),...o.map(x=>C.map(c=>c[1](x)))],"Cruce",qualitySheets(o));if(m){cmp.msg=m;cres()}}};
 /* ---------- personalización y animaciones ---------- */
+
+/* ===== Evolución de códigos (trazabilidad) ===== */
+const EV={loaded:false,d:null,ix:null,res:[],p:1,msg:"",raw:"",f:"todos",q:"",open:new Set(),rep:0,tm:0};
+const EVT={M:"Se mantiene",D:"Se desagrega en varios",E:"Eliminado: queda contenido en otro",EV:"Varios eliminados: se agrupan en uno",MD:"Cambia la descripción",U:"Cambia la ubicación",N:"Código nuevo"};
+const evTipo=s=>{s=String(s||"");return /MANTIENE/.test(s)?"M":/DESAGREGA/.test(s)?"D":/QUE REQUIEREN SER ELIMINADOS/.test(s)?"EV":/ELIMINADO/.test(s)?"E":/DESCRIP/.test(s)?"MD":/UBIC/.test(s)?"U":/NUEVO/.test(s)?"N":"?"};
+const evCode=s=>String(s==null?"":s).trim().replace(/[.\-\s]/g,"");
+function evBuild(d){const out=new Map(),last=new Map(),desc=new Map();
+  d.e.forEach((e,i)=>{const [ya,ca,da,t,yb,cb,db]=e;
+    if(ca){const k=ca+"|"+ya;(out.get(k)||out.set(k,[]).get(k)).push(i);if((last.get(ca)||0)<ya)last.set(ca,ya);if(da)desc.set(ca+"|"+ya,da)}
+    if(cb){if((last.get(cb)||0)<yb)last.set(cb,yb);if(db)desc.set(cb+"|"+yb,db)}});
+  EV.ix={out,last,desc}}
+function evParse(aoa){const H=(aoa[0]||[]).map(x=>String(x||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  const yc=[],cc=[],dc=[];let tc=-1;H.forEach((h,i)=>{if(/^ANO/.test(h))yc.push(i);else if(/^CODIGO/.test(h))cc.push(i);else if(/^DESCRIPCION/.test(h))dc.push(i);else if(/^TIPO/.test(h))tc=i});
+  if(yc.length<2||cc.length<2||dc.length<2||tc<0)return null;
+  const seen=new Set(),e=[];let ymin=9999,ymax=0;
+  for(let r=1;r<aoa.length;r++){const w=aoa[r];if(!w)continue;const ya=+evCode(w[yc[0]]),yb=+evCode(w[yc[1]]);if(!ya||!yb)continue;
+    const row=[ya,evCode(w[cc[0]]),String(w[dc[0]]||"").trim(),evTipo(w[tc]),yb,evCode(w[cc[1]]),String(w[dc[1]]||"").trim()];
+    if(!row[1]&&!row[5])continue;const k=row.join("|");if(seen.has(k))continue;seen.add(k);e.push(row);ymin=Math.min(ymin,ya);ymax=Math.max(ymax,yb)}
+  return e.length?{e,ymin,ymax,n:e.length}:null}
+async function evLoad(){if(EV.loaded)return;EV.loaded=true;try{const r=await dbGetRec("traza");if(r&&r.e){EV.d=r;evBuild(r)}}catch(x){}}
+function evWalk(c){const {out,last,desc}=EV.ix,ymax=EV.d.ymax,ly=last.get(c);
+  if(!ly)return{c,estado:"nf",dests:[]};
+  const d0=desc.get(c+"|"+ly)||"";
+  if(ly>=ymax)return{c,estado:"vig",ly,d0,dests:[]};
+  const root=c+"|"+ly,seen=new Set([root]),par=new Map(),fin=new Map();let yc=0,tc="",q=[[c,ly]];
+  const path=k=>{const L=[];while(k){const [cd,y]=k.split("|");if(!L.length||L[0][0]!==cd)L.unshift([cd,+y]);else L[0]=[cd,+y];k=par.get(k)}return L};
+  while(q.length){const nq=[];for(const [cd,y] of q){const ids=out.get(cd+"|"+y);
+    if(!ids||!ids.length){if(!(cd===c&&y===ly))fin.set(cd,{code:cd,desc:desc.get(cd+"|"+y)||"",y,dead:y<ymax,path:path(cd+"|"+y)});continue}
+    for(const i of ids){const [ya,ca,da,t,yb,cb,db]=EV.d.e[i];
+      if(!cb){fin.set("sin|"+ca+"|"+ya,{code:"",desc:"",y:ya,none:true});continue}
+      if(ca!==cb&&!yc){yc=yb;tc=t}
+      const k=cb+"|"+yb;if(seen.has(k))continue;seen.add(k);par.set(k,cd+"|"+y);
+      if(yb>=ymax){const pth=path(k);const old=fin.get(cb);if(!old)fin.set(cb,{code:cb,desc:db,y:yb,path:pth,tipo:t})}else nq.push([cb,yb])}}
+    q=nq}
+  const dests=[...fin.values()].filter(x=>x.code);
+  const noD=[...fin.values()].some(x=>x.none);
+  if(!dests.length)return{c,estado:"fin",ly,d0,yc,dests:[],none:noD};
+  return{c,estado:(dests.length===1&&dests[0].code===c)?"vig":"evo",ly,d0,yc,tc,dests:dests.sort((a,b)=>a.code<b.code?-1:1),none:noD}}
+const evToks=txt=>txt.split(/[\s,;]+/).map(evCode).filter(Boolean);
+function evRun(){const txt=($("evin")||{}).value||"";EV.raw=txt;
+  const seen=new Set(),out=[];let rep=0;
+  for(const t0 of evToks(txt)){if(seen.has(t0)){rep++;continue}seen.add(t0);
+    let c=t0,nota="";const has=k=>EV.ix.last.has(k);
+    if(!has(c)&&/^\d{1,5}$/.test(c)){const z=c.padStart(6,"0");if(has(z)){nota="Se completó con ceros a la izquierda ("+t0+" → "+z+"). Revisa que sea el que buscabas.";c=z}}
+    const r=evWalk(c);r.entrada=t0;r.nota=nota;out.push(r)}
+  EV.res=out;EV.rep=rep;EV.p=1;EV.open=new Set(out.filter(x=>x.dests.length>1&&out.length<=3).map(x=>x.c));renderEvR()}
+const evEst={vig:["Vigente","#1d7a46","#e9f6ee"],evo:["Evolucionó","#8a5a00","#fff4d6"],fin:["Sin continuación","#b3261e","#fde3e3"],nf:["No está","#555","#eee"]};
+const evRows=()=>{const q=EV.q.trim().toLowerCase();return EV.res.filter(x=>(EV.f==="todos"||x.estado===EV.f)&&(!q||(x.c+" "+(x.d0||"")+" "+x.dests.map(d=>d.code+" "+d.desc).join(" ")).toLowerCase().includes(q)))};
+function renderEvo(){if(!EV.loaded){evLoad().then(renderEvo);return}
+  const d=EV.d;
+  $("evt").innerHTML=d?`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b>Tabla de trazabilidad cargada</b><div class="meta">${d.n.toLocaleString("es")} cambios · años ${d.ymin} a ${d.ymax}${EV.msg?" · "+esc(EV.msg):""}</div></div><label class="btn alt sm" style="cursor:pointer">Cambiar la tabla<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`
+   :`<div><b>Primero carga tu tabla de trazabilidad</b><div class="meta" style="margin:4px 0 8px">Sube el Excel con las columnas: año, código, descripción, tipo de modificación, año, código, descripción. Se guarda en este navegador y solo lo cargas una vez.</div>${EV.msg?`<div class="meta" style="color:#b3261e;margin-bottom:6px">${esc(EV.msg)}</div>`:""}<label class="btn sm" style="cursor:pointer">Elegir el Excel<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`;
+  if(!$("evin")){$("evq").innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b>Pega aquí tus códigos</b><span class="meta" id="evcnt"></span></div><div class="meta" style="margin:4px 0 8px">Todos juntos, uno por línea o separados por coma o espacio. También sirve pegar una columna de Excel. Se validan solos al pegar.</div><textarea id="evin" class="in" rows="5" style="width:100%;font-family:var(--font-mono,monospace)" placeholder="150100&#10;392000&#10;052200"></textarea><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="evgo">Validar códigos</button><button class="btn alt" id="evclr">Limpiar</button></div>`}
+  const g=$("evgo");if(g)g.disabled=!d;
+  renderEvR()}
+function renderEvR(){const R=EV.res;if(!R.length){$("evr").innerHTML=EV.d?"":""; return}
+  const cnt=k=>R.filter(x=>x.estado===k).length,F=evRows(),per=15,pg=Math.min(EV.p,Math.ceil(F.length/per)||1),P=F.slice((pg-1)*per,pg*per);
+  const fchip=(k,t,n,col)=>`<button class="chip" data-evf="${k}" style="white-space:nowrap;color:#222;${EV.f===k?"outline:2px solid "+col+";font-weight:600;":""}background:${k==="todos"?"#f1f1f1":evEst[k][2]}">${t} <b>${n.toLocaleString("es")}</b></button>`;
+  const tag=q=>`<button class="chip" data-evc="${esc(q.code)}" title="Copiar ${esc(q.code)}" style="background:#eef3ff">${esc(q.code)}</button>`;
+  const rows=P.map(x=>{const e=evEst[x.estado],op=EV.open.has(x.c),nd=x.dests.length,tl=x.tc&&EVT[x.tc]?EVT[x.tc]:"";
+    const sum=x.estado==="evo"?(nd===1?`<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${tag(x.dests[0])}<span class="meta">${esc((x.dests[0].desc||"").slice(0,70))}</span></span>`:`<span style="display:flex;gap:6px;flex-wrap:wrap">${x.dests.slice(0,4).map(tag).join("")}${nd>4?`<span class="meta">+${nd-4} más</span>`:""}</span>`):x.estado==="vig"?`<span class="meta">Se mantiene hasta ${EV.d.ymax}</span>`:x.estado==="fin"?`<span class="meta">Existe hasta ${x.ly} y ahí termina${x.none?" (sin código nuevo)":""}</span>`:`<span class="meta">Ese código no aparece en tu tabla</span>`;
+    let det="";if(op){det=`<tr><td colspan="5" style="background:var(--surface-1,#f7f8f7);padding:10px 14px">${x.d0?`<div class="meta" style="margin-bottom:6px">Descripción del código consultado: <b>${esc(x.d0)}</b></div>`:""}${x.nota?`<div class="meta" style="color:#8a5a00;margin-bottom:6px">${esc(x.nota)}</div>`:""}${tl?`<div class="meta" style="margin-bottom:6px">Tipo de cambio: <b>${esc(tl)}</b>${x.yc?" · año "+x.yc:""}</div>`:""}${nd?`<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:4px 6px">#</th><th style="text-align:left;padding:4px 6px">Evolucionó a</th><th style="text-align:left;padding:4px 6px">Descripción</th><th style="text-align:left;padding:4px 6px">Camino</th></tr></thead><tbody>${x.dests.map((q,i)=>`<tr><td style="padding:4px 6px;border-top:1px solid #e3e6e3">${i+1}</td><td style="padding:4px 6px;border-top:1px solid #e3e6e3">${tag(q)}</td><td style="padding:4px 6px;border-top:1px solid #e3e6e3">${esc(q.desc||"")}${q.dead?`<div class="meta" style="color:#b3261e">termina en ${q.y}, no llega a ${EV.d.ymax}</div>`:""}</td><td class="meta" style="padding:4px 6px;border-top:1px solid #e3e6e3">${(q.path||[]).map(a=>a[0]+" ("+a[1]+")").join(" → ")}</td></tr>`).join("")}</tbody></table><div style="margin-top:8px"><button class="btn alt sm" data-evall="${esc(x.c)}">Copiar los ${nd} códigos nuevos</button></div>`:`<div class="meta">${x.estado==="vig"?"Este código sigue vigente: no cambió en tu tabla hasta "+EV.d.ymax+".":x.estado==="fin"?"El código existe hasta "+x.ly+" y no tiene código nuevo en tu tabla. Puede que se haya eliminado: revísalo con el Ministerio.":"Este código no aparece en tu tabla de trazabilidad."}</div>`}</td></tr>`}
+    return `<tr data-evt="${esc(x.c)}" style="cursor:pointer"><td style="padding:8px;border-top:1px solid #e3e6e3;width:22px">${op?"▾":"▸"}</td><td style="padding:8px;border-top:1px solid #e3e6e3"><b class="code">${esc(x.c)}</b>${x.d0?`<div class="meta">${esc(x.d0.slice(0,60))}</div>`:""}</td><td style="padding:8px;border-top:1px solid #e3e6e3"><span class="chip" style="cursor:pointer;white-space:nowrap;background:${e[2]};color:${e[1]}">${e[0]}</span></td><td style="padding:8px;border-top:1px solid #e3e6e3;white-space:nowrap">${x.yc||"—"}${x.estado==="evo"&&nd>1?`<div class="meta">a ${nd} códigos</div>`:""}</td><td style="padding:8px;border-top:1px solid #e3e6e3">${sum}</td></tr>`+det}).join("");
+  $("evr").innerHTML=`<div class="pcard"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${fchip("todos","Todos",R.length,"#888")}${fchip("evo","Evolucionaron",cnt("evo"),"#8a5a00")}${fchip("vig","Vigentes",cnt("vig"),"#1d7a46")}${fchip("fin","Sin continuación",cnt("fin"),"#b3261e")}${fchip("nf","No están",cnt("nf"),"#555")}${EV.rep?`<span class="meta">${EV.rep} repetidos omitidos</span>`:""}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input class="in" id="evs" placeholder="Filtrar por código o descripción…" value="${esc(EV.q)}" style="flex:1;min-width:200px"><button class="btn alt sm" data-evx="1">Abrir todos</button><button class="btn alt sm" data-evx="0">Cerrar todos</button><button class="btn alt sm" data-evnew="1">Copiar códigos nuevos</button><button class="btn sm" id="evdl">Descargar Excel</button></div><div class="meta" style="margin-bottom:6px">Toca una fila para ver el detalle y el camino. Toca un código para copiarlo.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th></th>${["Código consultado","Estado","Año del cambio","Evolucionó a"].map(t=>`<th style="text-align:left;padding:5px 8px">${t}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="5" class="meta" style="padding:12px">Ningún resultado con ese filtro.</td></tr>`}</tbody></table></div>${pagerHtml(F.length,pg,"data-evp",per)}</div>`}
+const evCopy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(m)}catch(_){toast("No pude copiar")}a.remove()}};
+document.addEventListener("input",e=>{if(e.target.id==="evin"){const n=new Set(evToks(e.target.value)).size;$("evcnt").textContent=n?n.toLocaleString("es")+" código"+(n===1?"":"s")+" detectado"+(n===1?"":"s"):"";clearTimeout(EV.tm);if(EV.ix&&n)EV.tm=setTimeout(evRun,500)}
+  else if(e.target.id==="evs"){EV.q=e.target.value;EV.p=1;const pos=e.target.selectionStart;renderEvR();const s=$("evs");if(s){s.focus();s.setSelectionRange(pos,pos)}}});
+document.addEventListener("change",async e=>{if(e.target.id!=="evf")return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  EV.msg="Leyendo el archivo…";renderEvo();await new Promise(r=>setTimeout(r,30));
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});const d=evParse(aoa);
+    if(!d){EV.msg="No reconocí las columnas. Debe tener: año, código, descripción, tipo de modificación, año, código, descripción.";renderEvo();return}
+    d.id="traza";d.at=new Date().toISOString();EV.d=d;evBuild(d);await dbPutRec(d);EV.msg="";toast("Trazabilidad cargada: "+d.n.toLocaleString("es")+" cambios");renderEvo();if(EV.raw||($("evin")||{}).value)evRun()}
+  catch(x){EV.msg="No pude leer el archivo.";renderEvo()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("#evgo,#evclr,#evdl,[data-evp],[data-evf],[data-evc],[data-evall],[data-evx],[data-evnew],[data-evt]");if(!b)return;
+  if(b.id==="evgo"){if(EV.ix)evRun();return}
+  if(b.id==="evclr"){EV.raw="";EV.res=[];EV.p=1;EV.q="";EV.f="todos";const t=$("evin");if(t)t.value="";$("evcnt").textContent="";renderEvR();return}
+  if(b.dataset.evp){EV.p=+b.dataset.evp;renderEvR();return}
+  if(b.dataset.evf){EV.f=b.dataset.evf;EV.p=1;renderEvR();return}
+  if(b.dataset.evc){e.stopPropagation();evCopy(b.dataset.evc,"Copiado: "+b.dataset.evc);return}
+  if(b.dataset.evall){const x=EV.res.find(r=>r.c===b.dataset.evall);if(x)evCopy(x.dests.map(q=>q.code).join("\n"),"Copiados "+x.dests.length+" códigos");return}
+  if(b.dataset.evx!=null){EV.open=b.dataset.evx==="1"?new Set(evRows().map(x=>x.c)):new Set();renderEvR();return}
+  if(b.dataset.evnew){const s=[...new Set(evRows().flatMap(x=>x.dests.map(q=>q.code)))];evCopy(s.join("\n"),"Copiados "+s.length+" códigos nuevos");return}
+  if(b.dataset.evt){const k=b.dataset.evt;EV.open.has(k)?EV.open.delete(k):EV.open.add(k);renderEvR();return}
+  if(b.id==="evdl"){const A=[["CODIGO_CONSULTADO","DESCRIPCION_CONSULTADO","ESTADO","ANO_DEL_CAMBIO","TIPO_DE_CAMBIO","CUANTOS_CODIGOS_NUEVOS","CODIGO_NUEVO","DESCRIPCION_NUEVA","CAMINO","NOTA"]];
+    EV.res.forEach(x=>{const dl=x.dests.length?x.dests:[{code:"",desc:""}],est=evEst[x.estado][0];dl.forEach(q=>A.push([x.c,x.d0||"",est,x.yc||"",x.tc&&EVT[x.tc]?EVT[x.tc]:"",x.estado==="evo"?x.dests.length:"",q.code||"",q.desc||"",(q.path||[]).map(a=>a[0]+" ("+a[1]+")").join(" > "),[x.nota,x.estado==="fin"?"Existe hasta "+x.ly+" y ahí termina":"",q.dead?"Termina en "+q.y:""].filter(Boolean).join(" · ")]))});
+    const m=await saveX("Evolucion_codigos_"+new Date().toISOString().slice(0,10)+".xlsx",A,"Evolución");if(m)toast(m)}});
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),3600)}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const g=getComputedStyle(document.documentElement).getPropertyValue("--green").trim()||"#1D6F42",cs=["#E26D1F","#2B7FD9","#D6457E","#F5C400","#8B5CF6",g];
   for(let i=0;i<28;i++){const e=document.createElement("span");e.className="cf";e.style.cssText="left:"+(8+Math.random()*84)+"%;background:"+cs[i%6]+";--dx:"+Math.round((Math.random()-.5)*180)+"px;animation-delay:"+(Math.random()*.3)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2300)}}
@@ -2516,12 +2609,12 @@ function renderPrest(){
   $("pt").innerHTML=provs.length?provTable(L.slice((ppg-1)*10,ppg*10),true):`<div class="pcard emp"><h2 style="margin-top:0">Todavía no hay prestadores</h2><p class="meta">Se registran al cargar la carpeta de prestadores. Si ya habías cargado tus anexos, vuelve a elegir la carpeta para que aparezcan aquí.</p><button class="btn" data-go="cargar">Ir a Cargar archivos</button></div>`;
   $("pgr").innerHTML=pagerHtml(L.length,ppg,"data-pp");animCounts()}
 function refreshViews(){const v=document.querySelector("main>section:not([hidden])");if(!v)return;
-  if(v.id==="v-tablero")renderTablero();else if(v.id==="v-matriz")renderDatos();else if(v.id==="v-prestadores")renderPrest();else if(v.id==="v-maestras")renderMaest();else if(v.id==="v-params"){renderTipos();if(!$("pal").innerHTML)palR()}else if(v.id==="v-usuario"&&!$("usr").innerHTML)palR()}
+  if(v.id==="v-tablero")renderTablero();else if(v.id==="v-matriz")renderDatos();else if(v.id==="v-prestadores")renderPrest();else if(v.id==="v-maestras")renderMaest();else if(v.id==="v-evolucion")renderEvo();else if(v.id==="v-params"){renderTipos();if(!$("pal").innerHTML)palR()}else if(v.id==="v-usuario"&&!$("usr").innerHTML)palR()}
 $("pq").addEventListener("input",()=>{ppg=1;renderPrest()});$("ps").addEventListener("change",()=>{ppg=1;renderPrest()});
 $("pgr").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.pp&&!b.disabled){ppg=+b.dataset.pp;renderPrest()}};
 $("pdl").onclick=async()=>{const aoa=[["NIT","RAZON_SOCIAL","ARCHIVO","FILAS_LEIDAS","CODIGOS_APORTADOS","FECHA_CARGA"],...provs.map(p=>[p.nit,p.nombre,p.file,p.leidas,p.nuevas,p.at.slice(0,10)])];const m=await saveX("Prestadores_"+new Date().toISOString().slice(0,10)+".xlsx",aoa,"Prestadores");if(m)toast(m)};
 /* ===== ACCESO: administrador y usuarios de solo vista ===== */
-const SECS=[["buscar","Consulta"],["comparar","Homologación"],["tablero","Tablero"],["prestadores","Prestadores"]];
+const SECS=[["buscar","Consulta"],["comparar","Homologación"],["evolucion","Evolución de códigos"],["tablero","Tablero"],["prestadores","Prestadores"]];
 let USERS={list:[],at:0},SES=null,authDone=null,authMode="login",fails=0,lockUntil=0;
 const isViewer=()=>!!SES&&SES.role==="viewer";
 const b64=u=>btoa(String.fromCharCode(...u)),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
