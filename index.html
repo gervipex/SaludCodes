@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (16:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (17:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1878,7 +1878,7 @@ function cmapR(){
    +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube el archivo y yo detecto la hoja, las columnas y el tipo. Tú revisas qué columnas usar, qué tipo buscar y dónde, y pulsas «Cruzar ahora».</div>`)
    +onlyHtml()+goHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
    +(rd2?`<div style="margin-top:12px"><button class="btn" data-act="run">↻ Volver a cruzar</button></div>`:"");updReady()}
-document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches("[data-mall]")){const o=cmp.mp[+t.dataset.mall];if(o)o.allc=t.checked;return}if(!t.matches||!t.matches("[data-mcfg]"))return;const id=t.dataset.mcfg,w=t.dataset.w;MM.cfg[id]=Object.assign({},MM.cfg[id]);MM.cfg[id][w]=t.value;if(MM.ixs)delete MM.ixs[id];if(id==="__mx")MM.mx=null;cmp.keep=false;cmapR();autoCross()});
+document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches("[data-mall]")){const o=cmp.mp[+t.dataset.mall];if(o)o.allc=t.checked;return}if(!t.matches||!t.matches("[data-mcfg]"))return;const id=t.dataset.mcfg,w=t.dataset.w;MM.cfg[id]=Object.assign({},MM.cfg[id]);MM.cfg[id][w]=t.value;try{localStorage.setItem("sigcs_cfgcols_v1",JSON.stringify(MM.cfg))}catch(_){}if(MM.ixs)delete MM.ixs[id];if(id==="__mx")MM.mx=null;cmp.keep=false;cmapR();autoCross()});
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
 $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o){o.mtype=t.value;if(t.value==="__auto")cmapR()}return}
   if(t.dataset.dfix!=null){const[a,b]=t.dataset.dfix.split(","),o=cmp.mp[+a];if(o){o.dfix=o.dfix||{};o.dfix[+b]=t.value}return}
@@ -2120,7 +2120,7 @@ async function masterRowsOf(m){let c=MM.cache.get(m.id);if(c&&c.at===m.at)return
   const rec=fixRec(await masterRecOf(m));
   if(!rec)return null;
   const rows=rec.rows.map(q=>{const r=mfix(q);const o=idx({t:r[0],c:r[1],n:r[2],d:"",s:m.name});o.ks=r[3]||[];o.ex=r[4]||[];return o});MM.cache.set(m.id,{at:m.at,rows});return rows}
-MM.cfg=MM.cfg||{};MM.exn=MM.exn||{};
+try{MM.cfg=MM.cfg||JSON.parse(localStorage.getItem("sigcs_cfgcols_v1")||"{}")||{}}catch(_){MM.cfg=MM.cfg||{}}MM.exn=MM.exn||{};
 const cfgSig=id=>{const c=MM.cfg[id];return c?(c.ret||"")+"|"+(c.by||""):""};
 function applyCfg(rows,id){const c=MM.cfg[id];if(!c||(!c.by&&!c.desc))return rows;
   return rows.map(r=>{let nc=r.c,ex=(r.ex||[]).slice(),ks=(r.ks||(r.k?[r.k]:[])).slice();
