@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (13:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (13:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1586,6 +1586,10 @@ function matchRow(cl,d,cx){
   L.sort((a,b)=>b.sc-a.sc);const cs=L.slice(0,7),b=cs[0],o={st:"none",j:0,hr:null,cs};if(!b)return o;
   const s0=L.reduce((a,c)=>c.j>a.j?c:a,L[0]);
   const bc=L.filter(c=>c.code).sort((a,b)=>b.sc-a.sc)[0];
+  if(bc&&(bc.conc==="mismatch"||bc.form==="mismatch"||(A.size&&bc.r.w&&bc.r.w.size&&bc.j<.3))){
+    const alt=L.filter(c=>!c.code&&c.conc!=="mismatch"&&c.form!=="mismatch"&&c.j>=.6).sort((a,b)=>b.sc-a.sc)[0];
+    if(alt){const ai=cs.indexOf(alt);if(ai>0){cs.splice(ai,1);cs.unshift(alt)}else if(ai<0){cs.unshift(alt);cs.length=Math.min(cs.length,7)}
+      o.hs=strengths(d).size>0;o.j=alt.j;o.fl=flOf(alt);o.hr=alt.r;o.st="sim";o.cdiff=[bc.r];o.why="El código de tu archivo existe en la matriz pero es de otro producto ("+bc.r.n+"). Se propone el de descripción igual.";return o}}
   if(bc){const ci=cs.indexOf(bc);if(ci>0){cs.splice(ci,1);cs.unshift(bc)}else if(ci<0){cs.unshift(bc);cs.length=Math.min(cs.length,7)}
     o.hs=strengths(d).size>0;o.j=bc.j;o.fl=flOf(bc);o.hr=bc.r;o.st=((!A.size||!bc.r.w.size||bc.j>=.4)&&bc.conc!=="mismatch")?"code":"dif";
     const oth=L.filter(c=>c.code&&c!==bc);if(oth.length)o.cdiff=oth.slice(0,2).map(c=>c.r);return o}
