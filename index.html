@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (13:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (13:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1526,7 +1526,7 @@ const FORMS={tubo:"tubo",sobre:"sobre",tab:"tableta",tabs:"tableta",tableta:"tab
 const UN={mg:["mg",1],mcg:["mg",.001],ug:["mg",.001],g:["mg",1000],gr:["mg",1000],gm:["mg",1000],ml:["ml",1],cc:["ml",1],l:["ml",1000],lt:["ml",1000],ui:["ui",1],iu:["ui",1],meq:["meq",1],mmol:["mmol",1],"%":["%",1],mm:["mm",1],cm:["mm",10],fr:["fr",1],french:["fr",1],ga:["ga",1]};
 const pnum=x=>/^\d{1,3}([.,]\d{3})+$/.test(x)?parseFloat(x.replace(/[.,]/g,"")):parseFloat(x.replace(",","."));
 const LIQ=/\b(sol|solucion|sln|jarabe|suspension|susp|gotas|inyectable|iny|amp|ampolla|elixir|colirio|oftalmic[oa]|spray|emulsion|oral)\b/,SOL=/\b(tableta|tab|capsula|cap|comprimido|gragea|polvo|supositorio|ovulo|crema|ungüento|unguento|gel|pomada)\b/;
-function strengths(text){let t=norm(text).replace(/\bmiligramos?\b/g,"mg").replace(/\bmicrogramos?\b/g,"mcg").replace(/\bgramos?\b/g,"g").replace(/\bmililitros?\b/g,"ml").replace(/(\d)\s*([a-z%]+)/g,"$1 $2");if(/aguja|cateter|angiocat|jelco|calibre/.test(t))t=t.replace(/(\d+)\s+g(?![a-z])/g,"$1 ga");const S=new Set(),re=/(\d+(?:[.,]\d+)*)\s*(mg|mcg|ug|gr|gm|ga|g|ui|iu|meq|mmol|%|mm|cm|french|fr)(?![a-z])\s*(?:\/\s*(\d+(?:[.,]\d+)*)?\s*(ml|cc|lt|l)(?![a-z]))?|(\d+(?:[.,]\d+)*)\s*(ml|cc|lt|l)(?![a-z])/g;let m;
+function strengths(text){let t=norm(text).replace(/\bmiligramos?\b/g,"mg").replace(/\bmicrogramos?\b/g,"mcg").replace(/\bgramos?\b/g,"g").replace(/\bmililitros?\b/g,"ml").replace(/(\d)\s*([a-z%]+)/g,"$1 $2").replace(/(\d+(?:[.,]\d+)*)(\s*[+*\/]\s*)(\d+(?:[.,]\d+)*)\s+(mg|mcg|ug|ui|iu|meq|g)(?![a-z])/g,(s,a,sp,b,u)=>a+" "+u+sp+b+" "+u);if(/aguja|cateter|angiocat|jelco|calibre/.test(t))t=t.replace(/(\d+)\s+g(?![a-z])/g,"$1 ga");const S=new Set(),re=/(\d+(?:[.,]\d+)*)\s*(mg|mcg|ug|gr|gm|ga|g|ui|iu|meq|mmol|%|mm|cm|french|fr)(?![a-z])\s*(?:\/\s*(\d+(?:[.,]\d+)*)?\s*(ml|cc|lt|l)(?![a-z]))?|(\d+(?:[.,]\d+)*)\s*(ml|cc|lt|l)(?![a-z])/g;let m;
   while((m=re.exec(t))){
     if(m[1]){const u=UN[m[2]],v=pnum(m[1])*u[1];if(m[4]){const d=(m[3]?pnum(m[3]):1)*UN[m[4]][1];S.add("c:"+u[0]+"/ml:"+(+(v/d).toPrecision(6)))}else{S.add(u[0]+":"+(+v.toPrecision(6)));if(m[2]==="%"&&LIQ.test(t)&&!SOL.test(t))S.add("c:mg/ml:"+(+(pnum(m[1])*10).toPrecision(6)))}}
     else if(m[5])S.add("ml:"+(+(pnum(m[5])*UN[m[6]][1]).toPrecision(6)))}
