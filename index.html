@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (12:35)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (12:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1585,6 +1585,10 @@ function matchRow(cl,d,cx){
     L.push({r,i,j:sim,code:v===2,rel:v===1,cont:CS.has(i),conc:cs,form:cf,sc:sim+(CS.has(i)?.04:0)+(v===2?.3:v===1?.12:0)-(cs==="mismatch"?.8:0)-(cf==="mismatch"?.12:0)+(cs==="ok"?.05:0)-(((txt.match(/\+/g)||[]).length!==nPlus)?.45:0)})});
   L.sort((a,b)=>b.sc-a.sc);const cs=L.slice(0,7),b=cs[0],o={st:"none",j:0,hr:null,cs};if(!b)return o;
   const s0=L.reduce((a,c)=>c.j>a.j?c:a,L[0]);
+  const bc=L.filter(c=>c.code).sort((a,b)=>b.sc-a.sc)[0];
+  if(bc){const ci=cs.indexOf(bc);if(ci>0){cs.splice(ci,1);cs.unshift(bc)}else if(ci<0){cs.unshift(bc);cs.length=Math.min(cs.length,7)}
+    o.hs=strengths(d).size>0;o.j=bc.j;o.fl=flOf(bc);o.hr=bc.r;o.st=((!A.size||!bc.r.w.size||bc.j>=.4)&&bc.conc!=="mismatch")?"code":"dif";
+    const oth=L.filter(c=>c.code&&c!==bc);if(oth.length)o.cdiff=oth.slice(0,2).map(c=>c.r);return o}
   const bad=b.conc==="mismatch"?b:(b.conc!=="ok"&&s0.conc==="mismatch"&&s0.j>=.35?s0:null);
   if(bad){if(!cs.some(c=>c.r===bad.r))cs.unshift(bad);cs.length=Math.min(cs.length,7);o.st="conc";o.hr=null;o.ref=bad.r;o.j=bad.j;o.fl=flOf(bad);return o}
   o.hs=strengths(d).size>0;o.j=b.j;o.fl=flOf(b);
