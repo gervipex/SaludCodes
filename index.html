@@ -1077,7 +1077,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (18:00)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (18:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1658,10 +1658,10 @@ const repWarn=o=>{const m=new Map();o.forEach(x=>{if(!x.hr||!x.hr.c)return;const
 const cbHtml=x=>{const p=x.hr&&["sim","pos","dif","code"].includes(x.st)?Math.round((x.j||0)*100):null,lo=p!==null&&p<70&&x.st!=="code";
   return `<div class="cb cb-${x.ok?"alta":x.conf}">${x.ok?"✓ Confirmada por ti":x.conf==="alta"?"✓ Escogido automáticamente"+(p!==null?" · "+p+" %":""):lo?"◐ Escogido por descripción similar · "+p+" % (menos de 70): revísalo":x.conf==="media"?"◐ Escogido, confianza media: revisar":"⚠ Confianza baja: revisar"}</div>`};
 const VIG_BAD=/venc|cancel|inactiv|no vigente|suspend|revoc|sin renov|perdi|archiv/i;
-let ALK=null;
+let ALK=null,ALT=null;
 const cumVars=s=>{s=String(s==null?"":s).trim();const o=[];const a=ncode(s);if(a)o.push(a);const m=/^(\d+)\s*-\s*0*(\d+)$/.exec(s);if(m)o.push(ncode(m[1]+"-"+m[2]));return o};
 function allowKeys(rows){const S=new Set();rows.forEach(r=>{(r.ks||[]).forEach(k=>S.add(k));cumVars(r.c).forEach(k=>S.add(k));String(r.c||"").split(" / ").forEach(c=>cumVars(c).forEach(k=>S.add(k)));(r.ex||[]).forEach(a=>{if(/cum|kun|expediente|c[oó]digo|codigo/i.test(a[0]))cumVars(a[1]).forEach(k=>S.add(k))})});return S}
-const hrIn=r=>{if(!ALK||!r)return null;const ks=[...(r.ks||[]),...String(r.c||"").split(" / ").flatMap(cumVars)];return ks.some(k=>ALK.has(k))};
+const hrIn=r=>{if(!ALK||!r)return null;if(ALT&&ALT.size&&r.t&&r.t!=="—"&&!ALT.has(r.t))return null;const ks=[...(r.ks||[]),...String(r.c||"").split(" / ").flatMap(cumVars)];return ks.some(k=>ALK.has(k))};
 const infOf=x=>ALK&&x&&x.hr?hrIn(x.hr):null;
 const infHtml=x=>infOf(x)===false?`<div class="meta" style="color:#b3261e;margin-top:4px">✗ Este código NO está en tu lista permitida (${esc(MM.allowName||"Informe")}): no se puede parametrizar.</div>`:infOf(x)===true?`<div class="meta" style="color:#1d7a46;margin-top:4px">✓ Está en tu lista permitida (${esc(MM.allowName||"Informe")})</div>`:"";
 function allowFix(o,cl,d,AG){if(!o.hr||hrIn(o.hr)!==false)return o;
@@ -1974,8 +1974,8 @@ async function runCmp(quiet,first){
   if(cmp.only&&!cx.rows.length){$("cmsg").textContent="No hay registros de tipo "+cmp.only+" para buscar homólogos.";return}
   cmp.cx=cx;const pg=$("cpg"),total=SR.reduce((a,o)=>a+o.S.rows.length,0);let k=0;
   cmp.rv=false;$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;cmp.out=[];cmp.dups=[];const pcf=(quiet&&!first)?cmp.cf:null;cmp.cf="Todos";cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.bkf="";cmp.bka="";cmp.p=1;cmp.msg="";cmp.multi=SR.length>1;pg.hidden=false;pg.max=total;$("cres").innerHTML="";
-  let AG=null;ALK=null;
-  if(MM.allow){try{const am=(MM.list||[]).find(q=>q.id===MM.allow);if(am){AG=G.find(g=>g.id===am.id)||await mmGroup(am);if(AG){MM.allowName=am.name;ALK=allowKeys(AG.cx.rows);const ia=G.findIndex(g=>g.id===AG.id);if(ia>0)G=[G[ia],...G.slice(0,ia),...G.slice(ia+1)]}}}catch(e){}}
+  let AG=null;ALK=null;ALT=null;
+  if(MM.allow){try{const am=(MM.list||[]).find(q=>q.id===MM.allow);if(am){AG=G.find(g=>g.id===am.id)||await mmGroup(am);if(AG){MM.allowName=am.name;ALK=allowKeys(AG.cx.rows);ALT=new Set(Object.keys(am.types||{}));const ia=G.findIndex(g=>g.id===AG.id);if(ia>0)G=[G[ia],...G.slice(0,ia),...G.slice(ia+1)]}}}catch(e){}}
   const seenS=new Map(),matchTry=(cl,d,ft)=>{const o=matchGroups(cl,d,ft,G);return AG?allowFix(o,cl,d,AG):o};
   for(const sc of SR){const S=sc.S;
     for(let i=0;i<S.rows.length;i++,k++){
@@ -2049,7 +2049,7 @@ function cfgUi(x){if(!MM.sel.has(x.id))return"";const c=MM.cfg[x.id]||{};let ex=
   const sel=(w,opts,cur)=>`<select data-mcfg="${esc(x.id)}" data-w="${w}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===(cur||"")?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
   const cod=x.id==="__mx"?[["","Código HAM (el de la matriz)"],["__par","Código que está entre paréntesis en la descripción"]]:[["","Código principal de la tabla"],...ex.map(n=>[n,n])];
   const dsc=x.id==="__mx"?[["","Descripción de la matriz"],["__d","Detalle de la matriz"]]:[["","Descripción principal de la tabla"],...ex.map(n=>[n,n])];
-  return `<details class="mcfg"${c.by||c.desc?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>Código: busco y devuelvo esta columna${sel("by",cod,c.by)}</label><label>Descripción: busco con esta columna${sel("desc",dsc,c.desc)}</label></div></details>`+(x.id==="__mx"?"":`<label class="mal" style="display:block;margin:6px 0 0;font-size:.85em"><input type="checkbox" data-mallow="${esc(x.id)}"${MM.allow===x.id?" checked":""}> Es mi <b>lista permitida</b> (solo se pueden usar códigos que estén aquí)</label>`)}
+  return `<details class="mcfg"${c.by||c.desc?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>Código: busco y devuelvo esta columna${sel("by",cod,c.by)}</label><label>Descripción: busco con esta columna${sel("desc",dsc,c.desc)}</label></div></details>`+(x.id==="__mx"||(Object.keys(x.types||{}).length&&!("CUMS" in (x.types||{})))?"":`<label class="mal" style="display:block;margin:6px 0 0;font-size:.85em"><input type="checkbox" data-mallow="${esc(x.id)}"${MM.allow===x.id?" checked":""}> Es mi <b>lista permitida</b> (solo se pueden usar códigos que estén aquí)</label>`)}
 function srcItems(){const t={};repo.forEach(r=>{const k=tv(r);t[k]=(t[k]||0)+1});
   const all=[{id:"__mx",name:"Mi matriz",n:repo.length,types:t,mx:true},...MM.list];let ord=[];try{ord=JSON.parse(localStorage.getItem("sigcsMord")||"[]")}catch(e){}
   return all.map((x,i)=>[x,i]).sort((a,b)=>{const i=ord.indexOf(a[0].id),j=ord.indexOf(b[0].id);return((i<0?999:i)-(j<0?999:j))||a[1]-b[1]}).map(a=>a[0])}
