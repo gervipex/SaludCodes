@@ -1062,7 +1062,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px 
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (08:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (08:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1732,12 +1732,15 @@ function build(o){const A=o.sheets[o.sn],w=Math.max(1,...A.slice(0,60).map(r=>(r
 function jd(o,r){const P=[];let z="";for(const j of o.ds){const v=String(r[j]==null?"":r[j]).trim();if(!v)continue;const w=norm(v);if(z.includes(w))continue;P.push(v);z+=" "+w}return P.join(" ")}
 function cols(o){const H=o.S.head,t=h=>norm(h);
   o.cs=[];H.forEach((h,j)=>{if(/cod|cups|cums|\bcum\b/.test(t(h)))o.cs.push(j)});
+  if(!o.cs.length)H.forEach((h,j)=>{if(/(^|[^a-z])(ref|referencia|item|ítem|consec|consecutivo|id|sku|invima|registro|expediente|clave|cod)([^a-z]|$)|^no\.?$|^n[ou]\b|^#/.test(t(h)))o.cs.push(j)});
+  if(o.cs.length>1){const g=o.cs.filter(j=>/ref|clave|invima|registro|expediente|sku/.test(t(H[j])));if(g.length)o.cs=g}
+  if(!o.cs.length){let best=-1,sc=0;H.forEach((h,j)=>{const V=o.S.rows.slice(0,60).map(r=>r[j]).filter(Boolean);if(V.length<5)return;const ok=V.filter(v=>v.length<=24&&/\d/.test(v)&&!/\s{2,}/.test(v)&&v.split(/\s+/).length<=3).length/V.length,u=new Set(V).size/V.length,s=ok*u;if(ok>=.8&&u>=.8&&s>sc){sc=s;best=j}});if(best>=0)o.cs=[best]}
   o.ti=H.findIndex((h,j)=>!o.cs.includes(j)&&/(^|[^a-z])tipo([^a-z]|$)/.test(t(h)));if(o.ti>=0)cmp.same=true;
   o.ds=[];H.forEach((h,j)=>{if(!o.cs.includes(j)&&j!==o.ti&&/descrip|nombre|servicio|procedimiento|producto|medicamento|insumo|tecnolog/.test(t(h)))o.ds.push(j)});
   if(!o.ds.length){let best=-1,len=-1;H.forEach((h,j)=>{if(o.cs.includes(j)||j===o.ti)return;const l=o.S.rows.slice(0,20).reduce((a,r)=>a+r[j].length,0);if(l>len){len=l;best=j}});if(best>=0)o.ds=[best]}
   o.sug={cs:[...o.cs],ds:[...o.ds],ti:o.ti};o.xs=[];o.tsel=null;o.role="ds";if(o.blank){o.cs=[];o.ds=[];o.ti=-1}}
 function gs(o){const A=o.sheets[o.sn],cnt=r=>new Set((r||[]).map(v=>String(v).trim()).filter(Boolean)).size;
-  let hr=0;for(let i=0;i<Math.min(A.length,20);i++){if(cnt(A[i])>=2){hr=i;break}}
+  let hr=0;{const N=[];for(let i=0;i<Math.min(A.length,25);i++)N.push(cnt(A[i]));const mx=Math.max(0,...N);for(let i=0;i<N.length;i++){if(N[i]>=2&&N[i]>=Math.ceil(mx*.6)){hr=i;break}}}
   const txt=r=>{const v=(r||[]).map(x=>String(x).trim()).filter(Boolean);return v.length>=2&&v.filter(x=>isNaN(+x.replace(/[.,\s]/g,""))).length>=v.length*.8};
   o.hr=hr;o.sub=(o.hm[o.sn]&&o.hm[o.sn].has(hr)&&txt(A[hr+1]))?1:0;build(o);cols(o)}
 async function loadBook(f){
