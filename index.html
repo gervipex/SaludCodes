@@ -1130,7 +1130,7 @@ body.glass .evsum .sumc{background:color-mix(in srgb,var(--c) 12%,color-mix(in s
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (19:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (20:00)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2358,7 +2358,26 @@ function evParse(aoa){const H=(aoa[0]||[]).map(x=>String(x||"").toUpperCase().no
     const row=[ya,evCode(w[cc[0]]),String(w[dc[0]]||"").trim(),evTipo(w[tc]),yb,evCode(w[cc[1]]),String(w[dc[1]]||"").trim()];
     if(!row[1]&&!row[5])continue;const k=row.join("|");if(seen.has(k))continue;seen.add(k);e.push(row);ymin=Math.min(ymin,ya);ymax=Math.max(ymax,yb)}
   return e.length?{e,ymin,ymax,n:e.length}:null}
-async function evLoad(){if(EV.loaded)return;EV.loaded=true;try{const r=await dbGetRec("traza");if(r&&r.e){EV.d=r;evBuild(r)}}catch(x){}}
+const EVB=1500;
+async function evSaveDb(d){const at=d.at,nb=Math.ceil(d.e.length/EVB);
+  await sbq("/rest/v1/ajustes?id=like.traza:*",{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  for(let b=0;b<nb;b+=2){const arr=[];for(let k=b;k<Math.min(nb,b+2);k++)arr.push({id:"traza:"+String(k).padStart(4,"0"),datos:{e:d.e.slice(k*EVB,(k+1)*EVB)},actualizado:at});
+    await sbq("/rest/v1/ajustes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(arr)});
+    EV.msg="Guardando en la base de datos… "+Math.round(Math.min(nb,b+2)/nb*100)+" %";renderEvo()}
+  await sbq("/rest/v1/ajustes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"traza",datos:{n:d.n,ymin:d.ymin,ymax:d.ymax,at,bloques:nb},actualizado:at})})}
+async function evDownDb(meta){const nb=meta.bloques,PG=8,offs=[];for(let o=0;o<nb;o+=PG)offs.push(o);const parts=new Array(offs.length);let nxt=0,done=0;
+  const w=async()=>{while(nxt<offs.length){const k=nxt++,off=offs[k];
+    const a=await sbq("/rest/v1/ajustes?select=id,datos&id=like.traza:*&order=id.asc&limit="+PG+"&offset="+off);
+    const r=[];(a||[]).forEach(x=>{for(const e of x.datos.e)r.push(e)});parts[k]=r;done++;EV.msg="Descargando la trazabilidad… "+Math.round(done/offs.length*100)+" %";renderEvo()}};
+  await Promise.all(Array.from({length:Math.min(3,offs.length)},w));
+  const e=[].concat(...parts);if(e.length!==meta.n)throw new Error("incompleta");
+  return{id:"traza",e,n:meta.n,ymin:meta.ymin,ymax:meta.ymax,at:meta.at}}
+async function evLoad(){if(EV.loaded)return;EV.loaded=true;let loc=null;try{loc=await dbGetRec("traza")}catch(x){}
+  if(SBON){try{const m=await sbq("/rest/v1/ajustes?select=datos&id=eq.traza"),meta=Array.isArray(m)&&m[0]&&m[0].datos;
+    if(meta&&meta.bloques){if(loc&&loc.e&&loc.at===meta.at){EV.d=loc}else{EV.d=await evDownDb(meta);if(!RO)await dbPutRec(EV.d)}EV.msg="";EV.d.db=true;evBuild(EV.d);renderEvo();return}
+    if(loc&&loc.e&&!RO){EV.d=loc;evBuild(loc);EV.msg="Subiendo a tu base de datos…";renderEvo();try{await evSaveDb(loc);EV.d.db=true;EV.msg="";toast("La trazabilidad quedó guardada en la base de datos")}catch(e){EV.msg="No se pudo subir a la base de datos"}renderEvo();return}}
+   catch(e){EV.msg="";}}
+  if(loc&&loc.e){EV.d=loc;evBuild(loc)}}
 function evWalk(c){const {out,last,desc}=EV.ix,ymax=EV.d.ymax,ly=last.get(c);
   if(!ly)return{c,estado:"nf",dests:[]};
   const d0=desc.get(c+"|"+ly)||"";
@@ -2389,8 +2408,8 @@ const evEst={vig:["Vigente","#1d7a46","#e9f6ee"],evo:["Evolucionó","#8a5a00","#
 const evRows=()=>{const q=EV.q.trim().toLowerCase();return EV.res.filter(x=>(EV.f==="todos"||x.estado===EV.f)&&(!q||(x.c+" "+(x.d0||"")+" "+x.dests.map(d=>d.code+" "+d.desc).join(" ")).toLowerCase().includes(q)))};
 function renderEvo(){if(!EV.loaded){evLoad().then(renderEvo);return}
   const d=EV.d;
-  $("evt").innerHTML=d?`<div class="evh"><div><b>Tabla de trazabilidad cargada</b><div class="meta">${d.n.toLocaleString("es")} cambios · años ${d.ymin} a ${d.ymax}${EV.msg?" · "+esc(EV.msg):""}</div></div><label class="btn alt sm" style="cursor:pointer">Cambiar la tabla<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`
-   :`<div><b>Primero carga tu tabla de trazabilidad</b><div class="meta" style="margin:4px 0 10px">Sube el Excel con las columnas: año, código, descripción, tipo de modificación, año, código, descripción. Se guarda en este navegador y solo lo cargas una vez.</div>${EV.msg?`<div class="meta" style="color:#b3261e;margin-bottom:6px">${esc(EV.msg)}</div>`:""}<label class="btn" style="cursor:pointer">Elegir el Excel<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`;
+  $("evt").innerHTML=d?`<div class="evh"><div><b>Tabla de trazabilidad cargada</b><div class="meta">${d.n.toLocaleString("es")} cambios · años ${d.ymin} a ${d.ymax} · ${d.db?"guardada en la base de datos (la ves desde cualquier equipo)":"guardada solo en este navegador"}${EV.msg?" · "+esc(EV.msg):""}</div></div><label class="btn alt sm" style="cursor:pointer">Cambiar la tabla<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`
+   :`<div><b>Primero carga tu tabla de trazabilidad</b><div class="meta" style="margin:4px 0 10px">Sube el Excel con las columnas: año, código, descripción, tipo de modificación, año, código, descripción. Se guarda ${SBON?"en la base de datos":"en este navegador"} y solo la cargas una vez.</div>${EV.msg?`<div class="meta" style="color:#b3261e;margin-bottom:6px">${esc(EV.msg)}</div>`:""}<label class="btn" style="cursor:pointer">Elegir el Excel<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`;
   if(!$("evin")){$("evq").innerHTML=`<div class="evh"><b>Pega aquí tus códigos</b><span class="meta" id="evcnt"></span></div><div class="meta" style="margin:4px 0 8px">Todos juntos, uno por línea o separados por coma o espacio. También sirve pegar una columna de Excel. Se validan solos al pegar.</div><textarea id="evin" class="in" rows="5" style="font-family:var(--font-mono,monospace)" placeholder="150100&#10;392000&#10;052200"></textarea><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="evgo">Validar códigos</button><button class="btn alt" id="evclr">Limpiar</button></div>`}
   const g=$("evgo");if(g)g.disabled=!d;
   renderEvR()}
@@ -2410,7 +2429,7 @@ document.addEventListener("change",async e=>{if(e.target.id!=="evf")return;const
   EV.msg="Leyendo el archivo…";renderEvo();await new Promise(r=>setTimeout(r,30));
   try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});const d=evParse(aoa);
     if(!d){EV.msg="No reconocí las columnas. Debe tener: año, código, descripción, tipo de modificación, año, código, descripción.";renderEvo();return}
-    d.id="traza";d.at=new Date().toISOString();EV.d=d;evBuild(d);await dbPutRec(d);EV.msg="";toast("Trazabilidad cargada: "+d.n.toLocaleString("es")+" cambios");renderEvo();if(EV.raw||($("evin")||{}).value)evRun()}
+    d.id="traza";d.at=new Date().toISOString();EV.d=d;evBuild(d);await dbPutRec(d);EV.msg="";if(SBON&&!RO){try{await evSaveDb(d);d.db=true;EV.msg="";toast("Trazabilidad guardada en la base de datos: "+d.n.toLocaleString("es")+" cambios")}catch(x){EV.msg="Quedó en este navegador, pero no se pudo subir a la base de datos";toast(EV.msg)}}else toast("Trazabilidad cargada: "+d.n.toLocaleString("es")+" cambios");renderEvo();if(EV.raw||($("evin")||{}).value)evRun()}
   catch(x){EV.msg="No pude leer el archivo.";renderEvo()}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("tr.evr")){e.preventDefault();e.target.click()}});
 document.addEventListener("click",async e=>{const b=e.target.closest("#evgo,#evclr,#evdl,[data-evp],[data-evf],[data-evc],[data-evall],[data-evx],[data-evnew],[data-evt],.evsum [data-evf]");if(!b)return;
