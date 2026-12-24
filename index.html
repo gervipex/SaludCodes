@@ -946,6 +946,15 @@ body.glass .cside details,body.glass .cside details summary{background:none!impo
 :root[data-theme="dark"] body.glass .pcard,:root[data-theme="dark"] body.glass .stat,:root[data-theme="dark"] body.glass .sumc,:root[data-theme="dark"] body.glass .mk,:root[data-theme="dark"] body.glass .cside,:root[data-theme="dark"] body.glass .onlyb,:root[data-theme="dark"] body.glass .xr,:root[data-theme="dark"] body.glass .cc,:root[data-theme="dark"] body.glass details{border-color:rgba(255,255,255,.14)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.glass .pcard,:root:not([data-theme="light"]) body.glass .stat,:root:not([data-theme="light"]) body.glass .sumc,:root:not([data-theme="light"]) body.glass .mk,:root:not([data-theme="light"]) body.glass .cside,:root:not([data-theme="light"]) body.glass .onlyb,:root:not([data-theme="light"]) body.glass .xr,:root:not([data-theme="light"]) body.glass .cc,:root:not([data-theme="light"]) body.glass details{border-color:rgba(255,255,255,.14)!important}}
 body.glass .sb *{text-shadow:none}
+/* contraste: textos más oscuros y bordes visibles sobre las tarjetas translúcidas */
+body.glass{--muted:color-mix(in srgb,var(--ink) 78%,var(--surface))}
+:root[data-theme="dark"] body.glass{--muted:color-mix(in srgb,var(--ink) 82%,var(--surface))}
+body.glass .pcard,body.glass .xr,body.glass .sheet,body.glass .tw,body.glass .cc,body.glass details,body.glass .stat,body.glass .sumc,body.glass .xp,body.glass .mmi,body.glass .gobar,body.glass .oc,body.glass .onlyb,body.glass .cside,body.glass .mk,body.glass .mkp,body.glass .mcd,body.glass .mrow{background:color-mix(in srgb,var(--surface) 82%,transparent)!important;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important}
+:root[data-theme="dark"] body.glass .pcard,:root[data-theme="dark"] body.glass .xr,:root[data-theme="dark"] body.glass .sheet,:root[data-theme="dark"] body.glass .tw,:root[data-theme="dark"] body.glass .cc,:root[data-theme="dark"] body.glass .stat,:root[data-theme="dark"] body.glass .sumc,:root[data-theme="dark"] body.glass .mk,:root[data-theme="dark"] body.glass .cside,:root[data-theme="dark"] body.glass details{background:color-mix(in srgb,var(--surface) 78%,transparent)!important;border-color:rgba(255,255,255,.16)!important}
+body.glass .btn.alt,body.glass .chip{background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+body.glass .btn.alt:hover,body.glass .chip:hover{background:var(--surface)}
+body.glass .chip[aria-pressed="true"]{background:var(--green);color:var(--green-ink,#fff);border-color:var(--green)}
+body.glass .meta,body.glass small,body.glass .sub{color:var(--muted)}
 /* rendimiento: el desenfoque solo en contenedores grandes; en elementos repetidos solo transparencia */
 body.glass .xr,body.glass .stat,body.glass .sumc,body.glass .xp,body.glass .mmi,body.glass .oc,body.glass .onlyb,body.glass .mk,body.glass .mkp,body.glass .mcd,body.glass .mrow,body.glass details,body.glass .chip,body.glass .in,body.glass select,body.glass textarea,body.glass .btn.alt,body.glass .evt th{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.glass .xr,body.glass .stat,body.glass .sumc,body.glass .xp,body.glass .mmi,body.glass .oc,body.glass .onlyb,body.glass .mk,body.glass .mcd,body.glass .mrow,body.glass details{background:color-mix(in srgb,var(--surface) 70%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),0 4px 14px color-mix(in srgb,var(--ink) 8%,transparent)!important}
@@ -1144,7 +1153,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (19:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (20:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
