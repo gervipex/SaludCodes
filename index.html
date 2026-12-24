@@ -966,6 +966,9 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
 .evtl{display:flex;align-items:flex-start;margin-top:4px;overflow-x:auto;padding-bottom:2px}.evn{position:relative;display:flex;flex-direction:column;align-items:center;min-width:76px;flex:1;text-align:center}.evn i{width:11px;height:11px;border-radius:50%;background:var(--muted);z-index:1}.evn.last i{background:var(--green)}.evn.first i{background:var(--ink)}
 .evn:not(:first-child):before{content:"";position:absolute;top:5px;right:50%;width:100%;height:2px;background:var(--line)}.evn b{font-size:.78rem;margin-top:4px;font-family:ui-monospace,Menlo,Consolas,monospace}.evn span{font-size:.72rem;color:var(--muted)}</style>
 <style id="evcss3">.evdf{background:color-mix(in srgb,var(--green) 22%,transparent);color:inherit;border-radius:4px;padding:0 2px}.evdl{color:var(--warn);text-decoration:line-through;opacity:.9}.evdd{display:grid;gap:1px}body.glass .evdf{background:color-mix(in srgb,var(--green) 28%,transparent)}</style>
+<style id="qcss">.cvs{display:inline-flex;margin-left:10px;border:1px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}.cvs button{border:0;background:transparent;color:var(--ink);padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}.cvs button[aria-pressed="true"]{background:var(--green);color:var(--green-ink,#fff)}
+.cvw{margin-bottom:10px;overflow-x:auto}.cvt{width:100%;border-collapse:collapse;font-size:.92rem}.cvt th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px;background:var(--head)}.cvt td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}.cvt tr{box-shadow:inset 4px 0 0 var(--c)}.cvt .cvc{white-space:nowrap;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}.cvt .cvc .cp{margin-left:6px;vertical-align:middle}.cvt td:nth-child(5){max-width:180px}
+body.qempty #q,body.qempty #q2{font-size:1.15rem;padding-top:.85rem;padding-bottom:.85rem}</style>
 </head>
 <body>
 <div class="auth" id="auth" hidden>
@@ -1158,7 +1161,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (21:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (21:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1257,6 +1260,11 @@ function cardHtml(g,terms,extra){const f=repo[g.items[0][1]],c=tcol(f.t),types=[
     return `<div class="cdi"><div class="cdn">${hl(r.n||"—",terms)}</div><dl class="cdg"><div><dt>Tipo</dt><dd>${esc(r.t)}</dd></div><div><dt>Dígitos</dt><dd>${r.c?String(r.c).replace(/\D/g,"").length:"—"}</dd></div>${r.d?`<div class="w"><dt>Descripción complementaria</dt><dd>${hl(r.d,terms)}</dd></div>`:""}</dl><div class="acts">${acts(i).replace(/^<div class="acts">|<\/div>$/g,"")}</div>${homOpen.has(r)?homHtml(r,terms):""}</div>`}).join("");
   const fi=g.items[0][1],hs=homOpen.has(f);
   return `<article class="cd" tabindex="0" style="--c:${c}"><div class="cdh"><div class="cdk"><span>${hl(f.c||"—",terms)}</span>${f.c?`<button class="cp" type="button" data-cp="${esc(f.c)}" title="Copiar código" aria-label="Copiar el código ${esc(f.c)}">${CPI}</button>`:""}</div><div class="cdt">${types.map(t=>`<span class="tag" style="background:color-mix(in srgb,${tcol(t)} 22%,var(--surface))">${esc(t)}</span>`).join("")}${n>1?`<span class="mi">en ${n} registros</span>`:""}${extra?`<span class="mi">${extra}</span>`:""}</div><div class="cdb">${CPY(fi)}<button class="btn alt sm" type="button" data-hom="${fi}" aria-pressed="${hs}">${hs?"Ocultar homólogos":"Ver homólogos"}</button></div></div>${items}</article>`}
+let CV="c";try{CV=localStorage.getItem("sigcs_cview_v1")==="t"?"t":"c"}catch(e){}
+function tblHtml(G,terms){const rows=G.flatMap(g=>g.items.map(([s,i])=>{const r=repo[i],c=tcol(r.t);return `<tr style="--c:${c}"><td style="width:26px"><input type="checkbox" data-bs="${i}" aria-label="Seleccionar ${esc(r.c||"")}"${bsel.has(r)?" checked":""}></td><td class="cvc"><span>${hl(r.c||"—",terms)}</span>${r.c?`<button class="cp" type="button" data-cp="${esc(r.c)}" title="Copiar código" aria-label="Copiar el código ${esc(r.c)}">${CPI}</button>`:""}</td><td><span class="tag" style="background:color-mix(in srgb,${c} 22%,var(--surface))">${esc(r.t||"—")}</span></td><td>${hl(r.n||"—",terms)}${r.d?`<div class="meta" style="margin:2px 0 0">${hl(r.d,terms)}</div>`:""}</td><td class="meta">${esc(r.s||"")}</td><td style="text-align:right">${CPY(i)}</td></tr>`}));
+  return `<div class="tw cvw"><table class="cvt"><thead><tr><th></th><th>Código</th><th>Tipo</th><th>Descripción</th><th>Fuente</th><th></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`}
+const cvSw=()=>`<div class="cvs" role="group" aria-label="Forma de ver los resultados"><button type="button" data-cv="c" aria-pressed="${CV==="c"}">Tarjetas</button><button type="button" data-cv="t" aria-pressed="${CV==="t"}">Tabla</button></div>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cv]");if(!b)return;CV=b.dataset.cv==="t"?"t":"c";try{localStorage.setItem("sigcs_cview_v1",CV)}catch(x){}render()});
 function groupOut(out){const m=new Map(),L=[];out.forEach(a=>{const r=repo[a[1]],k=r.k?"k"+r.k:"i"+a[1];let g=m.get(k);if(!g){g={items:[]};m.set(k,g);L.push(g)}g.items.push(a)});return L}
 function srcHtml(sc){const E=Object.entries(sc).sort((a,b)=>b[1]-a[1]);if(!E.length)return'<div class="meta">Sin fuentes</div>';
   const one=([k,v])=>`<button class="fo" type="button" data-sf="${esc(k)}" aria-pressed="${k===srcF}" title="${esc(k)}"><span>${esc(k)}</span><em>${v.toLocaleString("es")}</em></button>`;
@@ -1280,13 +1288,13 @@ function render(){if(!SES)return;
     gres=groupOut(out);
     const ex=out.filter(a=>a[0]>=3).length;
     const ms=Math.max(1,Math.round(performance.now()-t0));st=ex?`<div class="status">✔ Ya lo tienes: ese código está en tu matriz (${ex} ${ex===1?"registro":"registros"}). <span class="tms">${ms} ms</span></div>`:`<div class="status">Encontré ${gres.length.toLocaleString("es")} ${gres.length===1?"código":"códigos"}${out.length!==gres.length?" ("+out.length.toLocaleString("es")+" registros)":""} en tu matriz. <span class="tms">${ms} ms</span></div>`;
-    spg=Math.min(spg,Math.ceil(gres.length/10)||1);list=gres.slice((spg-1)*10,spg*10).map(g=>cardHtml(g,terms)).join("");pgT=gres.length;
+    spg=Math.min(spg,Math.ceil(gres.length/10)||1);list=CV==="t"?tblHtml(gres.slice((spg-1)*10,spg*10),terms):gres.slice((spg-1)*10,spg*10).map(g=>cardHtml(g,terms)).join("");pgT=gres.length;
   }else{
-    st=`<div class="status no">✖ No está en tu matriz.</div>`;
+    st=`<div class="status no">✖ No está en tu matriz.</div>`+((d=>/^\d{3,6}$/.test(d)&&d.padStart(6,"0").endsWith("00"))($("q").value.replace(/[.\-\s]/g,""))?`<div class="note" style="margin:8px 0 0">Ojo: este código termina en 00. Ningún código CUPS vigente entre 2014 y 2026 termina en 00, así que probablemente está mal escrito o ya no existe.</div>`:"");
     const sm=similar($("q").value+" "+$("q2").value);
     list=sm.length?`<div class="meta" style="padding:2px 4px"><b>Parecidos por descripción</b></div>`+sm.map(([j,i])=>cardHtml({items:[[0,i]]},[],Math.round(j*100)+" % similar")).join(""):`<div class="empty">Sin coincidencias ni parecidos.</div>`;
   }
-  $("status").innerHTML=st;$("dym").innerHTML=(terms.length&&!out.length)?dymHtml():"";$("list").innerHTML=list;$("pager").innerHTML=pgT?pagerHtml(pgT,spg,"data-sp"):"";$("bulk").innerHTML=pgT?bulkHtml(out):"";animCounts();$("list").hidden=!list;
+  if(pgT)st+=cvSw();$("status").innerHTML=st;document.body.classList.toggle("qempty",!terms.length);$("dym").innerHTML=(terms.length&&!out.length)?dymHtml():"";$("list").innerHTML=list;$("pager").innerHTML=pgT?pagerHtml(pgT,spg,"data-sp"):"";$("bulk").innerHTML=pgT?bulkHtml(out):"";animCounts();$("list").hidden=!list;
   $("aibox").hidden=!terms.length;clearTimeout(rcTm);rcTm=setTimeout(recAdd,1800);$("cpall").hidden=!out.length;
   renderMgr();hdr();
 }
