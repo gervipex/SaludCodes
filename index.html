@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (10:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (10:25)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2443,20 +2443,12 @@ $("cres").onclick=async e=>{const b=e.target.closest("button");if(!b)return;cons
   else if(a==="rv")openRv();
   else if(a==="ai"){b.disabled=true;await aiCmp()}
   else if(a==="dl"||a==="dlok"||a==="dlv"){const o=a==="dlok"?cmp.out.filter(isOk):a==="dlv"?(cmp.fl||cmp.out):cmp.out;if(!o.length){cmp.msg="No hay líneas para descargar con ese filtro.";cres();return}const hasT=o.some(x=>x.hr&&x.hr.t&&x.hr.t!=="—"),hasO=new Set(o.filter(x=>x.hr).map(x=>x.hr.s)).size>1,hasXA=o.some(x=>x.ex&&x.ex.length),hasXR=o.some(x=>x.hr&&x.hr.ex&&x.hr.ex.length);
-    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?(x.byCode?"Automática (código igual)":"Automática (confianza alta)"):"Pendiente de revisar",1],["CONFIRMADO_POR",x=>x.ok?(x.by||(/Recordado|antes/.test(x.why||"")?"Decisión recordada":"")):(!cmp.strict&&x.conf==="alta"?"Automático":""),o.some(x=>x.by)],["FECHA_CONFIRMACION",x=>x.ok?(x.at||""):"",o.some(x=>x.by)],["CODIGO_ACTUALIZADO_EVOLUCION",x=>x.cNew||"",o.some(x=>x.cNew)],["EN_CUPS_2026_HOMOLOGO",x=>{const V=typeof EV!=="undefined"&&EV.v26;return V&&x.hr&&x.hr.t==="CUPS"&&x.hr.c?(V.s.has(ncode(x.hr.c))?"SI":"NO"):""},!!(typeof EV!=="undefined"&&EV.v26)&&o.some(x=>x.hr&&x.hr.t==="CUPS")],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["CODIGO_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.c||"":"",o.some(x=>x.ref&&x.st==="conc")],["DESCRIPCION_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.n||"":"",o.some(x=>x.ref&&x.st==="conc")],["EN_LISTA_PERMITIDA",x=>{const v=infOf(x);return v===true?"Sí":v===false?"NO":""},!!ALK],["VIGENCIA_INVIMA",x=>vigOf(x)?"NO VIGENTE - "+vigOf(x):"",o.some(x=>vigOf(x))],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
-    const hdrs=(g)=>{const s=[];o.forEach(x=>g(x).forEach(([k])=>{if(!s.includes(k))s.push(k)}));return s},
-      xa=hasXA?hdrs(x=>dd(x.d,x.c,x.ex).e):[],xr=hasXR?hdrs(x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).e:[]):[],
-      ex1=(e,k)=>{const f=(e||[]).find(a=>a[0]===k);return f?String(f[1]):""};
-    const ia=C.findIndex(c=>c[0]==="DESCRIPCION_BUSCADO"),ih=C.findIndex(c=>c[0]==="DESCRIPCION_HOMOLOGO");
-    if(xr.length)C.splice(ih>=0?ih+1:C.length,0,...xr.map(k=>["HOMOLOGO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>x.hr?ex1(dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).e,k):"",1]));
-    if(xa.length)C.splice(ia>=0?ia+1:C.length,0,...xa.map(k=>["BUSCADO_"+k.toUpperCase().replace(/\s+/g,"_"),x=>ex1(dd(x.d,x.c,x.ex).e,k),1]));
-    const fN=Math.max(0,...o.map(x=>flagList(x,x.hr||x.ref).length));
-    if(fN){const at=C.findIndex(c=>c[0]==="NOTA");C.splice(at<0?C.length:at,0,...Array.from({length:fN},(_,i)=>["VALIDACION"+(fN>1?"_"+(i+1):""),x=>flagList(x,x.hr||x.ref)[i]||"",1]))}
+    const C=[["CODIGO_BUSCADO",x=>x.c,1],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,1],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",1],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).t:"",1]];
     const hN=Math.max(1,...o.map(x=>x.hr?String(x.hr.c||"").split(" / ").length:1));
     if(hN>1){const at=C.findIndex(c=>c[0]==="CODIGO_HOMOLOGO");if(at>=0)C.splice(at,1,...Array.from({length:hN},(_,i)=>["CODIGO_HOMOLOGO_"+(i+1),x=>x.hr?String(x.hr.c||"").split(" / ")[i]||"":"",1]))}
     const cN=Math.max(1,...o.map(x=>String(x.c||"").split(" / ").length));
     if(cN>1){const at=C.findIndex(c=>c[0]==="CODIGO_BUSCADO");if(at>=0)C.splice(at,1,...Array.from({length:cN},(_,i)=>["CODIGO_BUSCADO_"+(i+1),x=>String(x.c||"").split(" / ")[i]||"",1]))}
-    const m=await saveX("Cruce_HAM_"+(a==="dlok"?"confirmadas_":a==="dlv"?"vista_":"")+new Date().toISOString().slice(0,10)+".xlsx",[C.map(c=>c[0]),...o.map(x=>C.map(c=>c[1](x)))],"Cruce",qualitySheets(o));if(m){cmp.msg=m;cres()}}};
+    const m=await saveX("Cruce_HAM_"+(a==="dlok"?"confirmadas_":a==="dlv"?"vista_":"")+new Date().toISOString().slice(0,10)+".xlsx",[C.map(c=>c[0]),...o.map(x=>C.map(c=>c[1](x)))],"Cruce");if(m){cmp.msg=m;cres()}}};
 /* ---------- personalización y animaciones ---------- */
 
 /* ===== Evolución de códigos (trazabilidad) ===== */
