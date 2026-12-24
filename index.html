@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (23:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (23:59)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2250,10 +2250,11 @@ async function mmLegacyUp(){const L=MM.legacy.slice();let ok=0;
     try{$("cmsg").textContent="Subiendo "+m.name+"…";await mmStore(rec.rows.map(r=>r[4]&&r[4].length?r:[r[0],r[1],r[2],r[3]]),m.name,p=>{$("cmsg").textContent="Subiendo "+m.name+" a la base de datos… "+p+" %"});await dbDelRec("mm:"+m.id);MM.legacy=MM.legacy.filter(x=>x.id!==m.id);ok++}
     catch(e){$("cmsg").textContent="No se pudo subir "+m.name+": "+(e&&e.message||"error")+"."}}
   await dbPutRec({id:"mmlist",list:MM.legacy});$("cmsg").textContent="";if(ok)toast(ok+" maestra(s) subidas a la base de datos");cmapR();autoCross()}
-async function sbDownload(m){const B=1500,nb=Math.ceil(m.n/B),PG=15,offs=[];for(let o=0;o<nb;o+=PG)offs.push(o);
+async function sbDownload(m){const B=1500,nb=Math.ceil(m.n/B),PG=4,offs=[];for(let o=0;o<nb;o+=PG)offs.push(o);
   const parts=new Array(offs.length);let nxt=0,done=0;
   const w=async()=>{while(nxt<offs.length){const k=nxt++,off=offs[k];
-    const a=await sbq("/rest/v1/maestras_bloques?select=seq,filas&maestra_id=eq."+encodeURIComponent(m.id)+"&order=seq.asc&limit="+PG+"&offset="+off);
+    const getP=async(o,n)=>{try{return await sbq("/rest/v1/maestras_bloques?select=seq,filas&maestra_id=eq."+encodeURIComponent(m.id)+"&order=seq.asc&limit="+n+"&offset="+o)}catch(e){if(n<=1)throw e;const h=Math.ceil(n/2),x=await getP(o,h),y=await getP(o+h,n-h);return[...(x||[]),...(y||[])]}};
+    const a=await getP(off,Math.min(PG,nb-off));
     const r=[];(a||[]).forEach(b=>{for(const x of b.filas)r.push(x)});parts[k]=r;done++;const e=$("cmsg");if(e)e.textContent="Descargando "+m.name+"… "+Math.round(done/offs.length*100)+" %"}};
   await Promise.all(Array.from({length:Math.min(4,offs.length)},w));
   const rows=[].concat(...parts);
