@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (03:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (08:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2685,6 +2685,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)prefsPull(
 const inkFor=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#10201A":"#fff"};
 function setAccent(c){const st=document.documentElement.style;if(c&&/^#[0-9a-f]{6}$/i.test(c)){st.setProperty("--green",c);st.setProperty("--green-ink",inkFor(c))}else{st.removeProperty("--green");st.removeProperty("--green-ink")}}
 function applyPrefs(pf){const D=document.documentElement.dataset;const nm=(pf.n||"").trim(),lg=typeof pf.lg==="string"&&pf.lg.startsWith("data:image/")?pf.lg:"";{const sn=typeof SES!=="undefined"&&SES?(SES.name||SES.user):"";$("orgName").textContent=sn||"Mi organización";$("orgLogo").src=lg;$("orgLogo").hidden=!lg;$("orgIni").hidden=!!lg;$("orgIni").textContent=(sn||"U").trim().slice(0,2).toUpperCase();document.title=PRODUCT;$("app").classList.toggle("sb-min",pf.sb==="min")}D.view=typeof isViewer==="function"&&isViewer()?"client":"full";setAccent(pf.a);if(pf.t)D.theme=pf.t;else delete D.theme;D.dens=pf.d||"c";D.fs=pf.f||"m";D.round=pf.r||"std";D.font=pf.y||"sans";setTimeout(placeInd,50)}
+{const _ap=applyPrefs;applyPrefs=function(pf){_ap(pf);try{const g=pf&&pf.gl!==undefined?pf.gl==="1":localStorage.getItem("sigcs_glass_v1")==="1";document.body.classList.toggle("glass",g);const c=$("glchk");if(c)c.checked=g;if(pf&&pf.gl!==undefined)localStorage.setItem("sigcs_glass_v1",g?"1":"0")}catch(e){}}}
 const loadPrefs=()=>applyPrefs(getPrefs());
 function palR(){const pf=getPrefs(),cur=(k,v)=>(pf[k]==null?(DEF[k]==null?null:DEF[k]):pf[k])===v,seg=k=>`<div class="pr"><small>${OPT[k][0]}</small><div class="seg2">`+OPT[k][1].map(([l,v])=>`<button data-k="${k}" data-v="${v==null?"":v}" aria-pressed="${cur(k,v)}">${l}</button>`).join("")+`</div></div>`;
   $("usr").innerHTML=`<div class="pr"><small>LOGO</small><div class="pc" style="margin-top:8px"><label class="chip" style="cursor:pointer">Subir logo<input id="plg" type="file" accept="image/*" hidden></label>${pf.lg?'<button class="chip" data-nologo="1">Quitar logo</button>':""}</div><div class="meta" style="margin-top:6px">El logo aparece en el menú lateral, junto al nombre del usuario que inició sesión.</div></div>`;
@@ -2707,7 +2708,7 @@ const palChange=e=>{if(e.target.id!=="plg")return;const f=e.target.files[0];e.ta
   const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,160/Math.max(im.width,im.height,1)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const pf=getPrefs();pf.lg=c.toDataURL("image/png");savePrefs(pf);applyPrefs(pf);palR()};im.onerror=()=>URL.revokeObjectURL(u);im.src=u};
 ["usr","pal"].forEach(id=>{$(id).onclick=palClick;$(id).oninput=palInput;$(id).onchange=palChange});
 (()=>{const apply=on=>{document.body.classList.toggle("glass",on);const c=$("glchk");if(c)c.checked=on};let on=false;try{on=localStorage.getItem("sigcs_glass_v1")==="1"}catch(e){}apply(on);
-  $("glchk").onchange=e=>{on=e.target.checked;apply(on);try{localStorage.setItem("sigcs_glass_v1",on?"1":"0")}catch(x){}toast(on?"Estilo cristal líquido activado":"Estilo normal")}})();
+  $("glchk").onchange=e=>{on=e.target.checked;apply(on);try{localStorage.setItem("sigcs_glass_v1",on?"1":"0")}catch(x){}savePrefs({...getPrefs(),gl:on?"1":"0"});toast(on?"Estilo cristal líquido activado":"Estilo normal")}})();
 $("palb").onclick=()=>go("params");$("sbuser").onclick=()=>go("usuario");
 function closeSb(){document.body.classList.remove("sb-open")}
 $("tbm").onclick=()=>document.body.classList.toggle("sb-open");$("sbov").onclick=closeSb;
