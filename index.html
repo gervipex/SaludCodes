@@ -1080,6 +1080,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <div id="cmap"></div>
   <div id="csum" hidden></div>
   <progress id="cpg" hidden style="width:100%;margin-top:10px"></progress>
+  <button class="btn alt sm" id="ccx" type="button" hidden style="margin-top:8px">✕ Cancelar el cruce</button>
   <div class="note" id="cmsg" aria-live="polite"></div>
   <div id="cres"></div>
   <div id="rv" hidden></div>
@@ -1170,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (22:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (23:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1701,6 +1702,7 @@ function guardDup(out){const g=new Map();out.forEach(x=>{if(x.hr&&x.hr.k){const 
   g.forEach(a=>{if(a.length<2)return;const S=a.map(x=>[x,strengths(x.d)]);
     S.forEach(([x,sx])=>{if(!sx.size)return;const o=S.find(([y,sy])=>y!==x&&sy.size&&cmpSet(sx,sy)==="mismatch");if(o){x.dupHr=skText(x.d)+" vs "+skText(o[0].d);x.conf=confOf(x)}})})}
 function flagList(x,h){if(!x.fl||!h)return[];const L=[];
+  {const pd=h&&x.d?presDiff(x.d,(h.dn||h.n||"")+" "+(h.d||"")):"";if(pd)L.push("⚠ Presentación distinta (misma concentración, otro tamaño de frasco): "+pd+". Confirma que sea la que necesitas.")}
   if(x.dupHr)L.push("⛔ El mismo código HAM quedó en otra línea de tu archivo con medida distinta ("+x.dupHr+"). Revisa cuál corresponde.");
   if(x.hs&&x.fl.conc==="unknown"&&x.st!=="man")L.push("⚠ La matriz no indica la medida de este producto: no se pudo verificar que coincida.");
   if(x.cdiff&&x.cdiff.length)L.push("⚠ El código de tu archivo ("+x.c+") existe en la matriz con otra descripción: "+x.cdiff.map(r=>r.c+" · "+r.n).join(" | "));
@@ -1727,11 +1729,11 @@ function drSearch(x,q){drRes=[];const cx=cmp.cx,t=norm(q).split(/\s+/).filter(Bo
 function drR(){const x=cmp.out[drI];if(!x){closeDr();return}
   $("drb").innerHTML=`<div class="drh"><b>Opciones para esta línea</b><button class="chip" data-dr="close" aria-label="Cerrar">✕ Cerrar</button></div><div class="drc"><div class="drl"><small>TU LÍNEA</small><div class="code">${esc(x.c||"—")}</div><div>${esc(x.d)}</div><div class="meta">${esc(x.ft||"")}${x.ft?" · ":""}${esc(x.f)}</div>${exH(x.ex)}</div><div class="drs"><input class="in" id="drq" placeholder="Buscar otro en la matriz: código o palabras…" value="${esc(drQ)}" autocomplete="off"></div><div id="drr">${drQ.trim()?drSearch(x,drQ):drCands(x)}</div>${x.hr?`<div class="dra"><button class="btn alt" data-dr="none">✗ Dejar sin homólogo</button></div>`:""}</div>`}
 $("dr").onclick=e=>{const b=e.target.closest("[data-dr]");if(!b)return;const a=b.dataset.dr,x=cmp.out[drI];
-  if(a==="close"){closeDr();return}if(!x)return;
+  if(a==="close"){closeDr();return}if(!x)return;uPush([x]);
   if(a==="use")useCand(x,+b.dataset.k);
   else if(a==="usesr")chooseRow(x,drRes[+b.dataset.k].r);
   else if(a==="none"){x.hr=null;x.st="none";x.why="Sin homólogo (decidido por ti)";x.ok=true}
-  closeDr();cres();toast("✓ Línea confirmada")};
+  uStamp([x]);closeDr();cres();toast("✓ Línea confirmada")};
 $("dr").oninput=e=>{if(e.target.id==="drq"){drQ=e.target.value;const x=cmp.out[drI];if(x)$("drr").innerHTML=drQ.trim()?drSearch(x,drQ):drCands(x)}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dr").hidden)closeDr()});
 function altHtml(x){if(!x.cs||!x.cs.length||(x.cs.length===1&&x.cs[0].r===x.hr))return"";
@@ -1811,11 +1813,12 @@ function rvR(){
    +`<div class="rvg"><div class="rvb"><small>TU ARCHIVO</small><div class="code">${esc(x.c||"—")}</div><div>${esc(x.d)}</div><div class="meta">${esc(x.ft||"")}${x.ft?" · ":""}${esc(x.f)}</div>${exH(x.ex)}</div>`
    +`<div class="rvb ${h?"hit":"miss"}"><small>MEJOR COINCIDENCIA${h?" · "+Math.round(x.j*100)+" %":""}</small>${h?`<div class="code">${esc(h.c||"—")}</div><div>${esc(h.n)}</div><div class="meta">${esc(h.t)} · ${esc(h.s)}</div>${exH(h.ex)}`:(x.ref?`<div>⛔ No hay un homólogo con esa medida o detalle.</div><div class="meta">Más cercano, NO equivalente: <b>${esc(x.ref.c||"—")}</b> ${esc(x.ref.n)}</div>${flagHtml(x,x.ref)}`:"<div>No encontré una coincidencia clara. Revisa las opciones o busca abajo.</div>")}</div></div>`
    +(h?cbHtml(x)+flagHtml(x,h)+(dw?`<div class="meta">${esc(dw)}</div>`:""):"")
-   +`<div class="rvact">${h?'<button class="btn" data-rv="ok">✓ Es este (Enter)</button>':""}<button class="btn alt" data-rv="none">✗ No tiene homólogo (N)</button><button class="chip" data-rv="prev">← Anterior</button><button class="chip" data-rv="skip">Saltar →</button></div>`
+   +`<div class="rvact">${h?'<button class="btn" data-rv="ok">✓ Es este (Enter)</button>':""}<button class="btn alt" data-rv="none">✗ No tiene homólogo (N)</button><button class="chip" data-rv="prev">← Anterior</button><button class="chip" data-rv="skip">Saltar →</button>${cmp.und&&cmp.und.length?'<button class="chip" data-undo="1">↶ Deshacer</button>':""}</div>`
    +(alts.length?`<h2>Otras opciones</h2>`+alts.map((c,k)=>`<div class="hom sim"><b>${esc(c.r.c||"—")}</b> ${esc(c.r.n)}<div class="meta">${esc(c.r.t)} · ${Math.round(c.j*100)} %${c.code?" · ✓ código":""}${c.conc==="mismatch"?" · ⚠ diferencia clave":""}</div><button class="chip" data-ru="${x.cs.indexOf(c)}">${c.conc==="mismatch"?"Usar igual (medida distinta)":"Usar este y confirmar"} (${k+1})</button></div>`).join(""):"")
    +`<h2>Buscar otro en la matriz</h2><input class="in" id="rvq" placeholder="Código o palabras de la descripción…" value="${esc(cmp.rq||"")}" autocomplete="off"><div id="rvr">${rvRes(cmp.rq||"")}</div></div>`}
 $("rv").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.rv==="close"){closeRv();return}
-  const P=rvPend(),x=P[cmp.ri];if(!x)return;
+  if(d.undo){if(undoLast())rvR();return}
+  const P=rvPend(),x=P[cmp.ri];if(!x)return;const mut=d.rv==="ok"||d.rv==="none"||d.ru!=null||d.rf!=null;if(mut)uPush([x]);
   if(d.rv==="ok"){x.ok=true}
   else if(d.rv==="none"){x.hr=null;x.st="none";x.why="Sin homólogo (decidido por ti)";x.ok=true}
   else if(d.rv==="skip")cmp.ri=(cmp.ri+1)%P.length;
@@ -1823,14 +1826,15 @@ $("rv").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.da
   else if(d.ru!=null)useCand(x,+d.ru);
   else if(d.rf!=null){const r=cmp.rvres[+d.rf];if(r)chooseRow(x,r)}
   else return;
+  if(mut)uStamp([x]);
   rvR()};
 $("rv").oninput=e=>{if(e.target.id==="rvq"){cmp.rq=e.target.value;$("rvr").innerHTML=rvRes(cmp.rq)}};
 document.addEventListener("keydown",e=>{if(!cmp.rv||e.target.matches("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;const P=rvPend(),x=P[cmp.ri];if(!x)return;
-  if(e.key==="Enter"&&x.hr){e.preventDefault();x.ok=true;rvR()}
+  if(e.key==="Enter"&&x.hr){e.preventDefault();uPush([x]);x.ok=true;uStamp([x]);rvR()}
   else if(e.key==="ArrowRight"){cmp.ri=(cmp.ri+1)%P.length;rvR()}
   else if(e.key==="ArrowLeft"){cmp.ri=(cmp.ri-1+P.length)%P.length;rvR()}
-  else if(e.key==="n"||e.key==="N"){x.hr=null;x.st="none";x.why="Sin homólogo (decidido por ti)";x.ok=true;rvR()}
-  else if(/^[1-5]$/.test(e.key)){const c=(x.cs||[]).filter(q=>q.r!==x.hr)[+e.key-1];if(c){useCand(x,x.cs.indexOf(c));rvR()}}});
+  else if(e.key==="n"||e.key==="N"){uPush([x]);x.hr=null;x.st="none";x.why="Sin homólogo (decidido por ti)";x.ok=true;uStamp([x]);rvR()}
+  else if(/^[1-5]$/.test(e.key)){const c=(x.cs||[]).filter(q=>q.r!==x.hr)[+e.key-1];if(c){uPush([x]);useCand(x,x.cs.indexOf(c));uStamp([x]);rvR()}}});
 function stepper(){const m=cmp.mode,s1=m==="matriz"?repo.length>0:cmp.rfs.length>0,s2=cmp.srcs.length>0,s3=cmp.out.length>0,s4=s3&&cmp.out.some(isOk);
   const st=[["Dónde buscar",s1],["Tu archivo",s2],["Cruzar",s3],["Revisar",s4]];let cur=st.findIndex(x=>!x[1]);if(cur<0)cur=3;
   return `<ol class="stepper">`+st.map(([t,d],i)=>`<li class="${d?"done":i===cur?"cur":""}"><i>${d?"✓":i+1}</i><span>${t}</span></li>`).join("")+`</ol>`}
@@ -1970,7 +1974,7 @@ function goHtml(){if(cmp.out.length||!cmp.srcs.length)return"";
 function stp3(){const s=!cmp.srcs.length?1:cmp.out.length?3:2,L=["Sube tu archivo","Revisa y elige","Cruza"];
   return `<ol class="stepper">${L.map((t,i)=>`<li class="${i+1===s?"cur":i+1<s?"done":""}"><i>${i+1<s?"✓":i+1}</i>${t}</li>`).join("")}</ol>`}
 function cmapR(){
-  onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
+  if(!cmp.sLoaded)sessLoad();onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const up=(id,t,sub)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}">${UP}<b>${t}</b><span>${sub||"Arrastra aquí tus archivos Excel o toca para elegirlos"}</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,
    cd=(a,k)=>a.map((o,i)=>`<div class="fb" id="c_${k}_${i}">${cardIn(o,k,i)}</div>`).join(""),
    panel=(cls,tag,title,sub,body)=>`<section class="xp ${cls}"><div class="xph"><span class="xpt">${tag}</span><div><b>${title}</b><small>${sub}</small></div></div>${body}</section>`,
@@ -1983,9 +1987,9 @@ function cmapR(){
 ;
   const where=panel("xrep","Dónde busco","Buscar homólogos en","Marca dónde buscar. Va en este orden: si en la primera hay una coincidencia segura, no sigue.",mlist+(RO?"":`<div class="mpa" style="margin:6px 0 0"><button class="btn alt sm" data-golink="maestras">Agregar o ver maestras</button> <button class="btn alt sm" data-invima="1" title="Trae la lista oficial de medicamentos vigentes (INVIMA, datos.gov.co) y la guarda como maestra CUMS">⬇ Traer medicamentos del INVIMA</button></div>`));
   const rd2=isReady();
-  $("cmap").innerHTML=stp3()+`<div class="xgrid two">${src+where}</div>`
+  $("cmap").innerHTML=stp3()+(!cmp.srcs.length&&!cmp.rfs.length?sessHtml():"")+`<div class="xgrid two">${src+where}</div>`
    +(cmp.srcs.length||cmp.rfs.length?"":`<div class="autonote">Sube el archivo y yo detecto la hoja, las columnas y el tipo. Tú revisas qué columnas usar, qué tipo buscar y dónde, y pulsas «Cruzar ahora».</div>`)
-   +onlyHtml()+goHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")
+   +onlyHtml()+goHtml()+(cmp.srcs.some(o=>o.ti>=0)?`<label class="ck" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="same"${cmp.same?" checked":""}> <span>Buscar homólogos solo dentro del mismo tipo (CUPS con CUPS, CUMS con CUMS…)</span></label>`:"")+(cmp.srcs.length?`<label class="ck" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="evup"${cmp.evup?" checked":""}> <span>Actualizar primero los códigos CUPS que cambiaron (usa tu tabla de «Evolución de códigos»). Si pasó a un solo código, busco con el nuevo; si se divide en varios, no adivino: lo dejo por revisar.</span></label>`:"")
    +(rd2?`<div style="margin-top:12px"><button class="btn" data-act="run">↻ Volver a cruzar</button></div>`:"");updReady()}
 document.addEventListener("change",e=>{const t0=e.target;if(t0.matches&&t0.matches("[data-mallow]")){MM.allow=t0.checked?t0.dataset.mallow:"";try{localStorage.setItem("sigcs_permitida_v1",MM.allow)}catch(_){}cmp.keep=false;cmapR();autoCross();return}const t=e.target;if(t.matches&&t.matches("[data-mall]")){const o=cmp.mp[+t.dataset.mall];if(o)o.allc=t.checked;return}if(!t.matches||!t.matches("[data-mcfg]"))return;const id=t.dataset.mcfg,w=t.dataset.w;MM.cfg[id]=Object.assign({},MM.cfg[id]);MM.cfg[id][w]=t.value;try{localStorage.setItem("sigcs_cfgcols_v1",JSON.stringify(MM.cfg))}catch(_){}if(MM.ixs)delete MM.ixs[id];if(id==="__mx")MM.mx=null;cmp.keep=false;cmapR();autoCross()});
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
@@ -1993,6 +1997,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
   if(t.dataset.dfix!=null){const[a,b]=t.dataset.dfix.split(","),o=cmp.mp[+a];if(o){o.dfix=o.dfix||{};o.dfix[+b]=t.value}return}
   if(t.dataset.msel){if(t.checked)MM.sel.add(t.dataset.msel);else MM.sel.delete(t.dataset.msel);mmSel();cmapR();autoCross(true);return}
   if(t.id==="same"){cmp.same=t.checked;autoCross();return}
+  if(t.id==="evup"){cmp.evup=t.checked;try{localStorage.setItem("sigcs_evup",t.checked?"1":"")}catch(e){}autoCross();return}
   if(t.type==="file"){const fs=[...t.files],key=t.id==="rf"?"rfs":t.id==="mf"?"mp":"srcs";t.value="";if(!fs.length)return;
     if(typeof XLSX==="undefined"){$("cmsg").textContent="No se pudo cargar el lector de Excel. Revisa tu conexión.";return}
     let bad=0;const was0=key==="srcs"&&!cmp.srcs.length&&!cmp.go&&!cmp.out.length;
@@ -2027,6 +2032,33 @@ $("cmap").onclick=async e=>{
     if(r){cmp.mp.splice(+b.dataset.msave,1);$("cmsg").textContent="";toast("Maestra guardada: "+r.n.toLocaleString("es")+" códigos"+(r.dup?" · "+r.dup.toLocaleString("es")+" repetidos unidos":"")+(r.skip?" · "+r.skip.toLocaleString("es")+" filas sin subcódigo omitidas":""));cmapR();autoCross()}else if(!$("cmsg").textContent||/^Guardando/.test($("cmsg").textContent))$("cmsg").textContent="El archivo no tiene filas con datos."}
   else if(b.dataset.del){cmp[b.dataset.s].splice(+b.dataset.i,1);cmapR();autoCross()}
   else if(b.dataset.act==="run")runCmp()};
+/* ---- deshacer, quién confirmó, presentaciones, actualizar códigos viejos, continuar cruce ---- */
+cmp.und=[];cmp.evup=(()=>{try{return localStorage.getItem("sigcs_evup")==="1"}catch(e){return false}})();
+const UF=["hr","st","why","ok","j","fl","conf","by","at"];
+function uPush(xs){const sn=xs.map(x=>{const p={};UF.forEach(k=>{p[k]=x[k]});return[x,p]});cmp.und.push(sn);if(cmp.und.length>(xs.length>2000?3:15))cmp.und.shift()}
+function uStamp(xs){const nm=SES?(SES.name||SES.user||"Usuario"):"Usuario",d=new Date(),z=n=>String(n).padStart(2,"0"),dt=d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes());xs.forEach(x=>{if(x.ok){x.by=nm;x.at=dt}})}
+function undoLast(){const sn=cmp.und.pop();if(!sn)return 0;const M=memLoad();sn.forEach(([x,p])=>{UF.forEach(k=>{if(p[k]===undefined)delete x[k];else x[k]=p[k]});if(!x.ok)delete M[memKey(x)]});try{localStorage.setItem(MEMK,JSON.stringify(M))}catch(e){}return sn.length}
+const PRS=/(\d+(?:[.,]\d+)?)\s*(mg|mcg|g|ui|iu)\s*\/\s*(\d+(?:[.,]\d+)?)\s*(ml|cc)\b/g;
+function presOf(t){const x=norm(t).replace(/\bmiligramos?\b/g,"mg").replace(/\bmicrogramos?\b/g,"mcg").replace(/\bmililitros?\b/g,"ml"),L=[];let m;PRS.lastIndex=0;
+  while((m=PRS.exec(x))){const f={mg:1,mcg:.001,g:1000,ui:1,iu:1}[m[2]],a=parseFloat(m[1].replace(",","."))*f,v=parseFloat(m[3].replace(",","."));if(v>0)L.push({a,v,tx:m[1]+" "+m[2]+"/"+m[3]+" ml"})}return L}
+function presDiff(da,db){const A=presOf(da);if(!A.length)return"";const B=presOf(db);if(!B.length)return"";const eq=(p,q)=>Math.abs(p-q)<=.015*Math.max(p,q);
+  if(A.some(p=>B.some(q=>eq(p.a,q.a)&&eq(p.v,q.v))))return"";
+  const p=A.find(p=>B.some(q=>eq(p.a/p.v,q.a/q.v)));if(!p)return"";const q=B.find(q=>eq(p.a/p.v,q.a/q.v));return "tu archivo "+p.tx+" · homólogo "+q.tx}
+function evFix(cl,ft){if(cl.length!==1||(ft&&ft!=="CUPS"))return null;const c0=evCode(cl[0]);if(!/^\d{3,6}$/.test(c0)||!EV.ix||!EV.d)return null;let r;try{r=evResolve(c0)}catch(e){return null}
+  if(!r||r.nota||r.estado==="vig"||r.estado==="nf")return null;const D=r.dests||[];
+  if(r.estado==="evo"&&D.length===1&&!D[0].dead&&D[0].code&&D[0].code!==c0)return{nw:D[0].code,note:"Código actualizado según la Evolución: "+c0+" → "+D[0].code+(r.yc?" (cambio "+r.yc+")":"")};
+  if(r.estado==="evo"&&D.length>1)return{nw:"",note:"Este código cambió y ahora se divide en "+D.length+" códigos ("+D.map(q=>q.code).join(", ")+"). Revisa cuál corresponde."};
+  if(r.estado==="fin")return{nw:"",note:"Este código ya no tiene continuación en la trazabilidad. Revisa con el Ministerio."};
+  return null}
+$("ccx").onclick=()=>{cmp.cancel=true;$("cmsg").textContent="Cancelando…"};
+let ssT=null;
+function sessSave(){clearTimeout(ssT);ssT=setTimeout(async()=>{try{if(!cmp.out.length||!cmp.srcs.length)return;const sr=cmp.srcs.map(o=>{const c={};for(const k in o)if(typeof o[k]!=="function")c[k]=o[k];return c});await dbPutRec({id:"xsess",at:Date.now(),n:cmp.out.length,name:cmp.srcs.map(o=>o.name).join(", "),srcs:sr,mode:cmp.mode,same:!!cmp.same,only:cmp.only||null,evup:!!cmp.evup,strict:!!cmp.strict})}catch(e){}},1500)}
+async function sessLoad(){if(cmp.sLoaded)return;cmp.sLoaded=true;try{const r=await dbGetRec("xsess");if(r&&r.srcs&&r.srcs.length&&!cmp.srcs.length&&!cmp.out.length){cmp.saved=r;cmapR()}}catch(e){}}
+const sessHtml=()=>{const s=cmp.saved;if(!s)return"";const d=new Date(s.at);return `<div class="note" style="margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Tienes un cruce guardado: <b>${esc(s.name)}</b> · ${s.n.toLocaleString("es")} líneas · ${d.toLocaleDateString("es")} ${d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}. Tus decisiones se conservan.</span><button class="btn sm" data-sresume="1" type="button">Continuar donde quedé</button><button class="btn alt sm" data-sdrop="1" type="button">Descartar</button></div>`};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-sresume],[data-sdrop]");if(!b)return;
+  if(b.dataset.sdrop){cmp.saved=null;await dbDelRec("xsess");cmapR();return}
+  const s=cmp.saved;if(!s)return;cmp.srcs=s.srcs;cmp.rfs=[];cmp.mode=s.mode||"archivo";cmp.same=!!s.same;cmp.only=s.only;cmp.evup=!!s.evup;cmp.strict=!!s.strict;cmp.saved=null;cmapR();cmp.go=true;cmp.keep=false;runCmp()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-undo]");if(!b||b.closest("#cres"))return;if(undoLast()){if(cmp.rv)rvR();cres()}});
 /* ---- el cruce se actualiza solo ---- */
 let acT=null;
 const MEMK="sigcs_decisiones_v1";let MEMD=null;
@@ -2039,8 +2071,8 @@ function applyMem(){const M=memLoad();let n=0;if(!Object.keys(M).length)return 0
   const k=(x.cs||[]).findIndex(c=>c.r.c+"|"+c.r.s===p.h);if(k>=0){useCand(x,k);x.why="Recordado: lo elegiste antes";n++}});return n}
 const memCount=()=>Object.keys(memLoad()).length;
 document.addEventListener("click",e=>{if(!e.target.closest("[data-memclr]"))return;if(!confirm("¿Borrar las "+memCount()+" decisiones recordadas?"))return;MEMD={};try{localStorage.removeItem(MEMK)}catch(_){}toast("Memoria borrada");if(cmp.out&&cmp.out.length)cres();else cmapR()});
-function snapReview(){const m=new Map();(cmp.out||[]).forEach(x=>{if(x.ok)m.set(x.f+"|"+ncode(x.c)+"|"+dkey({n:x.d,d:""}),{h:x.hr?x.hr.c+"|"+x.hr.s:null,st:x.st})});return m}
-function applyReview(m){if(!m.size)return;cmp.out.forEach(x=>{const p=m.get(x.f+"|"+ncode(x.c)+"|"+dkey({n:x.d,d:""}));if(!p)return;
+function snapReview(){const m=new Map();(cmp.out||[]).forEach(x=>{if(x.ok)m.set(x.f+"|"+ncode(x.c)+"|"+dkey({n:x.d,d:""}),{h:x.hr?x.hr.c+"|"+x.hr.s:null,st:x.st,by:x.by,at:x.at})});return m}
+function applyReview(m){if(!m.size)return;cmp.out.forEach(x=>{const p=m.get(x.f+"|"+ncode(x.c)+"|"+dkey({n:x.d,d:""}));if(!p)return;if(p.by){x.by=p.by;x.at=p.at}
   if(p.h===null){x.hr=null;x.st="none";x.why="Sin homólogo (decidido por ti)";x.ok=true;return}
   if(x.hr&&x.hr.c+"|"+x.hr.s===p.h){x.ok=true;if(p.st==="man")x.st="man";return}
   const k=(x.cs||[]).findIndex(c=>c.r.c+"|"+c.r.s===p.h);if(k>=0)useCand(x,k)})}
@@ -2050,7 +2082,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-crun],[dat
   if(b.dataset.cedit){const m=$("cmap");if(m)m.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(typeof isReady==="function"&&!isReady()){cmp.msg="Antes de volver a cruzar elige al menos una columna de código o descripción y dónde buscar.";cmapR();const m=$("cmap");if(m)m.scrollIntoView({behavior:"smooth"});return}
   cmp.go=true;cmp.keep=false;runCmp()});
-function cmpReset(){cmp.srcs=[];cmp.rfs=[];cmp.clrAsk=false;clearTimeout(acT);cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.cf="pend";cmp.p=1;cmp.bkf=null;cmp.bka=null;clearCross();cmapR();toast("Búsqueda quitada. Puedes subir otro archivo.")}
+function cmpReset(){try{dbDelRec("xsess")}catch(e){}cmp.saved=null;cmp.srcs=[];cmp.rfs=[];cmp.clrAsk=false;clearTimeout(acT);cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.cf="pend";cmp.p=1;cmp.bkf=null;cmp.bka=null;clearCross();cmapR();toast("Búsqueda quitada. Puedes subir otro archivo.")}
 function clearCross(){cmp.go=false;cmp.out=[];cmp.dups=[];cmp.fl=[];cmp.ran=false;cmp.rv=false;if(typeof closeDr==="function")closeDr();$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;$("cres").innerHTML="";$("cmsg").textContent="";refreshStepper()}
 function autoCross(keep){clearTimeout(acT);cmp.keep=!!keep;
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);
@@ -2058,6 +2090,7 @@ function autoCross(keep){clearTimeout(acT);cmp.keep=!!keep;
   const first=!cmp.out.length;if(first&&!cmp.go){$("cmsg").textContent="";cmapR();return}
   $("cmsg").textContent=first?"Detectando columnas y cruzando…":"Actualizando el cruce…";acT=setTimeout(()=>{runCmp(true,first)},350)}
 async function runCmp(quiet,first){
+  cmp.und=[];cmp.cancel=false;const T0=Date.now(),evN={rep:0,multi:0},EVU=!!cmp.evup;let prN=0;
   try{[...cmp.srcs,...cmp.rfs].forEach(fmtSave)}catch(e){}
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);if(!SR.length)return;let cx;const snap=snapReview(),prevOut=(cmp.out||[]).slice(),keep=!!cmp.keep&&prevOut.length>0&&!first;cmp.keep=false;if(keep)[...snap].forEach(([k,v])=>{if(v.h===null)snap.delete(k)});
   const kmap=keep?new Map(prevOut.map(x=>[x.f+"|"+ncode(String(x.c).split(" / ").join(""))+"|"+dkey({n:x.d,d:""}),x])):null;let nKeep=0,nNew=0;
@@ -2071,23 +2104,33 @@ async function runCmp(quiet,first){
   cx=mkIndex(G.flatMap(g=>g.cx.rows));
   onlyEnforce();if(cmp.only)cx=mkIndex(cx.rows.filter(q=>q.t===cmp.only));
   if(cmp.only&&!cx.rows.length){$("cmsg").textContent="No hay registros de tipo "+cmp.only+" para buscar homólogos.";return}
+  if(EVU){$("cmsg").textContent="Leyendo la tabla de Evolución de códigos…";try{await evLoad()}catch(e){}if(!EV.d||!EV.ix){cmp.msg="";toast("No actualicé códigos viejos: primero carga la tabla en «Evolución de códigos».")}}
+  const EVU2=EVU&&!!EV.d&&!!EV.ix;
   cmp.cx=cx;const pg=$("cpg"),total=SR.reduce((a,o)=>a+o.S.rows.length,0);let k=0;
   cmp.rv=false;$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;cmp.out=[];cmp.dups=[];const pcf=(quiet&&!first)?cmp.cf:null;cmp.cf="Todos";cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.bkf="";cmp.bka="";cmp.p=1;cmp.msg="";cmp.multi=SR.length>1;pg.hidden=false;pg.max=total;$("cres").innerHTML="";
   let AG=null;ALK=null;ALT=null;
   if(MM.allow){try{const am=(MM.list||[]).find(q=>q.id===MM.allow);if(am){AG=G.find(g=>g.id===am.id)||await mmGroup(am);if(AG){MM.allowName=am.name;ALK=allowKeys(AG.cx.rows);ALT=new Set(Object.keys(am.types||{}));const ia=G.findIndex(g=>g.id===AG.id);if(ia>0)G=[G[ia],...G.slice(0,ia),...G.slice(ia+1)]}}}catch(e){}}
   const seenS=new Map(),matchTry=(cl,d,ft)=>{const o=matchGroups(cl,d,ft,G);return AG?allowFix(o,cl,d,AG):o};
-  for(const sc of SR){const S=sc.S;
+  $("ccx").hidden=false;
+  outer:for(const sc of SR){const S=sc.S;
     for(let i=0;i<S.rows.length;i++,k++){
       const r=S.rows[i],cl=sc.cs.map(j=>r[j]).filter(Boolean),d=jd(sc,r);
       if((cl.length||d)&&typeOk(sc,r)){const ft=sc.ti>=0?(normTypeX(rd(r,sc.ti))||rd(r,sc.ti)||"(vacío)"):"",key=ncode(cl.join(""))+"|"+dkey({n:d,d:""});
         if(seenS.has(key))cmp.dups.push({c:cl.join(" / "),d,f:sc.name});
         else{seenS.set(key,1);const o0=kmap&&kmap.get(sc.name+"|"+key);
           if(o0&&o0.hr){o0.i=cmp.out.length;cmp.out.push(o0);nKeep++}
-          else{const o=Object.assign({ft,c:cl.join(" / "),d,ex:sc.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]),f:sc.name,i:cmp.out.length},matchTry(cl,d,ft));o.conf=confOf(o);cmp.out.push(o);nNew++}}}
-      if(k%150===0){pg.value=k;$("cmsg").textContent="Cruzando "+k.toLocaleString("es")+" de "+total.toLocaleString("es")+"…";await new Promise(r=>setTimeout(r,0))}
+          else{const fx=EVU2?evFix(cl,ft):null,o=Object.assign({ft,c:cl.join(" / "),d,ex:sc.xs.map(j=>[S.head[j],r[j]]).filter(a=>a[1]),f:sc.name,i:cmp.out.length},matchTry(fx&&fx.nw?[fx.nw]:cl,d,ft));o.conf=confOf(o);
+          if(fx){o.cNew=fx.nw||"";o.why=(o.why?o.why+" · ":"")+fx.note;if(fx.nw)evN.rep++;else{evN.multi++;if(o.conf==="alta")o.conf="media"}}
+          if(o.hr&&o.conf==="alta"&&presDiff(d,(o.hr.dn||o.hr.n||"")+" "+(o.hr.d||""))){o.conf="media";prN++}
+          cmp.out.push(o);nNew++}}}
+      if(k%150===0){pg.value=k;const el=(Date.now()-T0)/1000,eta=k>600?Math.round(el/k*(total-k)):0;$("cmsg").textContent="Cruzando "+k.toLocaleString("es")+" de "+total.toLocaleString("es")+"…"+(eta>8?" faltan unos "+(eta>90?Math.round(eta/60)+" min":eta+" s"):"");await new Promise(r=>setTimeout(r,0));if(cmp.cancel)break outer}
     }}
+  $("ccx").hidden=true;
+  if(cmp.cancel){cmp.cancel=false;pg.hidden=true;cmp.out=prevOut;cmp.ran=prevOut.length>0;$("cmsg").textContent="Cruce cancelado. No se cambió nada.";if(prevOut.length)cres();else $("cres").hidden=true;return}
   guardDup(cmp.out);if(!quiet||first)cmp.col=true;applyReview(snap);const nMem=applyMem();if(nMem)setTimeout(()=>toast("Apliqué "+nMem.toLocaleString("es")+" decisiones que ya habías tomado antes"),300);cmp.ran=true;cmp.cf=pcf||(cmp.out.some(x=>!isOk(x))?"pend":"Todos");
-  pg.hidden=true;const ok=cmp.out.filter(x=>x.hr).length;$("cmsg").textContent="";cres();refreshStepper();
+  pg.hidden=true;const ok=cmp.out.filter(x=>x.hr).length;$("cmsg").textContent="";cres();refreshStepper();sessSave();
+  if(evN.rep||evN.multi||prN)setTimeout(()=>toast((evN.rep?evN.rep.toLocaleString("es")+" códigos viejos se actualizaron antes de cruzar. ":"")+(evN.multi?evN.multi.toLocaleString("es")+" cambiaron a varios y quedan por revisar. ":"")+(prN?prN.toLocaleString("es")+" tienen otra presentación (tamaño de frasco) y quedan por revisar.":"")),700);
+  if(cmp.out.some(x=>x.hr&&x.hr.t==="CUPS")&&typeof ev26==="function")ev26().then(()=>{if(cmp.out.length&&!cmp.rv)cres()}).catch(()=>{});
   if(cmp.autoDl){cmp.autoDl=false;const bt=document.querySelector('[data-act="dl"]');if(bt)setTimeout(()=>bt.click(),200)}
   if(kmap){toast("Se conservaron "+nKeep.toLocaleString("es")+" líneas que ya tenían homólogo. Se buscaron "+nNew.toLocaleString("es")+" sin homólogo en las fuentes elegidas.")}
   else if(!quiet||first)toast("🔗 Cruce listo: "+cmp.out.filter(isOk).length.toLocaleString("es")+" confirmadas, "+cmp.out.filter(x=>!isOk(x)).length.toLocaleString("es")+" por revisar"+(cmp.dups.length?" · "+cmp.dups.length+" repetidas omitidas":""));if(ok&&!quiet&&!first)confetti();
@@ -2315,7 +2358,7 @@ function xAct(x){const h=x.hr,L=[];
   return `<div class="xa">${L.join("")}</div>`}
 function xrCard(x,c){const h=x.hr,sj=["sim","pos","dif","conc","man"].includes(x.st),col=XC[x.st]||XC.none,q=dd(x.d,x.c,x.ex),r=h?dd(h.dn||h.n,h.c,h.ex):null;
   const L=`<div class="xs"><small>${cmp.multi?esc(x.f):"Archivo buscado"}</small><div class="xtop">${c.hasC?`<span class="xcode">${esc(x.c||"—")}</span>`:""}${c.hasFT&&x.ft?tgs(x.ft):""}</div>${SH.d?`<div class="xdesc">${h&&q.t&&r&&r.t?dfHl(q.t,r.t):esc(q.t)||"—"}</div>${exH(q.e)}`:""}</div>`;
-  const R=h?`<div class="xs h"><small>Homólogo${c.hasO&&SH.o?" · "+esc(h.s):""}</small><div class="xtop">${SH.hc?`<span class="xcode">${esc(h.c||"—")}</span>`:""}${c.hasT&&SH.ht?tgs(h.t):""}</div>${SH.hd?`<div class="xdesc">${q.t&&r.t?dfHl(r.t,q.t):esc(r.t)||"—"}</div>${exH(r.e)}`:""}${infHtml(x)}</div>`
+  const R=h?`<div class="xs h"><small>Homólogo${c.hasO&&SH.o?" · "+esc(h.s):""}</small><div class="xtop">${SH.hc?`<span class="xcode">${esc(h.c||"—")}</span>`:""}${c.hasT&&SH.ht?tgs(h.t):""}${vgTag(h)}</div>${SH.hd?`<div class="xdesc">${q.t&&r.t?dfHl(r.t,q.t):esc(r.t)||"—"}</div>${exH(r.e)}`:""}${infHtml(x)}</div>`
    :`<div class="xs h none"><small>Homólogo</small><div class="xdesc"><b>Sin homólogo</b></div>${refHtml(x)}</div>`;
   const tw=x.ft&&h&&h.t&&h.t!=="—"&&x.ft!==h.t?'<span class="meta">⚠ Tipo distinto del archivo</span>':"";
   return `<article class="xr cf-${x.ok?"alta":x.conf||"baja"}" style="--sc:${col}"><div class="xrb">${L}<div class="xarr" aria-hidden="true">→</div>${R}</div><div class="xf"><span class="xst" style="--c:${col}">${ST[x.st]}</span>${cbHtml(x)}${sj?`<span class="nw">${Math.round(x.j*100)} %</span><div class="meter"><i style="width:${Math.round(x.j*100)}%"></i></div>`:""}${tw}${optBtn(x)}</div>${isOk(x)?"":xAct(x)}${(()=>{const f=flagHtml(x,h||x.ref);return f||x.why?`<div class="xfl">${f}${x.why?'<div class="meta">'+esc(x.why)+"</div>":""}</div>`:""})()}</article>`}
@@ -2329,7 +2372,7 @@ function cres(){memSave();document.querySelectorAll(".gobar").forEach(e=>e.remov
   const fts={},hts={};ftsAll.forEach(k=>fts[k]=ftsN[k]||0);htsAll.forEach(k=>hts[k]=htsN[k]||0);
   const tc=(lab,obj,attr,cur)=>{const k=Object.keys(obj).sort();if(!k.length)return"";return `<div class="meta" style="margin-top:8px">${lab}</div><div class="chips" style="margin-top:4px">`+["Todos",...k].map(v=>`<button class="chip" aria-pressed="${v===cur}" ${attr}="${esc(v)}">${v==="Todos"?"Todos":esc(v)+" ("+obj[v]+")"}</button>`).join("")+"</div>"};
   const tchips=tc("Tipo del archivo",fts,"data-ft",cmp.ft)+(hasT?tc("Tipo en la matriz (homólogo)",hts,"data-ht",cmp.ht):"");
-  $("cres").innerHTML=`<div class="xclr" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Resultado: ${o.length.toLocaleString("es")} líneas</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-crun="1" type="button">↻ Volver a cruzar</button><button class="btn alt" data-cedit="1" type="button">⚙ Cambiar columnas o fuentes</button>${clrBtn()}</div></div>${sumHtml(o)}${repWarn(o)}${bkHtml()}<div class="chips xtabs" role="tablist">${[["pend","Por revisar ("+rv+")"],["ok","Confirmadas ("+(o.length-rv)+")"],["Todos","Todas ("+o.length+")"]].map(([k,t])=>`<button class="chip" data-cf="${k}" aria-pressed="${cmp.cf===k}">${t}</button>`).join("")}</div><label class="ck" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" id="strict"${cmp.strict?" checked":""}> <span>Exigir mi confirmación en todas las líneas (máxima precisión)</span></label>${shUi}<div class="fcard"><div class="meta">Estado</div><div class="chips">`+["Todos",...Object.keys(ST)].filter(k=>k==="Todos"||n[k]||k===cmp.f).map(k=>`<button class="chip" aria-pressed="${k===cmp.f}" data-f="${k}">${k==="Todos"?"Todos":ST[k]+" ("+(n[k]||0)+")"}</button>`).join("")+`</div>${tchips}</div><div style="margin:8px 0">${rvBtn}<button class="btn alt" data-act="ai"${pend?"":" disabled"}>${IC.ai}Revisar pendientes con IA${pend?" ("+pend+")":""}</button> <button class="btn alt" data-act="dl">${IC.dl}Descargar todo (${o.length.toLocaleString("es")})</button> <button class="btn alt" data-act="dlok">${IC.ok}Solo confirmadas (${(o.length-rv).toLocaleString("es")})</button>${fl.length!==o.length?` <button class="btn alt" data-act="dlv">${IC.dl}Esta vista (${fl.length.toLocaleString("es")})</button>`:""}</div><div class="note" id="cai">${esc(cmp.msg)}</div>${dupHtml()}${prevHtml(o)}<div class="xrl2">`+fl.slice((cmp.p-1)*10,cmp.p*10).map(x=>xrCard(x,{hasC,hasFT,hasT,hasO})).join("")+`</div>`+pagerHtml(fl.length,cmp.p,"data-xp");
+  $("cres").innerHTML=`<div class="xclr" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Resultado: ${o.length.toLocaleString("es")} líneas</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${cmp.und&&cmp.und.length?`<button class="btn alt" data-undo="1" type="button">↶ Deshacer (${cmp.und.length})</button>`:""}<button class="btn" data-crun="1" type="button">↻ Volver a cruzar</button><button class="btn alt" data-cedit="1" type="button">⚙ Cambiar columnas o fuentes</button>${clrBtn()}</div></div>${sumHtml(o)}${repWarn(o)}${bkHtml()}<div class="chips xtabs" role="tablist">${[["pend","Por revisar ("+rv+")"],["ok","Confirmadas ("+(o.length-rv)+")"],["Todos","Todas ("+o.length+")"]].map(([k,t])=>`<button class="chip" data-cf="${k}" aria-pressed="${cmp.cf===k}">${t}</button>`).join("")}</div><label class="ck" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" id="strict"${cmp.strict?" checked":""}> <span>Exigir mi confirmación en todas las líneas (máxima precisión)</span></label>${shUi}<div class="fcard"><div class="meta">Estado</div><div class="chips">`+["Todos",...Object.keys(ST)].filter(k=>k==="Todos"||n[k]||k===cmp.f).map(k=>`<button class="chip" aria-pressed="${k===cmp.f}" data-f="${k}">${k==="Todos"?"Todos":ST[k]+" ("+(n[k]||0)+")"}</button>`).join("")+`</div>${tchips}</div><div style="margin:8px 0">${rvBtn}<button class="btn alt" data-act="ai"${pend?"":" disabled"}>${IC.ai}Revisar pendientes con IA${pend?" ("+pend+")":""}</button> <button class="btn alt" data-act="dl">${IC.dl}Descargar todo (${o.length.toLocaleString("es")})</button> <button class="btn alt" data-act="dlok">${IC.ok}Solo confirmadas (${(o.length-rv).toLocaleString("es")})</button>${fl.length!==o.length?` <button class="btn alt" data-act="dlv">${IC.dl}Esta vista (${fl.length.toLocaleString("es")})</button>`:""}</div><div class="note" id="cai">${esc(cmp.msg)}</div>${dupHtml()}${prevHtml(o)}<div class="xrl2">`+fl.slice((cmp.p-1)*10,cmp.p*10).map(x=>xrCard(x,{hasC,hasFT,hasT,hasO})).join("")+`</div>`+pagerHtml(fl.length,cmp.p,"data-xp");
 }
 async function aiCmp(){
   const s=await cap("sample");if(!s){cmp.msg="La IA solo está disponible al abrir la página desde claude.ai.";cres();return}
@@ -2355,11 +2398,12 @@ $("cres").onclick=async e=>{const b=e.target.closest("button");if(!b)return;cons
   if(b.dataset.bkv!=null){cmp.bkf=b.dataset.bkv||"";cmp.bka="";cmp.p=1;cres();return}
   if(b.dataset.bka){cmp.bka=b.dataset.bka;cres();return}
   if(b.dataset.bkno){cmp.bka="";cres();return}
-  if(b.dataset.bkok){const L=bkList(b.dataset.bkok);L.forEach(x=>{x.ok=true;if(b.dataset.bkok==="none")x.why="Sin homólogo (ninguna opción en las fuentes)"});cmp.bka="";cmp.bkf="";cmp.p=1;cres();toast("Confirmadas "+L.length.toLocaleString("es")+" líneas");return}
-  if(b.dataset.okx!=null){const o=cmp.out[+b.dataset.okx];if(o){o.ok=true;cres()}return}
+  if(b.dataset.undo){const n=undoLast();cres();if(n)toast("↶ Deshecho ("+n.toLocaleString("es")+(n===1?" línea":" líneas")+")");return}
+  if(b.dataset.bkok){const L=bkList(b.dataset.bkok);uPush(L);L.forEach(x=>{x.ok=true;if(b.dataset.bkok==="none")x.why="Sin homólogo (ninguna opción en las fuentes)"});uStamp(L);cmp.bka="";cmp.bkf="";cmp.p=1;cres();toast("Confirmadas "+L.length.toLocaleString("es")+" líneas");return}
+  if(b.dataset.okx!=null){const o=cmp.out[+b.dataset.okx];if(o){uPush([o]);o.ok=true;uStamp([o]);cres()}return}
   if(b.dataset.opt!=null){openDr(+b.dataset.opt);return}
-  if(b.dataset.use!=null){const[i,k]=b.dataset.use.split(",").map(Number),o=cmp.out[i];if(!o)return;
-    if(k<0){o.hr=null;o.st="none";o.why="Sin homólogo (decidido por ti)"}else{const c=o.cs[k];o.hr=c.r;o.j=c.j;o.fl=flOf(c);o.st="man";o.why="Elegido por ti"}o.ok=true;cres()}
+  if(b.dataset.use!=null){const[i,k]=b.dataset.use.split(",").map(Number),o=cmp.out[i];if(!o)return;uPush([o]);
+    if(k<0){o.hr=null;o.st="none";o.why="Sin homólogo (decidido por ti)"}else{const c=o.cs[k];o.hr=c.r;o.j=c.j;o.fl=flOf(c);o.st="man";o.why="Elegido por ti"}o.ok=true;uStamp([o]);cres()}
   else if(b.dataset.cf!=null){cmp.cf=b.dataset.cf;cmp.p=1;cres()}
   else if(b.dataset.sh!=null){SH[b.dataset.sh]=SH[b.dataset.sh]?0:1;try{localStorage.setItem(SHK,JSON.stringify(SH))}catch(e){}cres();const dd=document.querySelector(".shw");if(dd)dd.open=true}
   else if(b.dataset.ft!=null){cmp.ft=b.dataset.ft;cmp.p=1;cres()}
@@ -2370,7 +2414,7 @@ $("cres").onclick=async e=>{const b=e.target.closest("button");if(!b)return;cons
   else if(a==="rv")openRv();
   else if(a==="ai"){b.disabled=true;await aiCmp()}
   else if(a==="dl"||a==="dlok"||a==="dlv"){const o=a==="dlok"?cmp.out.filter(isOk):a==="dlv"?(cmp.fl||cmp.out):cmp.out;if(!o.length){cmp.msg="No hay líneas para descargar con ese filtro.";cres();return}const hasT=o.some(x=>x.hr&&x.hr.t&&x.hr.t!=="—"),hasO=new Set(o.filter(x=>x.hr).map(x=>x.hr.s)).size>1,hasXA=o.some(x=>x.ex&&x.ex.length),hasXR=o.some(x=>x.hr&&x.hr.ex&&x.hr.ex.length);
-    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?"Automática (confianza alta)":"Pendiente de revisar",1],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["CODIGO_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.c||"":"",o.some(x=>x.ref&&x.st==="conc")],["DESCRIPCION_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.n||"":"",o.some(x=>x.ref&&x.st==="conc")],["EN_LISTA_PERMITIDA",x=>{const v=infOf(x);return v===true?"Sí":v===false?"NO":""},!!ALK],["VIGENCIA_INVIMA",x=>vigOf(x)?"NO VIGENTE - "+vigOf(x):"",o.some(x=>vigOf(x))],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
+    const C=[["ARCHIVO_BUSCADO",x=>x.f,cmp.multi],["CODIGO_BUSCADO",x=>x.c,!!SH.c],["DESCRIPCION_BUSCADO",x=>dd(x.d,x.c,x.ex).t,!!SH.d],["TIPO_BUSCADO",x=>x.ft||"",o.some(x=>x.ft)&&!!SH.ft],["TIPO_HOMOLOGO",x=>x.hr?x.hr.t:"",hasT&&!!SH.ht],["CODIGO_HOMOLOGO",x=>x.hr?x.hr.c:"",!!SH.hc],["DESCRIPCION_HOMOLOGO",x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).t:"",!!SH.hd],["ARCHIVO_HOMOLOGO",x=>x.hr?x.hr.s:"",hasO&&!!SH.o],["CONFIANZA",x=>x.ok?"confirmada":x.conf||"",1],["CONFIRMACION",x=>x.ok?"Aceptada por ti":x.conf==="alta"&&!cmp.strict?"Automática (confianza alta)":"Pendiente de revisar",1],["CONFIRMADO_POR",x=>x.ok?(x.by||(/Recordado|antes/.test(x.why||"")?"Decisión recordada":"")):(!cmp.strict&&x.conf==="alta"?"Automático":""),o.some(x=>x.by)],["FECHA_CONFIRMACION",x=>x.ok?(x.at||""):"",o.some(x=>x.by)],["CODIGO_ACTUALIZADO_EVOLUCION",x=>x.cNew||"",o.some(x=>x.cNew)],["EN_CUPS_2026_HOMOLOGO",x=>{const V=typeof EV!=="undefined"&&EV.v26;return V&&x.hr&&x.hr.t==="CUPS"&&x.hr.c?(V.s.has(ncode(x.hr.c))?"SI":"NO"):""},!!(typeof EV!=="undefined"&&EV.v26)&&o.some(x=>x.hr&&x.hr.t==="CUPS")],["ESTADO",x=>ST[x.st],1],["SIMILITUD",x=>x.st==="code"||x.st==="none"?"":Math.round(x.j*100)+" %",1],["CODIGO_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.c||"":"",o.some(x=>x.ref&&x.st==="conc")],["DESCRIPCION_MAS_CERCANO_NO_EQUIVALENTE",x=>x.ref&&x.st==="conc"?x.ref.n||"":"",o.some(x=>x.ref&&x.st==="conc")],["EN_LISTA_PERMITIDA",x=>{const v=infOf(x);return v===true?"Sí":v===false?"NO":""},!!ALK],["VIGENCIA_INVIMA",x=>vigOf(x)?"NO VIGENTE - "+vigOf(x):"",o.some(x=>vigOf(x))],["NOTA",x=>x.why||"",o.some(x=>x.why)]].filter(c=>c[2]);
     const hdrs=(g)=>{const s=[];o.forEach(x=>g(x).forEach(([k])=>{if(!s.includes(k))s.push(k)}));return s},
       xa=hasXA?hdrs(x=>dd(x.d,x.c,x.ex).e):[],xr=hasXR?hdrs(x=>x.hr?dd(x.hr.dn||x.hr.n,x.hr.c,x.hr.ex).e:[]):[],
       ex1=(e,k)=>{const f=(e||[]).find(a=>a[0]===k);return f?String(f[1]):""};
