@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (01:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (01:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1203,7 +1203,7 @@ async function dbSave(){gix=null;DUPC=null;if(RO)return false;try{const d=await 
 function idx(r){r.y=norm(r.n+" "+r.d);r.x=norm(r.c+" "+r.n+" "+r.d);r.k=ncode(r.c);r.w=null;return r}
 const ABR={rx:"radiografia",rmn:"resonancia",tac:"tomografia",eco:"ecografia"};
 function toks(s){const t=norm(s).replace(/(\d)([a-z%])/g,"$1 $2").replace(/([a-z%])(\d)/g,"$1 $2").replace(/[^a-z0-9.,% ]/g," "),o=new Set();
-  t.split(/\s+/).forEach(w=>{w=w.replace(/^[.,]+|[.,]+$/g,"");if(!w)return;w=FORMS[w]||ABR[w]||w;if(w.length>3&&w.endsWith("s")&&!/\d/.test(w)&&!w.endsWith("ss"))w=w.slice(0,-1);if(w.length>5&&/[ao]$/.test(w)&&!/\d/.test(w))w=w.slice(0,-1);if((w.length>1||/^[\d%]$/.test(w))&&!STOP.has(w))o.add(w)});return o}
+  t.split(/\s+/).forEach(w=>{w=w.replace(/^[.,]+|[.,]+$/g,"");if(!w)return;w=FORMS[w]||ABR[w]||w;if(w==="tableta"||w==="capsula")w="tabcap";if(w.length>3&&w.endsWith("s")&&!/\d/.test(w)&&!w.endsWith("ss"))w=w.slice(0,-1);if(w.length>5&&/[ao]$/.test(w)&&!/\d/.test(w))w=w.slice(0,-1);if((w.length>1||/^[\d%]$/.test(w))&&!STOP.has(w))o.add(w)});return o}
 function guessType(s){s=norm(s);return /cups/.test(s)?"CUPS":/cums/.test(s)?"CUMS":/subcod/.test(s)?"SUBCODIGO":/insumo/.test(s)?"INSUMO":/paquete/.test(s)?"PAQUETES":/apoyo/.test(s)?"APOYO LOGISTICO":"CUPS"}
 
 function parseBook(file,buf){
@@ -1744,7 +1744,7 @@ function confOf(o){if(!o.hr)return"baja";if(o.dupHr)return"baja";if(infOf(o)===f
   const tdif=!!(o.ft&&o.hr.t&&o.hr.t!=="—"&&o.ft!==o.hr.t);
   if(o.j>=.97&&clean&&!tdif&&["code","sim"].includes(o.st))return"alta";
   if(o.st==="code")return(clean&&!tdif&&(!o.d||o.j>=.4))?"alta":"media";
-  if(o.st==="sim")return(o.j>=.7&&clean&&!tdif)?"alta":"media";
+  if(o.st==="sim")return(o.j>=.6&&clean&&!tdif)?"alta":"media";
   if(o.st==="man"||o.st==="ai")return"media";return"baja"}
 const refHtml=x=>x.ref&&x.st==="conc"?`<div class="meta">⛔ Sin homólogo con esa medida o detalle. En la matriz solo hay otra presentación: ${esc(x.ref.n)} (no es equivalente). Está en “Otras opciones”.</div>`:"";
 const prevHtml=o=>{if(!o.length)return"";const per=10,pv=Math.min(Math.max(1,cmp.pv||1),Math.ceil(o.length/per));cmp.pv=pv;const R=o.slice((pv-1)*per,pv*per),pc=x=>x.hr&&["sim","pos","dif","man","ai"].includes(x.st)?Math.round((x.j||0)*100)+" %":(x.st==="code"?"código":"—");
@@ -1753,8 +1753,8 @@ const prevHtml=o=>{if(!o.length)return"";const per=10,pv=Math.min(Math.max(1,cmp
 const repWarn=o=>{const m=new Map();o.forEach(x=>{if(!x.hr||!x.hr.c)return;const k=x.hr.s+"|"+x.hr.c;let e=m.get(k);if(!e)m.set(k,e={s:x.hr.s,c:x.hr.c,n:0,d:new Set()});e.n++;e.d.add(x.hr.n||"")});
   const bad=[...m.values()].filter(e=>e.n>=5&&e.d.size>=4);if(!bad.length)return"";
   return `<div class="note" style="margin:8px 0;border-left:4px solid #C0392B"><b>⚠ Revisa la columna de código del archivo homólogo.</b> El código <b>${esc(bad[0].c)}</b> aparece en ${bad[0].n} descripciones distintas${bad[0].s?" (archivo: "+esc(bad[0].s)+")":""}. Probablemente esa columna no es el código del producto. Abre ese archivo en «Dónde buscar», elige otra columna en <b>Código</b> y vuelve a cruzar.</div>`};
-const cbHtml=x=>{const p=x.hr&&["sim","pos","dif","code"].includes(x.st)?Math.round((x.j||0)*100):null,lo=p!==null&&p<70&&x.st!=="code";
-  return `<div class="cb cb-${x.ok?"alta":x.conf}">${x.ok?"✓ Confirmada por ti":x.conf==="alta"?"✓ Escogido automáticamente"+(p!==null?" · "+p+" %":""):lo?"◐ Escogido por descripción similar · "+p+" % (menos de 70): revísalo":x.conf==="media"?"◐ Escogido, confianza media: revisar":"⚠ Confianza baja: revisar"}</div>`};
+const cbHtml=x=>{const p=x.hr&&["sim","pos","dif","code"].includes(x.st)?Math.round((x.j||0)*100):null,lo=p!==null&&p<60&&x.st!=="code";
+  return `<div class="cb cb-${x.ok?"alta":x.conf}">${x.ok?"✓ Confirmada por ti":x.conf==="alta"?"✓ Escogido automáticamente"+(p!==null?" · "+p+" %":""):lo?"◐ Escogido por descripción similar · "+p+" % (menos de 60): revísalo":x.conf==="media"?"◐ Escogido, confianza media: revisar":"⚠ Confianza baja: revisar"}</div>`};
 const VIG_BAD=/venc|cancel|inactiv|no vigente|suspend|revoc|sin renov|perdi|archiv/i;
 let ALK=null,ALT=null;
 const cumVars=s=>{s=String(s==null?"":s).trim();const o=[];const a=ncode(s);if(a)o.push(a);const m=/^(\d+)\s*-\s*0*(\d+)$/.exec(s);if(m)o.push(ncode(m[1]+"-"+m[2]));return o};
