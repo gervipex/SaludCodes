@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (02:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (03:00)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1744,7 +1744,7 @@ function confOf(o){if(!o.hr)return"baja";if(o.dupHr)return"baja";if(infOf(o)===f
   const tdif=!!(o.ft&&o.hr.t&&o.hr.t!=="—"&&o.ft!==o.hr.t);
   if(o.j>=.97&&clean&&!tdif&&["code","sim"].includes(o.st))return"alta";
   if(o.st==="code")return(clean&&!tdif&&(!o.d||o.j>=.4))?"alta":"media";
-  if(o.st==="sim")return(o.j>=.6&&clean&&!tdif)?"alta":"media";
+  if(o.st==="sim"||o.st==="pos")return(clean&&!tdif)?"alta":"media";
   if(o.st==="man"||o.st==="ai")return"media";return"baja"}
 function pendWhy(x){const h=x.hr;if(!h||isOk(x))return"";const L=[],f=x.fl||{};
   if(x.dupHr)L.push("el mismo código quedó en otra línea de tu archivo con medida distinta");
@@ -1755,7 +1755,6 @@ function pendWhy(x){const h=x.hr;if(!h||isOk(x))return"";const L=[],f=x.fl||{};
   else if(x.hs&&f.conc!=="ok")L.push("la maestra no trae la medida para poder verificarla");
   if(f.form==="mismatch")L.push("la forma farmacéutica es distinta");
   if(x.pres)L.push("la presentación (tamaño del frasco) es distinta");
-  if(x.st==="pos"||(x.st==="sim"&&(x.j||0)<.6))L.push("el parecido es de solo "+Math.round((x.j||0)*100)+" % (se confirma sola desde 60 %)");
   if(x.st==="man"||x.st==="ai")L.push("la opción se escogió a mano o con IA y falta tu confirmación");
   if(x.cNew===""&&x.why&&/Evoluci/.test(x.why))L.push("el código cambió en la Evolución y no hay un único reemplazo");
   return L.length?L.join("; "):"por precaución (confianza media)"}
@@ -2319,7 +2318,7 @@ function matchGroups(cl,d,ft,G){
   const pass=strict=>{let best=null,bs=-9;const all=[];
     for(const g of G){if(strict&&cmp.same&&ft&&g.types.size&&!g.types.has(ft))continue;
       const o=matchRow(cl,d,g.cx);
-      if(o.hr&&confOf({...o,ft,d})==="alta")return o;
+      if(o.hr&&confOf({...o,ft,d})==="alta"&&(o.st==="code"||o.st==="dif"||(o.j||0)>=.6))return o;
       o.cs.forEach(c=>all.push(c));const s=o.cs[0]?o.cs[0].sc:-9;if(s>bs){bs=s;best=o}}
     if(best&&G.length>1&&all.length){all.sort((a,b)=>b.sc-a.sc);const top=all.slice(0,7);const need=best.hr||best.ref;
       if(need&&!top.some(c=>c.r===need)){const c=best.cs.find(c=>c.r===need);if(c){top.pop();top.unshift(c)}}best.cs=top}
