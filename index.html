@@ -965,6 +965,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
 <style>.glrow{display:flex;gap:14px;align-items:center;justify-content:space-between;cursor:pointer}.glrow small{display:block;color:var(--muted,#667);font-weight:400;margin-top:3px;line-height:1.35}.glrow input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:var(--line,#ccd);position:relative;cursor:pointer;transition:background .2s}.glrow input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.glrow input:checked{background:var(--green,#1a7f5a)}.glrow input:checked::after{transform:translateX(20px)}</style><style id="evcss2">.evcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.evcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:grid;gap:6px;align-content:start}.evch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.evcd{font-size:.88rem}
 .evtl{display:flex;align-items:flex-start;margin-top:4px;overflow-x:auto;padding-bottom:2px}.evn{position:relative;display:flex;flex-direction:column;align-items:center;min-width:76px;flex:1;text-align:center}.evn i{width:11px;height:11px;border-radius:50%;background:var(--muted);z-index:1}.evn.last i{background:var(--green)}.evn.first i{background:var(--ink)}
 .evn:not(:first-child):before{content:"";position:absolute;top:5px;right:50%;width:100%;height:2px;background:var(--line)}.evn b{font-size:.78rem;margin-top:4px;font-family:ui-monospace,Menlo,Consolas,monospace}.evn span{font-size:.72rem;color:var(--muted)}</style>
+<style id="evcss3">.evdf{background:color-mix(in srgb,var(--green) 22%,transparent);color:inherit;border-radius:4px;padding:0 2px}.evdl{color:var(--warn);text-decoration:line-through;opacity:.9}.evdd{display:grid;gap:1px}body.glass .evdf{background:color-mix(in srgb,var(--green) 28%,transparent)}</style>
 </head>
 <body>
 <div class="auth" id="auth" hidden>
@@ -1144,6 +1145,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
   <p class="sub">Escribe o pega códigos CUPS y mira a cuáles códigos evolucionaron, con su descripción, según tu tabla de trazabilidad.</p>
   <div class="pcard" id="evt" style="margin-bottom:12px"></div>
   <div class="pcard" id="evq" style="margin-bottom:12px"></div>
+  <div class="pcard" id="evm" style="margin-bottom:12px"></div>
   <div id="evr"></div>
 </section>
 <section id="v-maestras" hidden>
@@ -1156,7 +1158,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (20:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (21:05)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2435,19 +2437,69 @@ function renderEvo(){if(!EV.loaded){evLoad().then(renderEvo);return}
    :`<div><b>Primero carga tu tabla de trazabilidad</b><div class="meta" style="margin:4px 0 10px">Sube el Excel con las columnas: año, código, descripción, tipo de modificación, año, código, descripción. Se guarda ${SBON?"en la base de datos":"en este navegador"} y solo la cargas una vez.</div>${EV.msg?`<div class="meta" style="color:#b3261e;margin-bottom:6px">${esc(EV.msg)}</div>`:""}<label class="btn" style="cursor:pointer">Elegir el Excel<input type="file" id="evf" accept=".xlsx,.xls,.csv" hidden></label></div>`;
   if(!$("evin")){$("evq").innerHTML=`<div class="evh"><b>Pega aquí tus códigos</b><span class="meta" id="evcnt"></span></div><div class="meta" style="margin:4px 0 8px">Todos juntos, uno por línea o separados por coma o espacio. También sirve pegar una columna de Excel. Se validan solos al pegar.</div><textarea id="evin" class="in" rows="5" style="font-family:var(--font-mono,monospace)" placeholder="150100&#10;392000&#10;052200"></textarea><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="evgo">Validar códigos</button><button class="btn alt" id="evclr">Limpiar</button></div>`}
   const g=$("evgo");if(g)g.disabled=!d;
-  renderEvR()}
+  renderEvX();renderEvR()}
 function evTl(x,q){const pa=q.path||[],P=pa.length&&pa[0][0]===x.c?pa:[[x.c,x.ly||x.yc||""]].concat(pa);return `<div class="evtl" role="img" aria-label="Recorrido: ${esc(P.map(a=>a[0]+" ("+a[1]+")").join(", luego "))}">${P.map((a,j)=>`<div class="evn${j===P.length-1?" last":j===0?" first":""}"><i></i><b>${esc(a[0])}</b><span>${esc(String(a[1]))}</span></div>`).join("")}</div>`}
 function v26(q){const V=EV.v26;if(!V)return"";const ok=V.s.has(ncode(q.code)),e=evEst[ok?"vig":"nf"];return `<span class="evb" title="${esc(V.name)}" style="background:${e[2]};color:${e[1]}">${ok?"✓ En CUPS 2026":"✗ No está en CUPS 2026"}</span>`}
 async function ev26(){const k=MM.list.map(m=>m.id+":"+m.at).join("|");if(EV.v26k===k)return;EV.v26k=k;EV.v26=null;
   const m=MM.list.find(m=>m.types&&"CUPS" in m.types&&/2026|2706/.test(m.name))||MM.list.find(m=>m.types&&Object.keys(m.types).length===1&&"CUPS" in m.types);if(!m)return;
   try{const r=await masterLight(m);if(EV.v26k!==k)return;EV.v26={s:new Set(r.map(o=>ncode(o.c))),name:m.name};renderEvR()}catch(e){}}
+function evDiff(a,b){const W=s=>String(s||"").split(/\s+/).filter(Boolean),A=W(a),B=W(b),sa=new Set(A.map(norm)),sb=new Set(B.map(norm));
+  return{o:A.map(w=>sb.has(norm(w))?esc(w):`<del class="evdl">${esc(w)}</del>`).join(" "),n:B.map(w=>sa.has(norm(w))?esc(w):`<mark class="evdf">${esc(w)}</mark>`).join(" "),same:norm(a).replace(/\s+/g," ").trim()===norm(b).replace(/\s+/g," ").trim()}}
+function evDesc(x,q){if(!x.d0||!q.desc)return `<div class="evcd">${esc(q.desc||"")}</div>`;const d=evDiff(x.d0,q.desc);
+  if(d.same)return `<div class="evcd">${esc(q.desc)}</div><div class="meta" style="margin:0">Misma descripción que el código anterior</div>`;
+  return `<div class="evdd"><div class="meta" style="margin:0">Antes</div><div class="evcd">${d.o}</div><div class="meta" style="margin:6px 0 0">Ahora</div><div class="evcd">${d.n}</div></div>`}
+function evResolve(t0){let c=t0,nota="";const has=k=>EV.ix.last.has(k);
+  if(!has(c)&&/^\d{1,5}$/.test(c)){const z=c.padStart(6,"0");if(has(z)){nota="Se completó con ceros a la izquierda ("+t0+" → "+z+")";c=z}}
+  const r=evWalk(c);r.entrada=t0;r.nota=nota;return r}
+/* ===== Actualizar un Excel completo ===== */
+function renderEvX(){const el=$("evm");if(!el)return;const X=EV.x;
+  if(!EV.d){el.hidden=true;return}el.hidden=false;
+  if(!X){el.innerHTML=`<div class="evh"><b>Actualizar un Excel completo</b></div><div class="meta" style="margin:4px 0 10px">Sube tu Excel con códigos. Te lo devuelvo igual, con columnas nuevas al lado que dicen si cada código sigue vigente o por cuál debes cambiarlo. No modifico tu columna original.</div><label class="btn alt" style="display:inline-block;cursor:pointer">Elegir el Excel<input id="evxf" type="file" accept=".xlsx,.xls,.csv" hidden></label>${EV.xmsg?`<div class="meta" style="margin-top:8px">${esc(EV.xmsg)}</div>`:""}`;return}
+  const H=X.hdr?X.rows[0]:X.rows[0].map((_,i)=>"Columna "+(i+1));
+  el.innerHTML=`<div class="evh"><b>Actualizar un Excel completo</b><span class="meta">${esc(X.name)} · ${(X.rows.length-(X.hdr?1:0)).toLocaleString("es")} filas</span></div>
+  <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px"><div class="sel"><label for="evxc">Columna con los códigos</label><select id="evxc">${H.map((t,i)=>`<option value="${i}"${i===X.col?" selected":""}>${esc(String(t||"Columna "+(i+1)).slice(0,60))}</option>`).join("")}</select></div>
+  <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" id="evxh"${X.hdr?" checked":""}> La primera fila son títulos</label>
+  <button class="btn" id="evxgo">Actualizar y descargar</button><button class="btn alt" id="evxno">Quitar archivo</button></div>${EV.xmsg?`<div class="note" style="margin-top:10px">${esc(EV.xmsg)}</div>`:""}`}
+function evXDetect(rows){const n=Math.max(...rows.slice(0,50).map(r=>r.length),0),sc=Array(n).fill(0);
+  rows.slice(1,400).forEach(r=>r.forEach((v,i)=>{if(/^\d{3,6}$/.test(evCode(v)))sc[i]++}));let b=0;sc.forEach((v,i)=>{if(v>sc[b])b=i});
+  return{col:b,hdr:!/^\d{3,6}$/.test(evCode((rows[0]||[])[b]))}}
+function evXRun(){const X=EV.x,st=X.hdr?1:0,cache=new Map(),cnt={sc:0,rep:0,multi:0,fin:0,nf:0,vac:0},out=[],rev=[];
+  const head=(X.hdr?X.rows[0]:X.rows[0].map((_,i)=>"Columna "+(i+1))).map(String),nw=["EVOLUCION_ESTADO","ACCION","CODIGO_NUEVO","CODIGOS_NUEVOS","DESCRIPCION_NUEVA","ANO_CAMBIO","DESCRIPCION_CAMBIO","EN_CUPS_2026","NOTA"];
+  const H=head.concat(nw);out.push(H);rev.push(H);
+  for(let i=st;i<X.rows.length;i++){const r=X.rows[i].slice(),t0=evCode(r[X.col]);while(r.length<head.length)r.push("");
+    if(!t0){cnt.vac++;out.push(r.concat(["","","","","","","","",""]));continue}
+    let o=cache.get(t0);if(!o){o=evResolve(t0);cache.set(t0,o)}
+    const nd=o.dests.length,e=evEst[o.estado][0];let ac="",cn="",cs=o.dests.map(q=>q.code).join(" / "),dn="",df="",c26="",nt=o.nota||"";
+    if(o.estado==="vig"){ac="Sin cambio: sigue vigente";cnt.sc++}
+    else if(o.estado==="evo"&&nd===1){const q=o.dests[0];cn=q.code;dn=q.desc||"";ac="Reemplazar por "+q.code;cnt.rep++;if(o.d0)df=evDiff(o.d0,q.desc).same?"Igual":"Cambió"}
+    else if(o.estado==="evo"){ac="Elegir entre "+nd+" códigos";dn=o.dests.map(q=>q.code+": "+(q.desc||"")).join(" | ");cnt.multi++}
+    else if(o.estado==="fin"){ac="Sin continuación: revisar con el Ministerio";cnt.fin++}
+    else{ac="No está en la trazabilidad: revisar el código";cnt.nf++}
+    if(EV.v26&&nd){c26=o.dests.map(q=>EV.v26.s.has(ncode(q.code))?"SI":"NO").join(" / ")}
+    const row=r.concat([e,ac,cn,cs,dn,o.yc||"",df,c26,nt]);out.push(row);if(o.estado!=="vig"&&!(o.estado==="evo"&&nd===1&&!nt))rev.push(row)}
+  const tot=out.length-1,sum=[["CONCEPTO","FILAS"],["Filas con código",tot-cnt.vac],["Siguen vigentes",cnt.sc],["Se reemplazan por un solo código",cnt.rep],["Se dividieron en varios (tú eliges)",cnt.multi],["Sin continuación",cnt.fin],["No están en la trazabilidad",cnt.nf],["Filas sin código",cnt.vac],["Años cubiertos por la trazabilidad",EV.d.ymin+" a "+EV.d.ymax]];
+  return{out,rev,sum,cnt}}
+document.addEventListener("change",async e=>{const t=e.target;
+  if(t.id==="evxf"){const f=t.files&&t.files[0];if(!f)return;EV.xmsg="Leyendo el archivo…";renderEvX();await new Promise(r=>setTimeout(r,30));
+    try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""}).filter(r=>r.some(v=>String(v).trim()!==""));
+      if(rows.length<2){EV.xmsg="El archivo está vacío.";EV.x=null;renderEvX();return}
+      const dt=evXDetect(rows);EV.x={name:f.name,rows,col:dt.col,hdr:dt.hdr};EV.xmsg=wb.SheetNames.length>1?"El archivo tiene varias hojas: uso la primera ("+wb.SheetNames[0]+").":"";renderEvX()}
+    catch(x){EV.x=null;EV.xmsg="No pude leer el archivo.";renderEvX()}}
+  else if(t.id==="evxc"&&EV.x){EV.x.col=+t.value}
+  else if(t.id==="evxh"&&EV.x){EV.x.hdr=t.checked;const d=evXDetect(EV.x.rows);renderEvX()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("#evxgo,#evxno");if(!b)return;
+  if(b.id==="evxno"){EV.x=null;EV.xmsg="";renderEvX();return}
+  if(!EV.ix||!EV.x)return;await ev26();EV.xmsg="Procesando…";renderEvX();await new Promise(r=>setTimeout(r,30));
+  const R=evXRun(),base=EV.x.name.replace(/\.[^.]+$/,"").replace(/[^\p{L}\p{N} ._-]/gu,"");
+  const m=await saveX(base+" - evolucion actualizada.xlsx",R.out,"ACTUALIZADO",[{name:"SOLO_REVISAR",aoa:R.rev},{name:"RESUMEN",aoa:R.sum}]);
+  const c=R.cnt;EV.xmsg=m||("Listo. "+c.sc.toLocaleString("es")+" siguen vigentes · "+c.rep.toLocaleString("es")+" se reemplazan por un solo código · "+c.multi.toLocaleString("es")+" se dividieron en varios · "+c.fin.toLocaleString("es")+" sin continuación · "+c.nf.toLocaleString("es")+" no están. La hoja SOLO_REVISAR trae lo que necesita tu decisión.");renderEvX()});
 function renderEvR(){const R=EV.res;if(!R.length){$("evr").innerHTML="";return}ev26();
   const cnt=k=>R.filter(x=>x.estado===k).length,F=evRows(),per=15,pg=Math.min(EV.p,Math.ceil(F.length/per)||1),P=F.slice((pg-1)*per,pg*per);
   const tile=(k,t,n)=>`<button class="sumc${EV.f===k?" on":""}" data-evf="${k}" aria-pressed="${EV.f===k}"><b data-n="${n}">${n.toLocaleString("es")}</b><span>${t}</span></button>`;
   const tag=q=>`<button class="evc" data-evc="${esc(q.code)}" title="Copiar ${esc(q.code)}">${esc(q.code)}</button>`;
   const rows=P.map(x=>{const e=evEst[x.estado],op=EV.open.has(x.c),nd=x.dests.length,tl=x.tc&&EVT[x.tc]?EVT[x.tc]:"";
     const sum=x.estado==="evo"?(nd===1?`<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag(x.dests[0])}${v26(x.dests[0])}<span class="meta" style="margin:0">${esc((x.dests[0].desc||"").slice(0,80))}</span></span>`:`<span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${x.dests.slice(0,4).map(tag).join("")}${nd>4?`<span class="meta" style="margin:0">+${nd-4} más</span>`:""}</span>`):x.estado==="vig"?`<span class="meta" style="margin:0">Se mantiene hasta ${EV.d.ymax}</span>`:x.estado==="fin"?`<span class="meta" style="margin:0">Existe hasta ${x.ly} y ahí termina${x.none?" (sin código nuevo)":""}</span>`:`<span class="meta" style="margin:0">Ese código no aparece en tu tabla</span>`;
-    let det="";if(op){det=`<tr class="evd"><td colspan="5"><div class="evdi">${x.d0?`<div class="meta" style="margin:0 0 6px">Descripción del código consultado: <b>${esc(x.d0)}</b></div>`:""}${x.nota?`<div class="meta" style="color:var(--warn);margin:0 0 6px">${esc(x.nota)}</div>`:""}${tl?`<div class="meta" style="margin:0 0 8px">Tipo de cambio: <b>${esc(tl)}</b>${x.yc?" · año "+x.yc:""}</div>`:""}${nd?`<div class="evcards">${x.dests.map((q,i)=>`<div class="evcard"><div class="evch"><span class="meta" style="margin:0">${nd>1?"Destino "+(i+1):"Destino"}</span>${tag(q)}${v26(q)}</div><div class="evcd">${esc(q.desc||"")}</div>${q.dead?`<div class="meta" style="color:var(--warn)">termina en ${q.y}, no llega a ${EV.d.ymax}</div>`:""}${evTl(x,q)}</div>`).join("")}</div><div style="margin-top:10px"><button class="btn alt sm" data-evall="${esc(x.c)}">Copiar los ${nd} códigos nuevos</button></div>`:`<div class="meta" style="margin:0">${x.estado==="vig"?"Este código sigue vigente: no cambió en tu tabla hasta "+EV.d.ymax+".":x.estado==="fin"?"El código existe hasta "+x.ly+" y no tiene código nuevo en tu tabla. Puede que se haya eliminado: revísalo con el Ministerio.":"Este código no aparece en tu tabla de trazabilidad."}</div>`}</div></td></tr>`}
+    let det="";if(op){det=`<tr class="evd"><td colspan="5"><div class="evdi">${x.d0?`<div class="meta" style="margin:0 0 6px">Descripción del código consultado: <b>${esc(x.d0)}</b></div>`:""}${x.nota?`<div class="meta" style="color:var(--warn);margin:0 0 6px">${esc(x.nota)}</div>`:""}${tl?`<div class="meta" style="margin:0 0 8px">Tipo de cambio: <b>${esc(tl)}</b>${x.yc?" · año "+x.yc:""}</div>`:""}${nd?`<div class="evcards">${x.dests.map((q,i)=>`<div class="evcard"><div class="evch"><span class="meta" style="margin:0">${nd>1?"Destino "+(i+1):"Destino"}</span>${tag(q)}${v26(q)}</div>${evDesc(x,q)}${q.dead?`<div class="meta" style="color:var(--warn)">termina en ${q.y}, no llega a ${EV.d.ymax}</div>`:""}${evTl(x,q)}</div>`).join("")}</div><div style="margin-top:10px"><button class="btn alt sm" data-evall="${esc(x.c)}">Copiar los ${nd} códigos nuevos</button></div>`:`<div class="meta" style="margin:0">${x.estado==="vig"?"Este código sigue vigente: no cambió en tu tabla hasta "+EV.d.ymax+".":x.estado==="fin"?"El código existe hasta "+x.ly+" y no tiene código nuevo en tu tabla. Puede que se haya eliminado: revísalo con el Ministerio.":"Este código no aparece en tu tabla de trazabilidad."}</div>`}</div></td></tr>`}
     return `<tr class="evr${op?" open":""}" data-evt="${esc(x.c)}" tabindex="0" role="button" aria-expanded="${op}"><td style="width:22px"><span class="car">▸</span></td><td><b class="code">${esc(x.c)}</b>${x.d0?`<div class="meta">${esc(x.d0.slice(0,60))}</div>`:""}</td><td><span class="evb" style="background:${e[2]};color:${e[1]}">${e[0]}</span></td><td style="white-space:nowrap">${x.yc||"—"}${x.estado==="evo"&&nd>1?`<div class="meta">a ${nd} códigos</div>`:""}</td><td>${sum}</td></tr>`+det}).join("");
   $("evr").innerHTML=`<div class="evsum">${tile("todos","Consultados",R.length)}${tile("evo","Evolucionaron",cnt("evo"))}${tile("vig","Vigentes",cnt("vig"))}${tile("fin","Sin continuación",cnt("fin"))}${tile("nf","No están",cnt("nf"))}</div><div class="pcard"><div class="evtools"><input class="in" id="evs" placeholder="Filtrar por código o descripción…" value="${esc(EV.q)}" aria-label="Filtrar resultados"><button class="btn alt sm" data-evx="1">Abrir todos</button><button class="btn alt sm" data-evx="0">Cerrar todos</button><button class="btn alt sm" data-evnew="1">Copiar códigos nuevos</button><button class="btn sm" id="evdl">Descargar Excel</button></div><div class="meta" style="margin:0 0 8px">Toca una fila para ver el detalle y el camino. Toca un código para copiarlo.${EV.rep?" · "+EV.rep+" repetidos omitidos.":""}</div><div class="tw" style="border:0;background:transparent"><table class="evt"><thead><tr><th></th>${["Código consultado","Estado","Año del cambio","Evolucionó a"].map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="5" class="meta" style="padding:14px">Ningún resultado con ese filtro.</td></tr>`}</tbody></table></div>${pagerHtml(F.length,pg,"data-evp",per)}</div>`;animCounts()}
 const evCopy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(m)}catch(_){toast("No pude copiar")}a.remove()}};
