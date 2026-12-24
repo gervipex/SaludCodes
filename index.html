@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (03:00)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (03:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1672,6 +1672,11 @@ function postFor(w,cx){const pc=cx.pc||(cx.pc=new Map());let r=pc.get(w);if(r)re
 function contIdx(A,cx){const ws=[...A].filter(w=>/[a-z]/.test(w)&&w.length>=4).map(w=>[w,postFor(w,cx)]).filter(x=>x[1].size>0).sort((a,b)=>a[1].size-b[1].size).slice(0,5);if(!ws.length)return[];
   for(let m=Math.min(ws.length,4);m>=Math.min(2,ws.length);m--){const L=ws.slice(0,m).map(x=>x[1]).sort((a,b)=>a.size-b.size),res=[...L[0]].filter(i=>L.every(l=>l.has(i)));if(res.length)return res.slice(0,80)}
   return[]}
+const FVAL=new Set([...Object.values(FORMS),"tabcap","mg","mcg","ml","kcal","cc","gr"]);
+function prodNameOk(A,B,cx){if(!B||!B.size)return false;const N=cx.rows.length||1,R=[];
+  B.forEach(w=>{if(/\d/.test(w)||w.length<4||FVAL.has(w))return;const q=cx.inv.get(w),c=q?q.length:1;if(c<=Math.max(N*.01,3))R.push([w,c/N])});
+  if(!R.length)return false;R.sort((a,b)=>a[1]-b[1]);if(!A.has(R[0][0]))return false;
+  return R.filter(([w])=>A.has(w)).length/R.length>=.6}
 function matchRow(cl,d,cx){
   const A=toks(d),sa=attrs(d),fa=formsOf(d),ga=tri(d),nPlus=(String(d).match(/\+/g)||[]).length,pool=new Map(),NN=cx.rows.length,sIdf=[...A].reduce((a,w)=>{const q=cx.inv.get(w);return a+Math.log(1+NN/(q?q.length:1))},0);
   cl.forEach(c=>{const m=cx.codes.get(ncode(c));if(m)m.forEach(q=>pool.set(q,2))});
@@ -1686,7 +1691,7 @@ function matchRow(cl,d,cx){
   if(bc&&(bc.conc==="mismatch"||bc.form==="mismatch"||(A.size&&bc.r.w&&bc.r.w.size&&bc.j<.3))){
     const alt=L.filter(c=>!c.code&&c.conc!=="mismatch"&&c.form!=="mismatch"&&c.j>=.6).sort((a,b)=>b.sc-a.sc)[0];
     if(alt){const ai=cs.indexOf(alt);if(ai>0){cs.splice(ai,1);cs.unshift(alt)}else if(ai<0){cs.unshift(alt);cs.length=Math.min(cs.length,7)}
-      o.hs=strengths(d).size>0;o.j=alt.j;o.fl=flOf(alt);o.hr=alt.r;o.st="sim";o.cdiff=[bc.r];o.why="El código de tu archivo existe en la matriz pero es de otro producto ("+bc.r.n+"). Se propone el de descripción igual.";return o}}
+      o.hs=strengths(d).size>0;o.j=alt.j;o.fl=flOf(alt);o.hr=alt.r;o.nm=prodNameOk(A,alt.r.w,cx);o.st="sim";o.cdiff=[bc.r];o.why="El código de tu archivo existe en la matriz pero es de otro producto ("+bc.r.n+"). Se propone el de descripción igual.";return o}}
   if(bc){const ci=cs.indexOf(bc);if(ci>0){cs.splice(ci,1);cs.unshift(bc)}else if(ci<0){cs.unshift(bc);cs.length=Math.min(cs.length,7)}
     o.hs=strengths(d).size>0;o.j=bc.j;o.fl=flOf(bc);o.hr=bc.r;o.st=((!A.size||!bc.r.w.size||bc.j>=.4)&&bc.conc!=="mismatch")?"code":"dif";
     const oth=L.filter(c=>c.code&&c!==bc);if(oth.length)o.cdiff=oth.slice(0,2).map(c=>c.r);return o}
@@ -1696,6 +1701,7 @@ function matchRow(cl,d,cx){
   const ex=L.filter(c=>c.code&&c.i!==undefined);
   if(b.code){o.st=(!A.size||!b.r.w.size||b.j>=.4)?"code":"dif";o.hr=b.r}
   else if(b.j>=.6){o.st="sim";o.hr=b.r}else if(b.j>=.4){o.st="pos";o.hr=b.r}
+  if(o.hr&&(o.st==="sim"||o.st==="pos"))o.nm=prodNameOk(A,o.hr.w,cx);
   if(o.hr&&ex.length&&!ex.some(c=>c.r===o.hr))o.cdiff=ex.slice(0,2).map(c=>c.r);
   return o}
 function guardDup(out){const g=new Map();out.forEach(x=>{if(x.hr&&x.hr.k){const k=x.hr.k;let a=g.get(k);if(!a)g.set(k,a=[]);a.push(x)}});
@@ -1744,7 +1750,7 @@ function confOf(o){if(!o.hr)return"baja";if(o.dupHr)return"baja";if(infOf(o)===f
   const tdif=!!(o.ft&&o.hr.t&&o.hr.t!=="—"&&o.ft!==o.hr.t);
   if(o.j>=.97&&clean&&!tdif&&["code","sim"].includes(o.st))return"alta";
   if(o.st==="code")return(clean&&!tdif&&(!o.d||o.j>=.4))?"alta":"media";
-  if(o.st==="sim"||o.st==="pos")return(clean&&!tdif)?"alta":"media";
+  if(o.st==="sim"||o.st==="pos")return(clean&&!tdif&&o.nm!==false)?"alta":"media";
   if(o.st==="man"||o.st==="ai")return"media";return"baja"}
 function pendWhy(x){const h=x.hr;if(!h||isOk(x))return"";const L=[],f=x.fl||{};
   if(x.dupHr)L.push("el mismo código quedó en otra línea de tu archivo con medida distinta");
@@ -1754,6 +1760,7 @@ function pendWhy(x){const h=x.hr;if(!h||isOk(x))return"";const L=[],f=x.fl||{};
   if(f.conc==="mismatch")L.push("la medida o dosis es distinta");
   else if(x.hs&&f.conc!=="ok")L.push("la maestra no trae la medida para poder verificarla");
   if(f.form==="mismatch")L.push("la forma farmacéutica es distinta");
+  if(x.nm===false)L.push("el nombre del producto no coincide con claridad");
   if(x.pres)L.push("la presentación (tamaño del frasco) es distinta");
   if(x.st==="man"||x.st==="ai")L.push("la opción se escogió a mano o con IA y falta tu confirmación");
   if(x.cNew===""&&x.why&&/Evoluci/.test(x.why))L.push("el código cambió en la Evolución y no hay un único reemplazo");
