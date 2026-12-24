@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (02:10)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (02:25)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -2110,6 +2110,7 @@ async function runCmp(quiet,first){
   const EVU2=EVU&&!!EV.d&&!!EV.ix;
   cmp.cx=cx;const pg=$("cpg"),total=SR.reduce((a,o)=>a+o.S.rows.length,0);let k=0;
   cmp.rv=false;$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;cmp.out=[];cmp.dups=[];const pcf=(quiet&&!first)?cmp.cf:null;cmp.cf="Todos";cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.bkf="";cmp.bka="";cmp.p=1;cmp.msg="";cmp.multi=SR.length>1;pg.hidden=false;pg.max=total;$("cres").innerHTML="";
+  if(MM.allow){const a0=(MM.list||[]).find(q=>q.id===MM.allow);if(a0&&/invima/i.test(a0.name)){MM.allow="";try{localStorage.setItem("sigcs_permitida_v1","")}catch(e){}}}
   let AG=null;ALK=null;ALT=null;
   if(MM.allow){try{const am=(MM.list||[]).find(q=>q.id===MM.allow);if(am){AG=G.find(g=>g.id===am.id)||await mmGroup(am);if(AG){MM.allowName=am.name;ALK=allowKeys(AG.cx.rows);ALT=new Set(Object.keys(am.types||{}));const ia=G.findIndex(g=>g.id===AG.id);if(ia>0)G=[G[ia],...G.slice(0,ia),...G.slice(ia+1)]}}}catch(e){}}
   let IG=null;try{const im=(MM.list||[]).find(m=>/invima/i.test(m.name)&&m.types&&m.types.CUMS);if(im&&!G.some(g=>g.id===im.id)&&(!cmp.only||cmp.only==="CUMS")){$("cmsg").textContent="Preparando el INVIMA como respaldo…";IG=await mmGroup(im)}}catch(e){IG=null}
@@ -2197,7 +2198,7 @@ function cfgUi(x){if(!MM.sel.has(x.id))return"";const c=MM.cfg[x.id]||{};let ex=
   const sel=(w,opts,cur)=>`<select data-mcfg="${esc(x.id)}" data-w="${w}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===(cur||"")?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
   const cod=x.id==="__mx"?[["","Código HAM (el de la matriz)"],["__par","Código que está entre paréntesis en la descripción"]]:[["","Código principal de la tabla"],...ex.map(n=>[n,n])];
   const dsc=x.id==="__mx"?[["","Descripción de la matriz"],["__d","Detalle de la matriz"]]:[["","Descripción principal de la tabla"],...ex.map(n=>[n,n])];
-  return `<details class="mcfg"${c.by||c.desc?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>Código: busco y devuelvo esta columna${sel("by",cod,c.by)}</label><label>Descripción: busco con esta columna${sel("desc",dsc,c.desc)}</label></div></details>`+(x.id==="__mx"||(Object.keys(x.types||{}).length&&!("CUMS" in (x.types||{})))?"":`<label class="mal" style="display:block;margin:6px 0 0;font-size:.85em"><input type="checkbox" data-mallow="${esc(x.id)}"${MM.allow===x.id?" checked":""}> Es mi <b>lista permitida</b> (solo se pueden usar códigos que estén aquí)</label>`)}
+  return `<details class="mcfg"${c.by||c.desc?" open":""}><summary>⚙ Columnas de esta tabla</summary><div class="mcg"><label>Código: busco y devuelvo esta columna${sel("by",cod,c.by)}</label><label>Descripción: busco con esta columna${sel("desc",dsc,c.desc)}</label></div></details>`+(x.id==="__mx"||/invima/i.test(x.name||"")||(Object.keys(x.types||{}).length&&!("CUMS" in (x.types||{})))?"":`<label class="mal" style="display:block;margin:6px 0 0;font-size:.85em"><input type="checkbox" data-mallow="${esc(x.id)}"${MM.allow===x.id?" checked":""}> Es mi <b>lista permitida</b> (solo se pueden usar códigos que estén aquí)</label>`)}
 function srcItems(){const t={};repo.forEach(r=>{const k=tv(r);t[k]=(t[k]||0)+1});
   const all=[{id:"__mx",name:"Mi matriz",n:repo.length,types:t,mx:true},...MM.list];let ord=[];try{ord=JSON.parse(localStorage.getItem("sigcsMord")||"[]")}catch(e){}
   return all.map((x,i)=>[x,i]).sort((a,b)=>{const i=ord.indexOf(a[0].id),j=ord.indexOf(b[0].id);return((i<0?999:i)-(j<0?999:j))||a[1]-b[1]}).map(a=>a[0])}
