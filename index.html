@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (10:25)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (10:50)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1992,6 +1992,20 @@ function goHtml(){if(cmp.out.length||!cmp.srcs.length)return"";
   return `<section class="xp gobar" style="position:sticky;bottom:8px;z-index:6"><div class="xph"><span class="xpt">Listo</span><div><b>Revisa y cruza</b><small>El cruce empieza cuando tú lo pidas.</small></div></div><div class="gob"><span class="meta"><b>${cmp.srcs.reduce((a,o)=>a+o.S.rows.length,0).toLocaleString("es")} líneas</b> · buscaré en <b>${(selSrc().length+RR.length)}</b> fuente${(selSrc().length+RR.length)===1?"":"s"}: <b>${selSrc().map(m=>esc(m.name)).concat(RR.map(o=>esc(o.name))).join(" → ")||"—"}</b></span><button class="btn" data-cgo="1"${why?" disabled":""}>Cruzar ahora</button></div><div class="gob" style="margin-top:8px">${clrBtn()}</div><div class="gob" style="margin-top:8px"><span class="meta">¿Sin elegir nada? La app detecta las columnas, busca en <b>Mi matriz y todas tus maestras</b> y te muestra el resultado para que lo revises antes de descargar.</span><button class="btn" data-cauto="1">Cruzar con todo y ver resultado</button></div>${(()=>{const t=(!SR.length?"":why)||(!SR.length?"":cmp.msg);return t?`<div class="meta" style="margin-top:6px">${esc(t)}</div>`:""})()}</section>`}
 function stp3(){const s=!cmp.srcs.length?1:cmp.out.length?3:2,L=["Sube tu archivo","Revisa y elige","Cruza"];
   return `<ol class="stepper">${L.map((t,i)=>`<li class="${i+1===s?"cur":i+1<s?"done":""}"><i>${i+1<s?"✓":i+1}</i>${t}</li>`).join("")}</ol>`}
+const PASTEN="Códigos pegados";
+function pasteUi(){return `<details class="pst" style="margin-top:10px"${cmp.pasteOpen?" open":""}><summary style="cursor:pointer;font-weight:600">✎ O pega uno o varios códigos</summary><div class="meta" style="margin:6px 0">Un código por línea. Si quieres, pega también la descripción: copia dos columnas de Excel (código y descripción) o escribe el código, un espacio y la descripción.</div><textarea class="in" id="pastet" rows="5" placeholder="Ejemplo:&#10;20067732-01&#9;FACTOR VIII DE COAGULACION 500UI&#10;890201">${esc(cmp.paste||"")}</textarea><div style="margin-top:8px"><button class="btn" data-pastego="1">Buscar homólogos</button></div></details>`}
+function pasteParse(t){const rows=[];String(t||"").split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;let c,d="";
+  if(l.includes("\t")){const p=l.split("\t").map(x=>x.trim());c=p[0];d=p.slice(1).filter(Boolean).join(" ")}
+  else{const m=l.match(/^(\S+)\s+(.+)$/);if(m&&/\d/.test(m[1])&&/[A-Za-zÁÉÍÓÚáéíóúÑñ]{3}/.test(m[2])){c=m[1];d=m[2]}else c=l}
+  rows.push([c,d])});return rows}
+async function pasteRun(){const R=pasteParse(cmp.paste);if(!R.length){$("cmsg").textContent="Pega al menos un código.";return}
+  if(typeof XLSX==="undefined"){$("cmsg").textContent="No se pudo cargar el lector de Excel. Revisa tu conexión.";return}
+  const hasD=R.some(r=>r[1]),aoa=[["CODIGO","DESCRIPCION"],...R],wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"Pegado");
+  const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"}),f=new File([buf],PASTEN+".xlsx"),sm=cmp.same,o=await loadBook(f);cmp.same=sm;if(!o){$("cmsg").textContent="No pude leer lo pegado.";return}
+  o.name=PASTEN;o.blank=false;o.cs=[0];o.ds=hasD?[1]:[];o.ti=-1;o.adj=true;
+  const was0=!cmp.srcs.length&&!cmp.out.length;cmp.srcs=cmp.srcs.filter(x=>x.name!==PASTEN);cmp.srcs.push(o);
+  if(was0||!MM.sel.size){MM.sel=new Set(srcItems().filter(s=>s.id!=="__mx"||repo.length).map(s=>s.id));mmSel()}
+  cmp.msg=hasD?"":"Pegaste solo códigos: la comparación se hace únicamente por código.";cmp.go=true;cmp.autoDl=false;cmp.pasteOpen=true;cmapR();autoCross();if(!hasD)toast("Pegaste solo códigos: se compara únicamente por código")}
 function cmapR(){
   if(!cmp.sLoaded)sessLoad();onlyEnforce();const m=cmp.mode,UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>';
   const up=(id,t,sub)=>`<label class="drop${/^(Agregar|Cambiar)/.test(t)?" compact":""}" data-drop="${id}">${UP}<b>${t}</b><span>${sub||"Arrastra aquí tus archivos Excel o toca para elegirlos"}</span><input id="${id}" type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" hidden></label>`,
@@ -1999,7 +2013,7 @@ function cmapR(){
    panel=(cls,tag,title,sub,body)=>`<section class="xp ${cls}"><div class="xph"><span class="xpt">${tag}</span><div><b>${title}</b><small>${sub}</small></div></div>${body}</section>`,
    mb=(v,t,sb,ic)=>`<button data-mode="${v}" aria-pressed="${m===v}"><i>${ic}</i><span><b>${t}</b><small>${sb}</small></span></button>`;
   const IM='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',IA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
-  const src=panel("xsrc","Qué busco","Archivo a homologar","Las líneas con descripción que quieres homologar",up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivo a homologar")+cd(cmp.srcs,"srcs"));
+  const src=panel("xsrc","Qué busco","Archivo a homologar","Las líneas con descripción que quieres homologar",up("cf",cmp.srcs.length?"Agregar más archivos":"Subir archivo a homologar")+cd(cmp.srcs,"srcs")+pasteUi());
   const items=srcItems(),canAdd=!RO,tt=x=>Object.keys(x.types||{}).map(k=>esc(k)).join(", ")||"sin tipo";
   const mlist=`<div class="mpa" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-msall="1">Marcar todas</button><button class="btn alt sm" data-msall="0">Quitar todas</button></div><div class="mml">${items.map((x,i)=>`<div class="mmi${MM.sel.has(x.id)?" on":""}"><span class="mmo" title="Orden de búsqueda">${i+1}</span><label><input type="checkbox" data-msel="${x.id}"${MM.sel.has(x.id)?" checked":""}><span><b>${esc(x.name)}</b><small>${x.n.toLocaleString("es")} ${x.mx?"registros":"códigos"} · ${tt(x)}</small></span></label>${cfgUi(x)}<span class="mmm"><button class="btn alt sm" data-mmv="${x.id}|-1" aria-label="Subir en el orden"${i?"":" disabled"}>↑</button><button class="btn alt sm" data-mmv="${x.id}|1" aria-label="Bajar en el orden"${i<items.length-1?"":" disabled"}>↓</button></span></div>`).join("")}</div>`
    +(MM.msg?`<div class="note" style="margin:0 0 10px">${esc(MM.msg)}</div>`:"")
@@ -2012,6 +2026,7 @@ function cmapR(){
    +(rd2&&!cmp.out.length?`<div style="margin-top:12px"><button class="btn" data-act="run">▶ Cruzar ahora</button></div>`:"");updReady()}
 document.addEventListener("change",e=>{const t0=e.target;if(t0.matches&&t0.matches("[data-mallow]")){MM.allow=t0.checked?t0.dataset.mallow:"";try{localStorage.setItem("sigcs_permitida_v1",MM.allow)}catch(_){}cmp.keep=false;cmapR();autoCross();return}const t=e.target;if(t.matches&&t.matches("[data-mall]")){const o=cmp.mp[+t.dataset.mall];if(o)o.allc=t.checked;return}if(!t.matches||!t.matches("[data-mcfg]"))return;const id=t.dataset.mcfg,w=t.dataset.w;MM.cfg[id]=Object.assign({},MM.cfg[id]);MM.cfg[id][w]=t.value;try{localStorage.setItem("sigcs_cfgcols_v1",JSON.stringify(MM.cfg))}catch(_){}if(MM.ixs)delete MM.ixs[id];if(id==="__mx")MM.mx=null;cmp.keep=false;cmapR();autoCross()});
 $("cmap").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.adj!=null){const[k,i]=d.dataset.adj.split(","),o=cmp[k]&&cmp[k][+i];if(o)o.adjOpen=d.open}},true);
+$("cmap").oninput=e=>{if(e.target.id==="pastet")cmp.paste=e.target.value};
 $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=cmp.mp[+t.dataset.mtype];if(o){o.mtype=t.value;if(t.value==="__auto")cmapR()}return}
   if(t.dataset.dfix!=null){const[a,b]=t.dataset.dfix.split(","),o=cmp.mp[+a];if(o){o.dfix=o.dfix||{};o.dfix[+b]=t.value}return}
   if(t.dataset.msel){if(t.checked)MM.sel.add(t.dataset.msel);else MM.sel.delete(t.dataset.msel);mmSel();cmapR();autoCross(true);return}
@@ -2031,6 +2046,7 @@ $("cmap").onchange=async e=>{const t=e.target;if(t.dataset.mtype!=null){const o=
 $("cmap").onclick=async e=>{
   const ms=e.target.closest("[data-msall]");if(ms){MM.sel=ms.dataset.msall==="1"?new Set(srcItems().filter(s=>s.id!=="__mx"||repo.length).map(s=>s.id)):new Set();mmSel();cmapR();autoCross(true);return}
   if(e.target.closest("[data-cgo]")){cmp.go=true;autoCross();return}
+  if(e.target.closest("[data-pastego]")){cmp.paste=($("pastet")||{}).value||"";pasteRun();return}
   if(e.target.closest("[data-cauto]")){cmp.srcs.forEach(o=>{if(!o.cs.length&&!o.ds.length&&o.sug){o.cs=[...o.sug.cs];o.ds=[...o.sug.ds];if(o.ti<0)o.ti=o.sug.ti}});if(!cmp.srcs.some(o=>o.cs.length||o.ds.length)){cmp.msg="No pude detectar columnas de código ni de descripción. Márcalas arriba y pulsa «Cruzar ahora».";cmapR();return}MM.sel=new Set(srcItems().filter(s=>s.id!=="__mx"||repo.length).map(s=>s.id));mmSel();cmp.msg="";cmp.go=true;cmp.autoDl=false;cmapR();autoCross();return}
   const ob=e.target.closest("[data-only]");if(ob){cmp.only=ob.dataset.only||null;onlyEnforce();cmapR();autoCross();return}
   const pc=e.target.closest(".pkc");
@@ -2103,7 +2119,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-crun],[dat
   if(b.dataset.cedit){const m=$("cmap");if(m)m.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(typeof isReady==="function"&&!isReady()){cmp.msg="Antes de volver a cruzar elige al menos una columna de código o descripción y dónde buscar.";cmapR();const m=$("cmap");if(m)m.scrollIntoView({behavior:"smooth"});return}
   cmp.go=true;cmp.keep=false;runCmp()});
-function cmpReset(){try{dbDelRec("xsess")}catch(e){}cmp.saved=null;cmp.srcs=[];cmp.rfs=[];cmp.clrAsk=false;clearTimeout(acT);cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.cf="pend";cmp.p=1;cmp.bkf=null;cmp.bka=null;clearCross();cmapR();toast("Búsqueda quitada. Puedes subir otro archivo.")}
+function cmpReset(){try{dbDelRec("xsess")}catch(e){}cmp.saved=null;cmp.paste="";cmp.pasteOpen=false;cmp.srcs=[];cmp.rfs=[];cmp.clrAsk=false;clearTimeout(acT);cmp.f="Todos";cmp.ft="Todos";cmp.ht="Todos";cmp.cf="pend";cmp.p=1;cmp.bkf=null;cmp.bka=null;clearCross();cmapR();toast("Búsqueda quitada. Puedes subir otro archivo.")}
 function clearCross(){cmp.go=false;cmp.out=[];cmp.dups=[];cmp.fl=[];cmp.ran=false;cmp.rv=false;if(typeof closeDr==="function")closeDr();$("rv").hidden=true;$("cmap").hidden=false;$("cres").hidden=false;$("cres").innerHTML="";$("cmsg").textContent="";refreshStepper()}
 function autoCross(keep){clearTimeout(acT);cmp.keep=!!keep;
   const okf=o=>o.cs.length||o.ds.length,SR=cmp.srcs.filter(okf),RR=cmp.rfs.filter(okf);
