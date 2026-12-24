@@ -1171,7 +1171,7 @@ mark.hdf{background:color-mix(in srgb,#e0a100 30%,transparent);color:inherit;bor
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (03:20)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 24 dic 2026 (03:40)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1674,9 +1674,9 @@ function contIdx(A,cx){const ws=[...A].filter(w=>/[a-z]/.test(w)&&w.length>=4).m
   return[]}
 const FVAL=new Set([...Object.values(FORMS),"tabcap","mg","mcg","ml","kcal","cc","gr"]);
 function prodNameOk(A,B,cx){if(!B||!B.size)return false;const N=cx.rows.length||1,R=[];
-  B.forEach(w=>{if(/\d/.test(w)||w.length<4||FVAL.has(w))return;const q=cx.inv.get(w),c=q?q.length:1;if(c<=Math.max(N*.01,3))R.push([w,c/N])});
-  if(!R.length)return false;R.sort((a,b)=>a[1]-b[1]);if(!A.has(R[0][0]))return false;
-  return R.filter(([w])=>A.has(w)).length/R.length>=.6}
+  B.forEach(w=>{if(/\d/.test(w)||w.length<4||FVAL.has(w))return;const q=cx.inv.get(w),c=q?q.length:1;if(c<=Math.max(N*.03,3))R.push([w,Math.log(1+N/c)])});
+  if(!R.length)return false;R.sort((a,b)=>b[1]-a[1]);if(!A.has(R[0][0]))return false;
+  let t=0,g=0;R.forEach(([w,v])=>{t+=v;if(A.has(w))g+=v});return g/t>=.5}
 function matchRow(cl,d,cx){
   const A=toks(d),sa=attrs(d),fa=formsOf(d),ga=tri(d),nPlus=(String(d).match(/\+/g)||[]).length,pool=new Map(),NN=cx.rows.length,sIdf=[...A].reduce((a,w)=>{const q=cx.inv.get(w);return a+Math.log(1+NN/(q?q.length:1))},0);
   cl.forEach(c=>{const m=cx.codes.get(ncode(c));if(m)m.forEach(q=>pool.set(q,2))});
