@@ -969,6 +969,11 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
 <style id="qcss">.cvs{display:inline-flex;margin-left:10px;border:1px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}.cvs button{border:0;background:transparent;color:var(--ink);padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}.cvs button[aria-pressed="true"]{background:var(--green);color:var(--green-ink,#fff)}
 .cvw{margin-bottom:10px;overflow-x:auto}.cvt{width:100%;border-collapse:collapse;font-size:.92rem}.cvt th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px;background:var(--head)}.cvt td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}.cvt tr{box-shadow:inset 4px 0 0 var(--c)}.cvt .cvc{white-space:nowrap;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}.cvt .cvc .cp{margin-left:6px;vertical-align:middle}.cvt td:nth-child(5){max-width:180px}
 body.qempty #q,body.qempty #q2{font-size:1.15rem;padding-top:.85rem;padding-bottom:.85rem}</style>
+<style id="qcss2">.vgt{font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}.vgt.ok{background:color-mix(in srgb,#1d7a46 14%,var(--surface));color:#1d7a46}.vgt.no{background:color-mix(in srgb,#b3261e 12%,var(--surface));color:#b3261e}
+:root[data-theme="dark"] .vgt.ok{color:#6fd39a}:root[data-theme="dark"] .vgt.no{color:#ff9a94}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vgt.ok{color:#6fd39a}:root:not([data-theme="light"]) .vgt.no{color:#ff9a94}}
+.sx .bars{gap:0;border:2px solid var(--green);border-radius:16px;overflow:hidden;background:var(--surface);align-items:stretch;transition:box-shadow .15s}.sx .bars:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 20%,transparent)}
+.sx .bars .fw{padding:9px 6px 0}.sx .bars .fl{margin-left:12px}.sx .bars .bar,.sx .bars .bar:focus-within{border:0;border-radius:0;box-shadow:none;background:transparent}.sx .bars .fw+.fw{border-left:1px solid var(--line)}
+@media (max-width:700px){.sx .bars{grid-template-columns:1fr}.sx .bars .fw+.fw{border-left:0;border-top:1px solid var(--line)}}</style>
 </head>
 <body>
 <div class="auth" id="auth" hidden>
@@ -1161,7 +1166,7 @@ body.qempty #q,body.qempty #q2{font-size:1.15rem;padding-top:.85rem;padding-bott
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (21:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (22:00)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1259,12 +1264,13 @@ function cardHtml(g,terms,extra){const f=repo[g.items[0][1]],c=tcol(f.t),types=[
   const items=g.items.map(([s,i])=>{const r=repo[i];if(i===editing)return editForm(r,i);
     return `<div class="cdi"><div class="cdn">${hl(r.n||"—",terms)}</div><dl class="cdg"><div><dt>Tipo</dt><dd>${esc(r.t)}</dd></div><div><dt>Dígitos</dt><dd>${r.c?String(r.c).replace(/\D/g,"").length:"—"}</dd></div>${r.d?`<div class="w"><dt>Descripción complementaria</dt><dd>${hl(r.d,terms)}</dd></div>`:""}</dl><div class="acts">${acts(i).replace(/^<div class="acts">|<\/div>$/g,"")}</div>${homOpen.has(r)?homHtml(r,terms):""}</div>`}).join("");
   const fi=g.items[0][1],hs=homOpen.has(f);
-  return `<article class="cd" tabindex="0" style="--c:${c}"><div class="cdh"><div class="cdk"><span>${hl(f.c||"—",terms)}</span>${f.c?`<button class="cp" type="button" data-cp="${esc(f.c)}" title="Copiar código" aria-label="Copiar el código ${esc(f.c)}">${CPI}</button>`:""}</div><div class="cdt">${types.map(t=>`<span class="tag" style="background:color-mix(in srgb,${tcol(t)} 22%,var(--surface))">${esc(t)}</span>`).join("")}${n>1?`<span class="mi">en ${n} registros</span>`:""}${extra?`<span class="mi">${extra}</span>`:""}</div><div class="cdb">${CPY(fi)}<button class="btn alt sm" type="button" data-hom="${fi}" aria-pressed="${hs}">${hs?"Ocultar homólogos":"Ver homólogos"}</button></div></div>${items}</article>`}
+  return `<article class="cd" tabindex="0" style="--c:${c}"><div class="cdh"><div class="cdk"><span>${hl(f.c||"—",terms)}</span>${f.c?`<button class="cp" type="button" data-cp="${esc(f.c)}" title="Copiar código" aria-label="Copiar el código ${esc(f.c)}">${CPI}</button>`:""}</div><div class="cdt">${types.map(t=>`<span class="tag" style="background:color-mix(in srgb,${tcol(t)} 22%,var(--surface))">${esc(t)}</span>`).join("")}${vgTag(f)}${n>1?`<span class="mi">en ${n} registros</span>`:""}${extra?`<span class="mi">${extra}</span>`:""}</div><div class="cdb">${CPY(fi)}<button class="btn alt sm" type="button" data-hom="${fi}" aria-pressed="${hs}">${hs?"Ocultar homólogos":"Ver homólogos"}</button></div></div>${items}</article>`}
 let CV="c";try{CV=localStorage.getItem("sigcs_cview_v1")==="t"?"t":"c"}catch(e){}
-function tblHtml(G,terms){const rows=G.flatMap(g=>g.items.map(([s,i])=>{const r=repo[i],c=tcol(r.t);return `<tr style="--c:${c}"><td style="width:26px"><input type="checkbox" data-bs="${i}" aria-label="Seleccionar ${esc(r.c||"")}"${bsel.has(r)?" checked":""}></td><td class="cvc"><span>${hl(r.c||"—",terms)}</span>${r.c?`<button class="cp" type="button" data-cp="${esc(r.c)}" title="Copiar código" aria-label="Copiar el código ${esc(r.c)}">${CPI}</button>`:""}</td><td><span class="tag" style="background:color-mix(in srgb,${c} 22%,var(--surface))">${esc(r.t||"—")}</span></td><td>${hl(r.n||"—",terms)}${r.d?`<div class="meta" style="margin:2px 0 0">${hl(r.d,terms)}</div>`:""}</td><td class="meta">${esc(r.s||"")}</td><td style="text-align:right">${CPY(i)}</td></tr>`}));
+function tblHtml(G,terms){const rows=G.flatMap(g=>g.items.map(([s,i])=>{const r=repo[i],c=tcol(r.t);return `<tr style="--c:${c}"><td style="width:26px"><input type="checkbox" data-bs="${i}" aria-label="Seleccionar ${esc(r.c||"")}"${bsel.has(r)?" checked":""}></td><td class="cvc"><span>${hl(r.c||"—",terms)}</span>${r.c?`<button class="cp" type="button" data-cp="${esc(r.c)}" title="Copiar código" aria-label="Copiar el código ${esc(r.c)}">${CPI}</button>`:""}</td><td><span class="tag" style="background:color-mix(in srgb,${c} 22%,var(--surface))">${esc(r.t||"—")}</span>${vgTag(r)}</td><td>${hl(r.n||"—",terms)}${r.d?`<div class="meta" style="margin:2px 0 0">${hl(r.d,terms)}</div>`:""}</td><td class="meta">${esc(r.s||"")}</td><td style="text-align:right">${CPY(i)}</td></tr>`}));
   return `<div class="tw cvw"><table class="cvt"><thead><tr><th></th><th>Código</th><th>Tipo</th><th>Descripción</th><th>Fuente</th><th></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`}
 const cvSw=()=>`<div class="cvs" role="group" aria-label="Forma de ver los resultados"><button type="button" data-cv="c" aria-pressed="${CV==="c"}">Tarjetas</button><button type="button" data-cv="t" aria-pressed="${CV==="t"}">Tabla</button></div>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cv]");if(!b)return;CV=b.dataset.cv==="t"?"t":"c";try{localStorage.setItem("sigcs_cview_v1",CV)}catch(x){}render()});
+function vgTag(r){const V=typeof EV!=="undefined"&&EV.v26;if(!V||!r||r.t!=="CUPS"||!r.c)return"";const ok=V.s.has(ncode(r.c));return `<span class="vgt ${ok?"ok":"no"}" title="${esc(V.name)}">${ok?"✓ Vigente 2026":"✗ No está en CUPS 2026"}</span>`}
 function groupOut(out){const m=new Map(),L=[];out.forEach(a=>{const r=repo[a[1]],k=r.k?"k"+r.k:"i"+a[1];let g=m.get(k);if(!g){g={items:[]};m.set(k,g);L.push(g)}g.items.push(a)});return L}
 function srcHtml(sc){const E=Object.entries(sc).sort((a,b)=>b[1]-a[1]);if(!E.length)return'<div class="meta">Sin fuentes</div>';
   const one=([k,v])=>`<button class="fo" type="button" data-sf="${esc(k)}" aria-pressed="${k===srcF}" title="${esc(k)}"><span>${esc(k)}</span><em>${v.toLocaleString("es")}</em></button>`;
@@ -1285,7 +1291,7 @@ function render(){if(!SES)return;
   if(!repo.length)list=heroHtml();
   else if(!terms.length&&!out.length)list=heroHtml();
   else if(out.length){
-    gres=groupOut(out);
+    gres=groupOut(out);try{if(repo.some(r=>r.t==="CUPS"))ev26()}catch(e){}
     const ex=out.filter(a=>a[0]>=3).length;
     const ms=Math.max(1,Math.round(performance.now()-t0));st=ex?`<div class="status">✔ Ya lo tienes: ese código está en tu matriz (${ex} ${ex===1?"registro":"registros"}). <span class="tms">${ms} ms</span></div>`:`<div class="status">Encontré ${gres.length.toLocaleString("es")} ${gres.length===1?"código":"códigos"}${out.length!==gres.length?" ("+out.length.toLocaleString("es")+" registros)":""} en tu matriz. <span class="tms">${ms} ms</span></div>`;
     spg=Math.min(spg,Math.ceil(gres.length/10)||1);list=CV==="t"?tblHtml(gres.slice((spg-1)*10,spg*10),terms):gres.slice((spg-1)*10,spg*10).map(g=>cardHtml(g,terms)).join("");pgT=gres.length;
@@ -2450,7 +2456,7 @@ function evTl(x,q){const pa=q.path||[],P=pa.length&&pa[0][0]===x.c?pa:[[x.c,x.ly
 function v26(q){const V=EV.v26;if(!V)return"";const ok=V.s.has(ncode(q.code)),e=evEst[ok?"vig":"nf"];return `<span class="evb" title="${esc(V.name)}" style="background:${e[2]};color:${e[1]}">${ok?"✓ En CUPS 2026":"✗ No está en CUPS 2026"}</span>`}
 async function ev26(){const k=MM.list.map(m=>m.id+":"+m.at).join("|");if(EV.v26k===k)return;EV.v26k=k;EV.v26=null;
   const m=MM.list.find(m=>m.types&&"CUPS" in m.types&&/2026|2706/.test(m.name))||MM.list.find(m=>m.types&&Object.keys(m.types).length===1&&"CUPS" in m.types);if(!m)return;
-  try{const r=await masterLight(m);if(EV.v26k!==k)return;EV.v26={s:new Set(r.map(o=>ncode(o.c))),name:m.name};renderEvR()}catch(e){}}
+  try{const r=await masterLight(m);if(EV.v26k!==k)return;EV.v26={s:new Set(r.map(o=>ncode(o.c))),name:m.name};renderEvR();try{const vb=$("v-buscar");if(vb&&!vb.hidden)render()}catch(x){}}catch(e){}}
 function evDiff(a,b){const W=s=>String(s||"").split(/\s+/).filter(Boolean),A=W(a),B=W(b),sa=new Set(A.map(norm)),sb=new Set(B.map(norm));
   return{o:A.map(w=>sb.has(norm(w))?esc(w):`<del class="evdl">${esc(w)}</del>`).join(" "),n:B.map(w=>sa.has(norm(w))?esc(w):`<mark class="evdf">${esc(w)}</mark>`).join(" "),same:norm(a).replace(/\s+/g," ").trim()===norm(b).replace(/\s+/g," ").trim()}}
 function evDesc(x,q){if(!x.d0||!q.desc)return `<div class="evcd">${esc(q.desc||"")}</div>`;const d=evDiff(x.d0,q.desc);
