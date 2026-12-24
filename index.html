@@ -1111,7 +1111,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
         <div class="dma" style="padding-top:8px"><button class="btn sm" id="ghs" type="button">Guardar</button><button class="btn alt sm" id="ghx" type="button">Quitar</button><span class="meta" id="ghm"></span></div></details></div></div>
     <div class="cc s4 m6 eq"><div class="tch"><h3>Copia de seguridad</h3><small>Excel</small></div>
       <div class="tcb"><div class="dmi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><div class="note" style="margin:0">Guarda toda tu matriz en un Excel o restaura una copia anterior.</div></div>
-      <div class="dma"><button class="btn alt" id="bk" type="button">Descargar copia</button><button class="btn alt" id="bkj" type="button" title="Genera datos.json para subir a GitHub">Exportar para GitHub</button><label class="btn alt dmf">Restaurar copia<input id="rs" type="file" accept=".xlsx" hidden></label></div></div></div>
+      <div class="dma"><button class="btn alt" id="bk" type="button">Descargar copia</button><label class="btn alt dmf">Restaurar copia<input id="rs" type="file" accept=".xlsx" hidden></label></div></div></div>
     <div class="cc s4 m12 eq"><div class="tch"><h3>Mantenimiento</h3><small>Duplicados</small></div>
       <div class="tcb"><div class="dmi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><div class="note" style="margin:0">Quita los registros con el mismo código o la misma descripción. Se conserva el primero.<span class="meta" id="dmsg" style="display:block;margin-top:6px"></span></div></div>
       <div class="dma"><button class="btn alt" id="dedup" type="button">Limpiar duplicados</button></div></div></div>
@@ -1156,7 +1156,7 @@ body.glass .evt th{background:color-mix(in srgb,var(--surface) 80%,transparent)}
   <p class="sub">Apariencia de la plataforma y tipos de código válidos.</p>
   <div class="grid2"><div class="pcard" id="pal"></div><div class="stack"><div class="pcard" id="pglass"><h2 style="margin-top:0">Estilo visual</h2><label class="glrow"><span><b>Cristal líquido</b><small>Tarjetas translúcidas con efecto vidrio, barra lateral y superior con transparencia y botones redondeados.</small></span><input type="checkbox" id="glchk" role="switch"></label></div><div class="pcard" id="ptypes"></div></div></div>
 </section>
-<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (20:30)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
+<footer class="foot"><span>SIGCS — Sistema Integral de Gestión de Códigos en Salud · versión 23 dic 2026 (20:45)</span><span>Tus datos se guardan en tu cuenta y en este navegador</span></footer>
 </main>
 </div>
 <div class="sb-ov" id="sbov"></div>
@@ -1468,9 +1468,6 @@ const doSync=full=>async()=>{const b=$("sync");b.disabled=$("full").disabled=tru
   finally{b.disabled=$("full").disabled=false;hdr()}};
 $("sync").onclick=doSync(false);$("full").onclick=doSync(true);
 async function autoInit(){try{const d=await DB();d.transaction("r","readwrite").objectStore("r").delete("dir")}catch(e){}}
-$("bkj").onclick=async()=>{try{const txt=JSON.stringify({sigcs:"datos",at:Date.now(),rows:repo.map(r=>[r.t,r.c,r.n,r.d||"",r.s||""]),provs:provs});
-    const d=await cap("downloads");if(d)await d.save({filename:"datos.json",data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="datos.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-    toast("Descargado datos.json. Súbelo a tu repositorio de GitHub para que todos los equipos vean estos datos.")}catch(e){if(!e||e.code!=="declined")$("bst").textContent="No se pudo exportar."}};
 $("bk").onclick=async()=>{
   try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet((hd=>[hd?["TIPO","CODIGO_HAM","DESCRIPCION_HAM","DETALLE_HAM"]:["TIPO","CODIGO_HAM","DESCRIPCION_HAM"],...repo.map(r=>hd?[r.t,r.c,r.n,r.d||""]:[r.t,r.c,r.n])])(repo.some(r=>r.d))),"Tecnologías_");
     await saveBlob("Matriz_HAM_copia_"+new Date().toISOString().slice(0,10)+".xlsx",XLSX.write(wb,{type:"array",bookType:"xlsx"}))}
